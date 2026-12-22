@@ -1,0 +1,59 @@
+{% load humanize %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}الشيكات{% endblock %}</title>
+<style>
+  @page {
+    size: {% block page_size %}A4{% endblock %};
+    margin: 1.4cm 1.4cm 1.8cm 1.4cm;
+    @bottom-left  { content: counter(page) " / " counter(pages); font-size: 9pt; color: #666; }
+    @bottom-right { content: "نظام زيرو وان لإدارة مصانع التريكو"; font-size: 9pt; color: #666; }
+  }
+  html { direction: rtl; font-family: 'Cairo', 'Amiri', 'Times New Roman', serif; font-size: 10.5pt; color: #14213d; line-height: 1.5; }
+  body { margin: 0; }
+  .head { display: table; width: 100%; border-bottom: 2px solid #14213d; padding-bottom: 8px; margin-bottom: 10px; }
+  .head .logo { display: table-cell; width: 90px; vertical-align: middle; }
+  .head .logo img { height: 70px; width: 70px; }
+  .head .title { display: table-cell; vertical-align: middle; text-align: center; }
+  .head .title h1 { margin: 0; font-size: 18pt; }
+  .head .title h2 { margin: 2px 0 0; font-size: 12pt; font-weight: normal; color: #444; }
+  .head .meta { display: table-cell; width: 200px; vertical-align: middle; font-size: 9pt; color: #444; text-align: left; }
+  .filters { background: #f3f4f6; border: 1px solid #d9dce1; padding: 5px 9px; margin-bottom: 10px; font-size: 9.5pt; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #b9bec7; padding: 4px 6px; text-align: center; }
+  thead th { background: #14213d; color: #fff; font-weight: bold; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  tr.overdue td { background: #fde2e2; }
+  tr.cleared td { background: #e4f5e8; }
+  .num { font-weight: bold; white-space: nowrap; }
+  .tag { padding: 1px 6px; border-radius: 3px; font-size: 9pt; }
+  .in  { color: #146c2e; }
+  .out { color: #a31f1f; }
+  h3 { margin: 14px 0 5px; font-size: 12pt; }
+  .totals td, .totals th { font-size: 10pt; }
+  .totals tr.sum td { font-weight: bold; background: #eef0f4; }
+  .box { border: 1px solid #b9bec7; padding: 8px 12px; margin-bottom: 8px; }
+  .muted { color: #666; }
+  .sign { display: table; width: 100%; margin-top: 40px; }
+  .sign div { display: table-cell; text-align: center; width: 33%; border-top: 1px solid #888; padding-top: 4px; font-size: 9.5pt; }
+  {% block css %}{% endblock %}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="logo">{% if system_info.logo_base64 %}<img src="{{ system_info.logo_base64 }}" alt="">{% endif %}</div>
+    <div class="title">
+      <h1>{% block heading %}{% endblock %}</h1>
+      <h2>{{ system_info.name|default:"" }}</h2>
+    </div>
+    <div class="meta">
+      تاريخ الطباعة: {{ printed_at|date:'Y-m-d H:i' }}<br>
+      بواسطة: {{ printed_by }}<br>
+      السنة: {{ year_label }}
+    </div>
+  </div>
+  {% block body %}{% endblock %}
+</body>
+</html>

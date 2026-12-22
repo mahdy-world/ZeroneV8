@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py collectstatic --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app        # ✅ works now, no spaces in path
+    ports:
+      - "8000:8000"
+

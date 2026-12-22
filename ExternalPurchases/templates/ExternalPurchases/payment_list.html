@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>دفعات المشتريات الخارجية</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  {% include "Cheques/_messages.html" %}
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">دفعات الموردين الخارجيين
+      <a class="badge badge-success" style="font-size:small;" href="{% url 'ExternalPurchases:PaymentCreate' %}"><i class="fas fa-plus-square"></i></a></h4>
+    <span class="badge badge-dark font-size-15">{{ count }} دفعة | {{ total|floatformat:2|intcomma }}</span>
+    <ol class="breadcrumb m-0"><li class="breadcrumb-item"><a href="/">الرئيسية</a></li><li class="breadcrumb-item active">الدفعات</li></ol>
+  </div>
+  <div class="card"><div class="card-body">
+    <form method="get" class="form-row align-items-end mb-3">
+      <div class="col-md-4 mb-2"><label>المورد</label><select name="vendor" class="form-control"><option value="">الكل</option>
+        {% for v in vendors %}<option value="{{ v.id }}" {% if f.vendor == v.id|stringformat:"s" %}selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-3 mb-2"><label>من</label><input type="date" name="from" value="{{ f.from }}" class="form-control"></div>
+      <div class="col-md-3 mb-2"><label>إلى</label><input type="date" name="to" value="{{ f.to }}" class="form-control"></div>
+      <div class="col-md-2 mb-2"><button class="btn btn-primary" type="submit">بحث</button>
+        <a class="btn btn-light" href="{% url 'ExternalPurchases:PaymentList' %}">مسح</a></div>
+    </form>
+    {% if page.object_list %}
+    <div class="table-responsive"><table class="table table-centered mb-0 text-center">
+      <thead class="thead-light"><tr><th>#</th><th>التاريخ</th><th>المورد</th><th>المبلغ</th><th>الخزنة</th><th>البيان</th><th></th></tr></thead>
+      <tbody>{% for p in page.object_list %}
+        <tr><td>{{ p.id }}</td><td>{{ p.date|date:'Y-m-d' }}</td><td>{{ p.vendor.name }}</td><td><b>{{ p.value|floatformat:2|intcomma }}</b></td>
+            <td>{{ p.treasury.name|default:"-" }}</td><td>{{ p.reason|default:"-" }}</td>
+            <td><a class="btn btn-sm btn-info" href="{% url 'ExternalPurchases:VendorDetail' p.vendor_id %}">كشف الحساب</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% include "ExternalPurchases/_pager.html" %}
+    {% else %}<p class="text-center text-muted mb-0">لا توجد دفعات</p>{% endif %}
+  </div></div>
+</div></div></div>
+{% endblock main %}

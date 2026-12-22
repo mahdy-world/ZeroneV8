@@ -1,0 +1,667 @@
+{% load crispy_forms_tags %}
+{% load mathfilters %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <!-- الخارج المصنع -->
+                <div class="tab-pane" id="processing_outside" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-12">
+
+                            {% if factory.deleted == 0 %}
+                            <div class="table-responsive" id="order_list_outside">
+                                <table class="table table-nowrap table-borderless">
+                                    <thead>
+                                    <form>
+
+                                        <tr>
+
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 20%;">
+                                                {{outside_form.date|as_crispy_field}}
+                                            </th>
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                {{outside_form.wool|as_crispy_field}}
+                                            </th>
+
+                                            {% comment %}
+                                            <!-- old color/quantities op -->
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                <div id="div_id_color" class="control-group">
+                                                    <label for="woll" class="control-label requiredField">
+                                                        اللون<span class="asteriskField">*</span>
+                                                   </label>
+                                                    <div class="controls">
+                                                        <select class="form-control select" id="color">
+                                                            <option disabled selected value="">---------</option>
+                                                            
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </th>
+                                            {% endcomment %}
+
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                {{outside_form.color|as_crispy_field}}
+                                            </th>
+
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                {{outside_form.wool_count_item|as_crispy_field}}
+                                                <small id="bags_max_msg" class="text-primary"></small>
+                                            </th>
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                {{outside_form.weight|as_crispy_field}}
+                                                <small id="weight_max_msg" class="text-primary"></small>
+                                            </th>
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 20%;">
+                                                {{outside_form.percent_loss|as_crispy_field}}
+                                            </th>
+                                            <th class="col-lg-1 col-xl-1 col-md-1" style="width: 20%;">
+                                                {{outside_form.weight_after_loss|as_crispy_field}}
+                                            </th>
+                                            <th class="col-lg-1 col-xl-1 col-md-1">
+                                                <a onclick="preventMultiClick(this, OutSideCreate)"
+                                                        class="btn btn-block btn-success">
+                                                    <i class="fas fa-plus-circle"></i>
+                                                        اضافة
+                                                </a>
+                                            </th>
+
+                                        </tr>
+                                    </form>
+
+
+                                    </thead>
+
+                                </table>
+                            </div>
+                            {% endif %}
+                            <style>
+                                /*.table-responsive {*/
+                                /*    max-height: 500px;*/
+                                /*}*/
+
+                                /*.scroll{*/
+                                    /*overflow-y: scroll;*/
+                                    /*overflow-x: scroll;*/
+                                 /*}*/
+                                /*.table-responsive::-webkit-scrollbar {*/
+                                /*    display: none;*/
+                                /*}*/
+                            </style>
+
+                            <div class="table-responsive">
+                                <table class="table table-centered table-dark table-nowrap text-center">
+                                    <thead>
+                                        <tr>
+                                            <td style="width: 60%" class="out_sell">
+                                                <select class="form-control" id="out_specific_wool" style="width: 100%" onchange="OutWoolFilter(this)">
+                                                    <option disabled selected value="">عرض كميات نوع خامة معينة؟</option>
+                                                    <option value=" ">كل الخامات</option>
+                                                    <option value="1">قطن</option>
+                                                    <option value="2">صوف</option>
+                                                    <option value="3">عجينة</option>
+                                                    <option value="4">سبن</option>
+                                                    <option value="5">لكرة</option>
+                                                    <option value="6">رمش</option>
+                                                    <option value="7">عصب</option>
+                                                    <option value="8">بلستر</option>
+                                                    <option value="9">استك</option>
+                                                    <option value="10">أندي</option>
+                                                </select>
+                                            </td>
+                                            <td style="width: 40%">
+                                                <input type="date" class="form-control" id="out_specific_date" style="width: 100%" onchange="OutDateFilter(this)">
+                                            </td>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+
+                            <div id="outside">
+                                <div class="table-responsive scroll">
+                                    <table class="table pag table-centered table-dark table-nowrap text-center">
+                                        <thead>
+                                        <tr>
+                                            <th>م</th>
+                                            <th>التاريخ</th>
+                                            <th>الخامة</th>
+                                            <th>نوع الخامة</th>
+                                            <th>اللون</th>
+                                            <th>عدد الشكاير</th>
+                                            <th>الوزن</th>
+                                            <th>نسبة الهالك</th>
+                                            <th>الوزن بعد الهالك</th>
+                                            <th>المسؤول</th>
+                                            {% if request.user.is_superuser %}
+                                            <th><i class="fas fa-cogs"></i></th>
+                                            {% endif %}
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {% for x in outSide %}
+                                        <tr style="text-align: center;">
+                                            <td>{{forloop.counter}}</td>
+                                            <td><span class="font-size-18"><i class="fas fa-calendar-alt"></i> {{x.date|date:'Y-m-d'}}</span>
+                                            </td>
+                                            <td><span class=" font-size-18"></i> {{x.wool.wool_name}}</span>
+                                            </td>
+                                            <td><span class=" font-size-18"></i> {{x.wool.get_wool_type_display}}</span>
+                                            </td>
+                                            <td><span class=" font-size-18"></i> {{x.color.color_name}}</span>
+                                            </td>
+                                            <td><span class=" font-size-18"></i> {{x.wool_count_item}}</span>
+                                            </td>
+                                            <td><span class=" font-size-18">{{x.weight|floatformat:3}}</span>
+                                            </td>
+                                            <td><span><i class="fas fa-percent"></i> {{x.percent_loss|floatformat:1}}</span></td>
+                                            <td><span class=" font-size-18"><i class="fas fa-balance-scale"></i> {{x.weight_after_loss|floatformat:3}}</span>
+                                            </td>
+                                            <td><i class="fas fa-user-tie"></i> {{x.admin}}</td>
+                                            {% if request.user.is_superuser %}
+                                            <td>
+{#                                            {% if x.id == last_outside_id %}#}
+                                                <!--
+{#                                                            <a href="{% url 'Factories:FactoryOutSideUpdate' x.id %}" class="mr-3 text-warning" data-toggle="modal" data-target="#action_modal" data-original-title="Edit"><i class="mdi mdi-pencil font-size-18"></i></a>#}-->
+
+                                                <a class="text-info" href="{% url 'Factories:FactoryOutSideUpdate' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
+                                                    <span style="font-size: 18px"><i class='bx bx-edit-alt' ></i></span>
+                                                </a>
+
+                                                <a onClick="
+                                                    /*
+                                                    var result = confirm('هل أنت متأكد من الحذف؟');
+                                                    if (result) {
+                                                        OutsideDelete('{{x.id}}')
+                                                    }
+                                                    */
+                                                    Swal.fire({
+                                                      title: 'انتبه!',
+                                                      text: 'هل أنت متأكد من الحذف؟',
+                                                      icon: 'warning',
+                                                      showCancelButton: true,
+                                                      confirmButtonText: 'نعم، احذف',
+                                                      cancelButtonText: 'الغاء'
+                                                    }).then((result) => {
+                                                      if (result.isConfirmed) {
+                                                        OutsideDelete('{{x.id}}')
+                                                      }
+                                                    });
+                                                    "
+                                                   style="cursor: pointer;" class="text-danger"><i
+                                                        class="mdi mdi-close font-size-18"></i></a>
+{#                                            {% endif %}#}
+                                            </td>
+                                            {% endif %}
+
+                                        </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="row text-center pagination">
+                                    <div class="col-md-12">
+                                        <button class="btn btn-dark prev">السابق</button>
+                                        <span class="page"></span>
+                                        <button class="btn btn-dark next">التالي</button>
+                                    </div>
+                                </div>
+                                <br>
+
+                                <div style="margin-top:10px">
+                                    <div class="row">
+                                        <div class="col-lg-4">
+                                            <div class="card mini-stats-wid mb-0">
+                                                <div class="card-body bg-danger">
+
+                                                    <div class="d-flex flex-wrap">
+                                                        <div class="mr-3">
+                                                            <h5 class=" mb-2 text-light">اجمالي الوزن الخارج</h5>
+                                                            <h5 class="mb-0 text-dark">
+                                                                {% if sum_weight %}
+                                                                {{sum_weight|floatformat:3}}
+                                                                {% else %}
+                                                                0.000
+                                                                {% endif %}
+                                                                كيلو جرام
+                                                            </h5>
+                                                        </div>
+
+
+                                                        <div class="avatar-xs ml-auto">
+                                                            <div class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                                                <i class="fas fa-balance-scale"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="card mini-stats-wid mb-0">
+                                                <div class="card-body bg-danger">
+
+                                                    <div class="d-flex flex-wrap">
+                                                        <div class="mr-3">
+                                                            <h5 class=" mb-2 text-light">اجمالي الوزن الخارج بعد الهالك</h5>
+                                                            <h5 class="mb-0 text-dark">
+                                                                {% if sum_weight_after %}
+                                                                {{sum_weight_after|floatformat:3}}
+                                                                {% else %}
+                                                                0.000
+                                                                {% endif %}
+                                                                كيلو جرام
+                                                            </h5>
+                                                        </div>
+
+
+                                                        <div class="avatar-xs ml-auto">
+                                                            <div class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                                                <i class="fas fa-balance-scale"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="card">
+                                                <div class="card-body bg-primary">
+                                                    <h5 class="text-light text-center" style="margin-top: -15px">اعادة احتساب الهالك</h5>
+                                                    <form method="post" id="new_percent_loss" action="{% url 'Factories:UpdateFactoryOutsideLoss' factory.id %}">
+                                                        {% csrf_token %}
+                                                        <div class="row" style="margin-top: 15px; margin-bottom: -10px">
+                                                            <div class="col-md-8">
+                                                                <input type="number" class="form-control" name="new_percent_loss" placeholder="النسبة" required min="0">
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <input type="submit" class="btn btn-light" value="تأكيد">
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script src="/static/assets/libs/jquery/jquery.min.js"></script>
+
+                            <script>
+                                $(document).ready(function() {
+                                    $('#out_specific_wool').select2();
+                                    $('#wool').select2({
+                                        width: '100%'
+                                    });
+                                    $('#color').select2({
+                                        width: '100%'
+                                    });
+
+                                    /*
+                                    // old color/quantities op
+                                    $('#wool').on('change', function(){
+                                        e = this.value;
+                                        //console.log("this id for wool" + e)
+                                        $.ajax({
+                                            url: "{% url 'Factories:FactoryOutSide_color_filter' %}?e=" + e,
+                                            success: function (data) {
+                                                let selectElement = document.getElementById('color');
+                                                    selectElement.innerHTML = '';
+                                                    selectElement.val = '';
+                                                if (data.wool_color_objects != 0) {
+                                                    //console.log(data.wool_color_objects)
+                                                    // Select the existing select input by its ID
+                                                    let selectElement = document.getElementById('color');
+                                                    selectElement.innerHTML = '';
+                                                    selectElement.val = '';
+
+                                                    // Loop through the object properties
+                                                    for (let key in data.wool_color_objects) {
+                                                        //console.log(key)
+                                                        if (data.wool_color_objects.hasOwnProperty(key)) {
+                                                            // Create an option element
+                                                            let nestedData =  data.wool_color_objects[key];
+                                                            let color_name = nestedData.color__color_name;  // Access the 'name' property
+                                                            let color_id = nestedData.color__id;
+                                                            let color_cont_item = nestedData.wcount;
+                                                            let color_weight_item = nestedData.qcount;
+
+                                                            let optionElement = document.createElement('option');
+                                                            
+                                                            // Set the option value and text
+                                                            optionElement.value = color_id;
+                                                            optionElement.textContent = color_name +  '/' + ' ' + color_cont_item + 'ش' +  '/' + ' ' + color_weight_item + 'ك';
+                                                            // Append the option to the select element
+                                                            selectElement.appendChild(optionElement);
+                                                        }
+                                                    };
+                                                } else {
+                                                    //console.log("no color for this item")
+                                                    // set the select element to null value if we not found color values for wool  
+                                                    let selectElement = document.getElementById('color');
+                                                    selectElement.innerHTML = '';
+                                                    selectElement.val = '';
+
+                                                    let optionElement = document.createElement('option');
+                                                    optionElement.value = '';
+                                                    optionElement.textContent = '---------';
+                                                    selectElement.appendChild(optionElement);
+                                                }
+                                            }
+                                        });
+                                    });
+                                    */
+
+                                    const woolCountLabel = $('label[for="wool_count_item"]').html();
+                                    const weightLabel = $('label[for="weight"]').html();
+
+                                    $.ajax({
+                                        url: "{% url 'Factories:FactoryOutSide_color_filter' %}",
+                                        data: {
+                                            'wool_id': '',
+                                            'exclude_color': '',
+                                        },
+                                        success: function (data) {
+                                            $( '#color' ).empty();
+                                            $( '#color' ).append("<option>---------</option>");
+                                            $( '#color' ).append("<option disabled>اختر خامة اولا</option>");
+                                        },
+                                        error: function (error) {
+                                            $( '#color' ).empty();
+                                            $( '#color' ).append("<option>---------</option>");
+                                            $( '#color' ).append("<option disabled>اختر خامة اولا</option>");                                        }
+                                    });
+
+                                    $( '#wool' ).change( function() {
+                                        $('#wool_count_item').val('');
+                                        $('#weight').val('');
+                                        $('#weight_after_loss').val('');
+                                        $('#wool_count_item').removeAttr('max');
+                                        $('#weight').removeAttr('max');
+                                        $('label[for="wool_count_item"]').html(woolCountLabel);
+                                        $('label[for="weight"]').html(weightLabel);
+
+                                        $('#color').attr('disabled', 'disabled');
+                                        var wool_id = this.value;
+                                        $.ajax({
+                                            url: "{% url 'Factories:FactoryOutSide_color_filter' %}",
+                                            data: {
+                                                'wool_id': wool_id,
+                                                'exclude_color': '',
+                                            },
+                                            success: function (data) {
+                                                $( '#color' ).removeAttr('disabled');
+                                                $( '#color' ).empty();
+                                                $( '#color' ).append("<option>---------</option>");
+                                                if (data.colors == '-1') {
+                                                    $( '#color' ).append("<option disabled>اختر خامة اولا</option>");
+                                                }
+                                                else if (data.colors == '0') {
+                                                    $( '#color' ).append("<option disabled>لايوجد ألوان متاحة للخامة في المخزن</option>");
+                                                }
+                                                else {
+                                                    for ([key, val] of Object.entries(data.colors)) {
+                                                        $('#color').append(
+                                                            `<option
+                                                                value="${val.color__id}"
+                                                                data-wcount="${val.wcount}"
+                                                                data-qcount="${val.qcount}">
+                                                                ${val.color__color_name}
+                                                            </option>`
+                                                        );
+                                                    }
+                                                }
+                                            },
+                                            error: function (error) {
+                                                $( '#color' ).removeAttr('disabled');
+                                                $( '#color' ).empty();
+                                                $( '#color' ).append("<option>---------</option>");
+                                                $( '#color' ).append("<option disabled>حدث خطأ في جلب الألوان المتاحة في المخزن</option>");
+                                            }
+                                        });
+                                    });
+
+                                    $('#color').change(function () {
+                                        $('#wool_count_item').val('');
+                                        $('#weight').val('');
+                                        $('#weight_after_loss').val('');
+
+                                        let selected = $(this).find(':selected');
+                                        let maxBags = selected.data('wcount');
+                                        let maxWeight = selected.data('qcount');
+                                        if (maxWeight) {
+                                            $('#wool_count_item').attr('max', maxBags);
+                                            $('#weight').attr('max', maxWeight);
+
+                                            $('label[for="wool_count_item"]').html(
+                                                `${woolCountLabel}
+                                                <span class="text-primary ms-1">
+                                                    ${maxBags}
+                                                    <i class="fa fa-chevron-circle-up"></i>
+                                                </span>`
+                                            );
+
+                                            $('label[for="weight"]').html(
+                                                `${weightLabel}
+                                                <span class="text-primary ms-1">
+                                                    ${maxWeight}
+                                                    <i class="fa fa-chevron-circle-up"></i>
+                                                </span>`
+                                            );
+                                        }
+                                        else {
+                                            $('#wool_count_item').removeAttr('max');
+                                            $('#weight').removeAttr('max');
+
+                                            $('label[for="wool_count_item"]').html(woolCountLabel);
+                                            $('label[for="weight"]').html(weightLabel);
+                                        }
+                                    });
+
+                                    $('#wool_count_item').on('input', function () {
+                                        let max = parseFloat($(this).attr('max'));
+                                        if ($(this).val() && parseFloat($(this).val()) > max) {
+                                            $(this).val(max);
+                                        }
+                                    });
+
+                                    $('#weight').on('input', function () {
+                                        let max = parseFloat($(this).attr('max'));
+                                        if ($(this).val() && parseFloat($(this).val()) > max) {
+                                            $(this).val(max);
+                                        }
+                                    });
+                                });
+
+                                $(document).ready(function() {
+                                    $('#weight').on('keyup change', function () {
+                                        const weight = $('#weight').val();
+                                        const percent_loss = $('#percent_loss').val();
+                                        if (percent_loss == 0) {
+                                            $('#weight_after_loss').val(weight)
+                                        } else {
+                                            let prcent_loss_valu = (weight - (weight * percent_loss) / 100);
+                                            $('#weight_after_loss').val(prcent_loss_valu);
+                                        }
+                                    });
+
+                                    $('#percent_loss').on('keyup change', function () {
+                                        const weight = $('#weight').val();
+                                        const percent_loss = $('#percent_loss').val();
+                                        if (percent_loss == 0) {
+                                            $('#weight_after_loss').val(weight)
+                                        } else {
+                                            let prcent_loss_valu = (weight - (weight * percent_loss) / 100);
+                                            $('#weight_after_loss').val(prcent_loss_valu);
+                                        }
+                                    });
+                                });
+
+                                function OutSideCreate() {
+                                    //$('a[href="#Outside_factory"]').tab('show');
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "{% url 'Factories:FactoryOutSideCreate'  %}",
+                                        data: {
+                                            id: '{{object.id}}',
+                                            date: $('#datee').val(),
+                                            weight: $('#weight').val(),
+                                            color: $('#color').val(),
+                                            wool: $('#wool').val(),
+                                            wool_count_item: $('#wool_count_item').val(),
+                                            percent_loss: $('#percent_loss').val(),
+                                            weight_after_loss: $('#weight_after_loss').val(),
+                                            csrfmiddlewaretoken: '{{ csrf_token }}',
+                                            dataType: "json",
+                                        },
+                                        success: function (response) {
+                                            /* response message */
+                                            if (response.msg == 1) {
+                                                $('#weight').val('');
+                                                $('#weight_after_loss').val('');
+                                                $('#wool_count_item').val('');
+                                                $('#wool').val('').trigger('change');
+                                                $('#color').val('').trigger('change');
+                                                let selectElement = document.getElementById('color');
+                                                selectElement.innerHTML = '';
+                                                $('#outside').html('&nbsp;').load("{% url 'Factories:FactoryOutSide_div' object.id %}");
+                                                //alert("تم الاضافة بنجاح");
+                                                Swal.fire({
+                                                  title: 'نجاح!',
+                                                  text: 'تمت الاضافة بنجاح',
+                                                  icon: 'success',
+                                                  confirmButtonText: 'تم'
+                                                });
+                                                $( '#inside' ).html( '&nbsp;' ).load( "{% url 'Factories:FactoryInSide_div' object.id %}");
+                                                $("#paymnet").html("&nbsp;").load("{% url 'Factories:FactoryPayment_div' object.id %}");
+                                                $("#returned").html("&nbsp;").load("{% url 'Factories:FactoryReturned_div' object.id %}");
+                                                $("#returned_wool").html("&nbsp;").load("{% url 'Factories:FactoryReturnedWool_div' object.id %}");
+                                            } else {
+                                                //alert("حاول مرة اخري / خطأ في البيانات");
+                                                Swal.fire({
+                                                  title: 'خطأ!',
+                                                  text: 'حاول مرة اخري / خطأ في البيانات',
+                                                  icon: 'error',
+                                                  confirmButtonText: 'تم'
+                                                });
+                                            }
+
+
+                                        },
+
+                                        failure: function () {
+                                            //alert("خطأ  في الإضافة ");
+                                            Swal.fire({
+                                              title: 'خطأ!',
+                                              text: 'حاول مرة اخري / خطأ اثناء الإضافة',
+                                              icon: 'error',
+                                              confirmButtonText: 'تم'
+                                            });
+                                        }
+                                    });
+
+
+                                }
+
+                                function OutsideDelete(outside_id) {
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "{% url 'Factories:FactoryOutsideDelete' %}",
+                                        data: {
+                                            outside_id: outside_id,
+                                            csrfmiddlewaretoken: '{{ csrf_token }}',
+                                            dataType: "json",
+                                        },
+                                        success: function (response) {
+                                            /* response message */
+                                            $('#weight').val('');
+                                            $('#weight_after_loss').val('');
+                                            $('#wool_count_item').val('');
+                                            $('#wool').val('').trigger('change');
+                                            $('#color').val('').trigger('change');
+                                            $('#outside').html('&nbsp;').load("{% url 'Factories:FactoryOutSide_div' object.id %}");
+                                            //alert("تم الحذف بنجاح");
+                                            Swal.fire({
+                                              title: 'نجاح!',
+                                              text: 'تم الحذف بنجاح',
+                                              icon: 'success',
+                                              confirmButtonText: 'تم'
+                                            });
+                                            $( '#inside' ).html( '&nbsp;' ).load( "{% url 'Factories:FactoryInSide_div' object.id %}");
+                                            $("#paymnet").html("&nbsp;").load("{% url 'Factories:FactoryPayment_div' object.id %}");
+                                            $('#returned').html('&nbsp;').load("{% url 'Factories:FactoryReturned_div' object.id %}");
+                                            $("#returned_wool").html("&nbsp;").load("{% url 'Factories:FactoryReturnedWool_div' object.id %}");
+                                        },
+
+                                        failure: function () {
+                                            //alert("خطأ  في الحذف ");
+                                            Swal.fire({
+                                              title: 'خطأ!',
+                                              text: 'حاول مرة اخري / خطأ اثناء الحذف',
+                                              icon: 'error',
+                                              confirmButtonText: 'تم'
+                                            });
+                                        }
+                                    });
+                                }
+
+                            </script>
+
+                            <script>
+                                function OutWoolFilter(val) {
+                                    if (val.value && val.value!= ' '){
+                                        $( '.out_sell' ).find('.select2-container').find('.select2-selection--single').css("background-color","lightgreen");
+                                    }
+                                    else {
+                                        $( '.out_sell' ).find('.select2-container').find('.select2-selection--single').css("background-color","");
+                                    }
+
+                                    $( '#out_specific_date' ).css("background-color","");
+                                    $( '#out_specific_date' ).val('');
+
+                                    wool_val = val.value;
+                                    $( '#outside' ).html( '&nbsp;' ).load( "{% url 'Factories:FactoryOutSide_div' object.id %}?wool_val=" + wool_val );
+                                };
+
+                                function OutDateFilter(val) {
+                                    if (val.value){
+                                        val.style.backgroundColor = 'lightgreen';
+                                    }
+                                    else {
+                                        val.style.backgroundColor = '';
+                                    }
+
+                                    $('#out_specific_wool').select2('destroy');
+                                    $('#out_specific_wool').val('').select2();
+
+                                    date_val = val.value;
+                                    $( '#outside' ).html( '&nbsp;' ).load( "{% url 'Factories:FactoryOutSide_div' object.id %}?date_val=" + date_val );
+                                };
+                            </script>
+
+                            <script>
+                              document.getElementById('new_percent_loss').addEventListener('submit', function() {
+                                  localStorage['percent_loss'] = 'percent_loss';
+                              });
+
+                              $( document ).ready(function() {
+                                  if (localStorage['percent_loss']){
+                                      $('a[href="#Outside_factory"]').tab('show');
+                                      localStorage.removeItem("percent_loss");
+                                  }
+                              });
+                            </script>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

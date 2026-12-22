@@ -1,0 +1,48 @@
+{% extends "Cheques/pdf/_base.html" %}
+{% load humanize %}
+{% block title %}تقرير المشتريات الخارجية{% endblock %}
+{% block heading %}تقرير المشتريات الخارجية{% endblock %}
+{% block body %}
+  <div class="filters">
+    <b>الفترة:</b> {% if r.start %}من {{ r.start|date:'Y-m-d' }}{% else %}من البداية{% endif %}{% if r.end %} إلى {{ r.end|date:'Y-m-d' }}{% else %} حتى الآن{% endif %}
+    {% if r.vendor %} &nbsp;|&nbsp; <b>المورد:</b> {{ r.vendor.name }}{% endif %}
+  </div>
+  <table class="totals" style="width:80%; margin-bottom:10px">
+    <tr><th>عدد الفواتير</th><td class="num">{{ r.invoice_count }}</td><th>الإجمالي قبل الخصم</th><td class="num">{{ r.gross|floatformat:2|intcomma }}</td></tr>
+    <tr><th>الخصم</th><td class="num">{{ r.discount|floatformat:2|intcomma }}</td><th>صافي المشتريات</th><td class="num">{{ r.net|floatformat:2|intcomma }}</td></tr>
+    <tr><th>المدفوع</th><td class="num">{{ r.paid|floatformat:2|intcomma }}</td><th>الزيادة في المستحق</th><td class="num">{{ r.net_change|floatformat:2|intcomma }}</td></tr>
+  </table>
+
+  <h3>حسب المورد</h3>
+  <table>
+    <thead><tr><th>المورد</th><th>الفواتير</th><th>رصيد أول الفترة</th><th>المشتريات</th><th>الخصم</th><th>المدفوع</th><th>رصيد آخر الفترة</th></tr></thead>
+    <tbody>
+    {% for v in r.vendor_rows %}
+      <tr><td>{{ v.vendor.name }}</td><td>{{ v.invoices }}</td><td class="num">{{ v.opening|floatformat:2|intcomma }}</td>
+          <td class="num">{{ v.purchases|floatformat:2|intcomma }}</td><td class="num">{{ v.discount|floatformat:2|intcomma }}</td>
+          <td class="num">{{ v.payments|floatformat:2|intcomma }}</td><td class="num">{{ v.closing|floatformat:2|intcomma }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="muted">لا توجد حركات</td></tr>{% endfor %}
+      <tr class="totals sum"><td>الإجمالي</td><td>{{ r.totals_vendor.invoices }}</td><td class="num">{{ r.totals_vendor.opening|floatformat:2|intcomma }}</td>
+          <td class="num">{{ r.totals_vendor.purchases|floatformat:2|intcomma }}</td><td class="num">{{ r.totals_vendor.discount|floatformat:2|intcomma }}</td>
+          <td class="num">{{ r.totals_vendor.payments|floatformat:2|intcomma }}</td><td class="num">{{ r.totals_vendor.closing|floatformat:2|intcomma }}</td></tr>
+    </tbody>
+  </table>
+
+  <h3>حسب الشهر</h3>
+  <table class="totals" style="width:70%">
+    <thead><tr><th>الشهر</th><th>الفواتير</th><th>المشتريات</th><th>المدفوع</th></tr></thead>
+    <tbody>{% for m in r.month_rows %}
+      <tr><td>{{ m.label }}</td><td>{{ m.invoices }}</td><td class="num">{{ m.purchases|floatformat:2|intcomma }}</td><td class="num">{{ m.payments|floatformat:2|intcomma }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">لا توجد حركات</td></tr>{% endfor %}</tbody>
+  </table>
+
+  {% if r.top_items %}
+  <h3>أعلى 5 أصناف قيمة</h3>
+  <table class="totals" style="width:70%">
+    <thead><tr><th>الصنف</th><th>الكمية</th><th>القيمة (صافي)</th><th>متوسط السعر</th></tr></thead>
+    <tbody>{% for t in r.top_items %}
+      <tr><td>{{ t.item.name }}</td><td>{{ t.quantity|floatformat:"-3" }} {{ t.item.unit }}</td><td class="num">{{ t.net|floatformat:2|intcomma }}</td><td class="num">{{ t.avg_price|floatformat:2|intcomma }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+{% endblock %}

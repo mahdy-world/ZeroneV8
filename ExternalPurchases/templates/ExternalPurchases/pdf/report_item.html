@@ -1,0 +1,40 @@
+{% extends "Cheques/pdf/_base.html" %}
+{% load humanize %}
+{% block title %}تقرير صنف {{ r.item.name }}{% endblock %}
+{% block heading %}تقرير صنف: {{ r.item.name }}{% endblock %}
+{% block body %}
+  <div class="filters">
+    <b>الفترة:</b> {% if r.start %}من {{ r.start|date:'Y-m-d' }}{% else %}من البداية{% endif %}{% if r.end %} إلى {{ r.end|date:'Y-m-d' }}{% else %} حتى الآن{% endif %}
+    &nbsp;|&nbsp; <b>التصنيف:</b> {{ r.item.get_category_display }} &nbsp;|&nbsp; <b>الوحدة:</b> {{ r.item.unit }}
+  </div>
+  <table class="totals" style="width:85%; margin-bottom:10px">
+    <tr><th>إجمالي الكمية</th><td class="num">{{ r.summary.quantity|floatformat:"-3" }}</td><th>عدد الفواتير</th><td class="num">{{ r.summary.purchases }}</td></tr>
+    <tr><th>القيمة قبل الخصم</th><td class="num">{{ r.summary.gross|floatformat:2|intcomma }}</td><th>الصافي بعد الخصم</th><td class="num">{{ r.summary.net|floatformat:2|intcomma }}</td></tr>
+    <tr><th>متوسط السعر</th><td class="num">{{ r.summary.avg_price|floatformat:2|intcomma }}</td><th>أقل / أعلى سعر</th><td class="num">{{ r.summary.min_price|floatformat:2 }} / {{ r.summary.max_price|floatformat:2 }}</td></tr>
+    <tr><th>آخر سعر</th><td class="num">{{ r.summary.last_price|floatformat:2|intcomma }}</td><th>تاريخه</th><td class="num">{{ r.summary.last_date|date:'Y-m-d' }}</td></tr>
+  </table>
+
+  {% if r.vendor_rows %}
+  <h3>مقارنة الموردين{% if r.cheapest %} - الأرخص: {{ r.cheapest.vendor.name }}{% endif %}</h3>
+  <table class="totals">
+    <thead><tr><th>المورد</th><th>الكمية</th><th>القيمة (صافي)</th><th>متوسط السعر</th><th>أقل</th><th>أعلى</th><th>آخر سعر</th><th>مرات</th></tr></thead>
+    <tbody>{% for v in r.vendor_rows %}
+      <tr><td>{{ v.vendor.name }}</td><td>{{ v.quantity|floatformat:"-3" }}</td><td class="num">{{ v.net|floatformat:2|intcomma }}</td>
+          <td class="num">{{ v.avg_price|floatformat:2 }}</td><td class="num">{{ v.min_price|floatformat:2 }}</td><td class="num">{{ v.max_price|floatformat:2 }}</td>
+          <td class="num">{{ v.last_price|floatformat:2 }}</td><td>{{ v.purchases }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+
+  <h3>كل مشتريات الصنف</h3>
+  <table>
+    <thead><tr><th>التاريخ</th><th>الفاتورة</th><th>المورد</th><th>الكمية</th><th>السعر</th><th>القيمة</th><th>الصافي</th></tr></thead>
+    <tbody>
+    {% for h in r.history %}
+      <tr><td>{{ h.date|date:'Y-m-d' }}</td><td>#{{ h.purchase_id }}{% if h.invoice_no %} / {{ h.invoice_no }}{% endif %}</td><td>{{ h.vendor.name }}</td>
+          <td>{{ h.quantity|floatformat:"-3" }}</td><td class="num">{{ h.price|floatformat:2|intcomma }}</td>
+          <td class="num">{{ h.gross|floatformat:2|intcomma }}</td><td class="num">{{ h.net|floatformat:2|intcomma }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="muted">لا توجد مشتريات في الفترة</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

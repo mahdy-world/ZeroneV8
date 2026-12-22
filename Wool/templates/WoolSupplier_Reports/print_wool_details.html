@@ -1,0 +1,376 @@
+{% load mathfilters %}
+<html>
+  <head>
+    <meta charset="utf-8">
+
+    <title>{{date|date:'Y-m-d'}}
+        {% if wool %}
+        {{wool.wool_name}}
+        {% else %}
+        كل الخامات
+        {% endif %}
+    </title>
+    <meta name="description" content="Invoice demo sample">
+      <style>
+          body {
+              font-weight: bold;
+          }
+          table tr th {
+              font-size: larger;
+              font-weight: bold;
+          }
+      </style>
+      <style>
+
+        .report-table{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            text-align: center;
+            color: black;
+        }
+
+        .report-table th,
+        .report-table td{
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .report-table th{
+            background: #EEE;
+        }
+
+      </style>
+  </head>
+
+  <body>
+    <h1 style="margin-top: -50px">
+      {% if system_info.logo %}
+       <img src="{{system_info.logo_base64}}" height="100px" width="100px">
+       {% else %}
+{#       <img src="/static/assets/images/new.png" height="100px" width="100px">#}
+          <img src="{{ default_icon }}" height="100px" width="100px">
+      {% endif %}
+    </h1>
+
+    <dl id="informations" style="margin-top: -50px">
+        <h2 class="text-center">{{system_info.name}}</h2>
+        <h5 style="margin-top: -15px"><span>{{date|date:'Y-m-d'}}</span>تاريخ التقرير: </h5>
+        <h5 style="margin-top: -15px"><span>
+            {% if wool %}
+            {{wool.wool_name}}
+            {% else %}
+            كل الخامات
+            {% endif %}
+        </span>
+            {% if wool %}
+            تقرير تفصيلي للخامة:
+            {% else %}
+            تقرير تفصيلي عام:
+            {% endif %}
+        </h5>
+    </dl><hr>
+
+
+    <table class="report-table">
+
+
+        <thead>
+
+            <tr>
+
+                <th colspan="2">
+
+                    المتاح في المخزن
+
+                </th>
+
+
+                <th colspan="2">
+
+                    المرتجع من المصانع
+
+                </th>
+
+
+                <th colspan="2">
+
+                    الخارج للمصانع
+
+                </th>
+
+
+                <th colspan="2">
+
+                    الداخل من الموردين
+
+                </th>
+
+
+                <th rowspan="2">
+
+                    {% if wool %}
+
+                        اللون
+
+                    {% else %}
+
+                        الخامة
+
+                    {% endif %}
+
+                </th>
+
+
+                <th rowspan="2">
+
+                    #
+
+                </th>
+
+            </tr>
+
+            <tr>
+
+                <th style="background-color: gainsboro">
+
+                    إجمالي الوزن (كيلو)
+
+                </th>
+
+                <th style="background-color: gainsboro">
+
+                    عدد الشكاير
+
+                </th>
+
+
+                <th style="background-color: gainsboro">
+
+                    إجمالي الوزن (كيلو)
+
+                </th>
+
+                <th style="background-color: gainsboro">
+
+                    عدد الشكاير
+
+                </th>
+
+
+                <th style="background-color: gainsboro">
+
+                    إجمالي الوزن (كيلو)
+
+                </th>
+
+                <th style="background-color: gainsboro">
+
+                    عدد الشكاير
+
+                </th>
+
+
+                <th style="background-color: gainsboro">
+
+                    إجمالي الوزن (كيلو)
+
+                </th>
+
+                <th style="background-color: gainsboro">
+
+                    عدد الشكاير
+
+                </th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+
+            {% for item in wool_details %}
+
+                <tr>
+
+                    <td>
+
+                        {{ item.available_weight|floatformat:3 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.available_item_count|floatformat:1 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.return_weight|floatformat:3 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.return_item_count|floatformat:1 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.out_weight|floatformat:3 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.out_item_count|floatformat:1 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.in_weight|floatformat:3 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.in_item_count|floatformat:1 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {% if wool %}
+
+                            {{ item.color }}
+
+                        {% else %}
+
+                            {{ item.wool }}
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ forloop.counter }}
+
+                    </td>
+
+
+                </tr>
+
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="10">
+
+                        لا توجد بيانات
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+
+        </tbody>
+
+
+        <tfoot>
+
+            <tr>
+
+                <th>
+
+                    {{ total_available_weight|floatformat:3 }}
+
+                </th>
+
+                <th>
+
+                    {{ total_available_item_count|floatformat:1 }}
+
+                </th>
+
+
+                <th>
+
+                    {{ total_return_weight|floatformat:3 }}
+
+                </th>
+
+                <th>
+
+                    {{ total_return_item_count|floatformat:1 }}
+
+                </th>
+
+
+                <th>
+
+                    {{ total_out_weight|floatformat:3 }}
+
+                </th>
+
+                <th>
+
+                    {{ total_out_item_count|floatformat:1 }}
+
+                </th>
+
+
+                <th>
+
+                    {{ total_in_weight|floatformat:3 }}
+
+                </th>
+
+                <th>
+
+                    {{ total_in_item_count|floatformat:1 }}
+
+                </th>
+
+
+                <th>
+
+                    {{ wool_details|length }}
+
+                </th>
+
+
+                <th>
+
+                    الإجمالي
+
+                </th>
+
+
+            </tr>
+
+        </tfoot>
+
+
+    </table>
+
+  </body>
+</html>

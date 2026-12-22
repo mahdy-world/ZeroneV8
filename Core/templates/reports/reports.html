@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}
+{% load mathfilters %}
+{% load humanize %}
+<title>تقارير عامة</title>
+
+{% endblock title %}
+
+{% block main %}
+    <div class="main-content">
+
+      <div class="page-content">
+          <div class="container-fluid">
+           
+                <div class="row">
+                    <div class="col-12"> {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show text-center" role="alert">
+                            <i class="mdi mdi-check-all mr-2"></i>
+                            {{ message|safe }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+
+            
+                      {% endif %}
+                    </div>
+                   
+                </div>
+              
+                <div class="row">
+                    <div class="col-12">
+                        <div class="page-title-box d-flex align-items-center justify-content-between">
+
+                            <h4 class="mb-0">تقارير عامة</h4>
+
+                            <div class="page-title-right">
+                                <ol class="breadcrumb m-0">
+                                    <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+                                    <li class="breadcrumb-item active">تقارير عامة</li>
+                                </ol>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                {% if modules.product_active and user_permissions.product_user or modules.wool_active and user_permissions.wool_user or modules.treasury_active and user_permissions.treasury_user %}
+                <div class="widget-rounded-circle card-box ribbon-box">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-12 mb-1">
+                            <div class="card shadow border-gray border mb-4">
+                                <div class="card-header">
+                                    <i class="mdi mdi-access-point mr-1"></i>
+                                        تقارير جرد
+                                </div>
+                                <div class="card-body">
+                                    <div class="widget-rounded-circle ribbon-box">
+                                        {% if modules.product_active %}
+                                        {% if user_permissions.product_user %}
+                                        <a href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Core:PrintSystemReports' 1 %}" class="btn-block btn-sm btn-success waves-effect waves-light" style="font-size: large">
+                                            <i class="fa fa-cogs" aria-hidden="true"></i>
+                                            <span>تقرير جرد لمخزن المنتجات</span>
+                                            <i class="fa fa-angle-double-left" aria-hidden="true"></i>
+                                            <span class="badge badge-warning" style="padding: 5px; font-size: 16px; color: black; float: left">جرد منتجات</span>
+                                        </a>
+                                        {% endif %}
+                                        {% endif %}
+
+                                        {% if modules.wool_active %}
+                                        {% if user_permissions.wool_user %}
+                                        <a href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Core:PrintSystemReports' 2 %}" class="btn-block btn-sm btn-info waves-effect waves-light" style="font-size: large">
+                                            <i class="fa fa-cogs" aria-hidden="true"></i>
+                                            <span>تقرير جرد لمخزن الخامات</span>
+                                            <i class="fa fa-angle-double-left" aria-hidden="true"></i>
+                                            <span class="badge badge-warning" style="padding: 5px; font-size: 16px; color: black; float: left">جرد خامات</span>
+                                        </a>
+                                        {% endif %}
+                                        {% endif %}
+
+                                        {% if modules.treasury_active %}
+                                        {% if user_permissions.treasury_user %}
+                                        <a href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Core:PrintSystemReports' 3 %}" class="btn-block btn-sm btn-danger waves-effect waves-light" style="font-size: large">
+                                            <i class="fa fa-cogs" aria-hidden="true"></i>
+                                            <span>تقرير جرد مالي للخزائن</span>
+                                            <i class="fa fa-angle-double-left" aria-hidden="true"></i>
+                                            <span class="badge badge-warning" style="padding: 5px; font-size: 16px; color: black; float: left">جرد خزائن</span>
+                                        </a>
+                                        {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+          </div>
+      </div>
+  </div>
+{% endblock main %}
+
+{% block js %}
+
+{% endblock js %}

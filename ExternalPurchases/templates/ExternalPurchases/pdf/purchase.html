@@ -1,0 +1,26 @@
+{% extends "Cheques/pdf/_base.html" %}
+{% load humanize %}
+{% block title %}فاتورة شراء #{{ purchase.id }}{% endblock %}
+{% block heading %}فاتورة شراء خارجية #{{ purchase.id }}{% endblock %}
+{% block body %}
+  <table style="margin-bottom:10px">
+    <tr><th style="width:28%">المورد</th><td>{{ purchase.vendor.name }}</td></tr>
+    <tr><th>التاريخ</th><td>{{ purchase.date|date:'Y-m-d' }}</td></tr>
+    {% if purchase.invoice_no %}<tr><th>رقم فاتورة المورد</th><td>{{ purchase.invoice_no }}</td></tr>{% endif %}
+    {% if purchase.notes %}<tr><th>ملاحظات</th><td>{{ purchase.notes|linebreaksbr }}</td></tr>{% endif %}
+  </table>
+  <table>
+    <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+    <tbody>
+      {% for i in items %}
+      <tr><td>{{ forloop.counter }}</td><td>{{ i.item.name }}</td><td>{{ i.item.unit }}</td><td>{{ i.quantity|floatformat:"-3" }}</td>
+          <td class="num">{{ i.unit_price|floatformat:2|intcomma }}</td><td class="num">{{ i.line_total|floatformat:2|intcomma }}</td></tr>
+      {% endfor %}
+      <tr class="totals"><td colspan="5">إجمالي البنود</td><td class="num">{{ purchase.subtotal|floatformat:2|intcomma }}</td></tr>
+      <tr class="totals"><td colspan="5">الخصم</td><td class="num">{{ purchase.discount|floatformat:2|intcomma }}</td></tr>
+      <tr class="totals sum"><td colspan="5">الصافي</td><td class="num">{{ purchase.total|floatformat:2|intcomma }}</td></tr>
+    </tbody>
+  </table>
+  {% if image_uri %}<h3>صورة الفاتورة</h3><div style="text-align:center"><img src="{{ image_uri }}" alt="" style="max-width:100%; max-height:9cm; border:1px solid #b9bec7"></div>{% endif %}
+  <div class="sign"><div>المستلم</div><div>المحاسب</div><div>المدير</div></div>
+{% endblock %}

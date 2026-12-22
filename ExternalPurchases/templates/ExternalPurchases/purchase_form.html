@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>{{ title }}</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  {% include "Cheques/_messages.html" %}
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">{{ title }}</h4>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'ExternalPurchases:PurchaseList' %}">فواتير الشراء</a></li>
+      <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors or formset.non_form_errors or formset.errors and formset.total_error_count %}
+    <div class="alert alert-danger"><b>لم يتم الحفظ - راجع الأخطاء:</b>
+      <ul class="mb-0">
+        {% for field in form %}{% for e in field.errors %}<li>{{ field.label }}: {{ e }}</li>{% endfor %}{% endfor %}
+        {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+        {% for e in formset.non_form_errors %}<li>{{ e }}</li>{% endfor %}
+        {% for fe in formset.errors %}{% for k, errs in fe.items %}{% for e in errs %}<li>بند: {{ e }}</li>{% endfor %}{% endfor %}{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="card"><div class="card-body">
+      <div class="form-row">
+        {% for field in form %}
+        <div class="form-group col-md-4">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        </div>
+        {% endfor %}
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h5 class="mb-3">بنود الفاتورة</h5>
+      {{ formset.management_form }}
+      <div class="table-responsive">
+      <table class="table table-bordered text-center mb-2" id="items-table">
+        <thead class="thead-light"><tr><th style="width:38%">الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>حذف</th></tr></thead>
+        <tbody id="items-body">
+        {% for f in formset %}
+          <tr class="item-row">
+            <td>{{ f.id }}{{ f.item }}</td><td>{{ f.quantity }}</td><td>{{ f.unit_price }}</td>
+            <td class="line-total">0.00</td><td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="add-row"><i class="bx bx-plus"></i> إضافة بند</button>
+      <div class="mt-3 text-left" style="max-width:360px">
+        <table class="table table-sm mb-0">
+          <tr><th>إجمالي البنود</th><td id="sum-subtotal">0.00</td></tr>
+          <tr><th>الخصم</th><td id="sum-discount">0.00</td></tr>
+          <tr class="table-light"><th>الصافي</th><td><b id="sum-net">0.00</b></td></tr>
+        </table>
+      </div>
+    </div></div>
+
+    <button type="submit" class="btn btn-success"><i class="bx bx-save"></i> حفظ الفاتورة</button>
+    <a class="btn btn-light" href="{% url 'ExternalPurchases:PurchaseList' %}">رجوع</a>
+  </form>
+
+  <template id="empty-row">
+    <tr class="item-row">
+      <td>{{ formset.empty_form.id }}{{ formset.empty_form.item }}</td><td>{{ formset.empty_form.quantity }}</td>
+      <td>{{ formset.empty_form.unit_price }}</td><td class="line-total">0.00</td><td></td>
+    </tr>
+  </template>
+  {{ prices|json_script:"item-prices" }}
+</div></div></div>
+{% endblock main %}
+
+{% block js %}
+{{ block.super }}
+<script>
+(function () {
+  var prices = JSON.parse(document.getElementById('item-prices').textContent);
+  var body = document.getElementById('items-body');
+  var total = document.getElementById('id_items-TOTAL_FORMS');
+  var discount = document.getElementById('id_discount');
+  function num(v) { v = parseFloat(v); return isNaN(v) ? 0 : v; }
+  function fmt(n) { return n.toFixed(2); }
+
+  function recalc() {
+    var sub = 0;
+    body.querySelectorAll('tr.item-row').forEach(function (tr) {
+      var q = tr.querySelector('input[name$="-quantity"]'), p = tr.querySelector('input[name$="-unit_price"]');
+      var del = tr.querySelector('input[name$="-DELETE"]');
+      var line = (del && del.checked) ? 0 : num(q && q.value) * num(p && p.value);
+      tr.querySelector('.line-total').textContent = fmt(line);
+      sub += line;
+    });
+    var d = num(discount && discount.value);
+    document.getElementById('sum-subtotal').textContent = fmt(sub);
+    document.getElementById('sum-discount').textContent = fmt(d);
+    document.getElementById('sum-net').textContent = fmt(sub - d);
+  }
+
+  body.addEventListener('input', recalc);
+  body.addEventListener('change', function (e) {
+    if (e.target.name && e.target.name.slice(-5) === '-item') {          // fill the reference price
+      var tr = e.target.closest('tr'), p = tr.querySelector('input[name$="-unit_price"]');
+      if (p && !num(p.value) && prices[e.target.value]) { p.value = prices[e.target.value]; }
+      var q = tr.querySelector('input[name$="-quantity"]');
+      if (q && !num(q.value)) { q.value = 1; }
+    }
+    recalc();
+  });
+  if (discount) { discount.addEventListener('input', recalc); }
+
+  document.getElementById('add-row').addEventListener('click', function () {
+    var idx = parseInt(total.value, 10);
+    var html = document.getElementById('empty-row').innerHTML.replace(/__prefix__/g, idx);
+    body.insertAdjacentHTML('beforeend', html);
+    total.value = idx + 1;
+  });
+  recalc();
+})();
+</script>
+{% endblock js %}

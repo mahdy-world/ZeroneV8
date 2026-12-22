@@ -1,0 +1,797 @@
+
+{% block main %}
+    {% load bootstrap4 %}
+    <form method="post" action="{{ action_url }}" enctype="multipart/form-data" autocomplete="off">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <b class="font-weight-bold text-center"> {{ title }}</b>
+                            <span class="card-tools" style="float: left">
+                                <button type="button" class="btn btn-tool" data-dismiss="modal">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {% if message == 'delete' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">هل انت متأكد من نقل العنصر
+                                {% if object.name %}
+                                "{{ object.name }}"
+                                {% elif object.wool_name %}
+                                "{{ object.wool_name }}"
+                                {% elif object.color_name %}
+                                "{{ object.color_name }}"
+                                {% else %}
+                                "{{ object.id }}"
+                                {% endif %}
+                                الي سلة المهملات
+                                ؟
+                            </h5>
+                        {% elif message == 'deletee' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">هل انت متأكد من نقل العنصر
+                                "فاتورة {{ object.id }}"
+                                الي سلة المهملات
+                                ؟
+                            </h5>
+                        {% elif message == 'inv_back' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">فتح الفاتورة مرة اخري؟
+                            </h5>
+                        {% elif message == 'close' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">حفظ نهائي للفاتورة؟</h5>
+                            <br>
+                            <h5 style="text-decoration: underline" class="font-weight-bold text-center">القيمة المدفوعة: {{ object.paid_value }}</h5>
+                        {% elif message == 'restore' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">هل انت متأكد من ارجاع العنصر
+                                {% if object.name %}
+                                "{{ object.name }}"
+                                {% elif object.wool_name %}
+                                "{{ object.wool_name }}"
+                                {% elif object.color_name %}
+                                "{{ object.color_name }}"
+                                {% else %}
+                                "{{ object.id }}"
+                                {% endif %}
+                                الى القائمة النشطة مرة اخري
+                                ؟
+                            </h5>
+                        {% elif message == 'restoree' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">هل انت متأكد من ارجاع العنصر
+                                "{% if message_inv == 'restoree_inv' %}فاتورة {{ object.id }}{% else %}{{ object.id }}{% endif %}"
+                                الى القائمة النشطة مرة اخري
+                                ؟
+                            </h5>
+                        {% elif message == 'super_deletee' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">هل انت متأكد من حذف العنصر
+                                {% if object.operation_type %}
+                                "{{ object.get_operation_type_display }} {{ object.operation_date|date:'d-m-Y' }}"
+                                {% else %}
+                                "{% if message_inv == 'super_deletee_inv' %}فاتورة {{ object.id }}{% else %}{{ object.id }}{% endif %}"
+                                {% endif %}
+
+                                بشكل نهائي
+                                ؟
+                            </h5>
+                        {% elif message == 'super_delete' %}
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center">هل انت متأكد من حذف العنصر
+                                
+                                {% if object.name %}
+                                "{{ object.name }}"
+                                {% elif object.invoice %}
+                                "{{object.item.name}}"
+                                {% elif object.color_name %}
+                                "{{object.color_name}}"
+                                {% elif object.wool_name %}
+                                "{{ object.wool_name }}"
+                                {% else %}
+                                "{{ object.id }}"
+                                {% endif %}
+                                    
+                                بشكل نهائي
+                                ؟
+                                {% if seller_del %}
+                                <br><br>
+                                سيتم حذف فواتير المبيعات ومرتجع المبيعات الخاصة بالتاجر
+                                {% endif %}
+                            </h5>
+                        {% elif message == 'operation' %} 
+                            {% csrf_token %}
+                            {% bootstrap_form form %}
+                            <h5 class="font-weight-bold text-center"> تأكيد العملية !</h5>   
+                        {% elif message == 'info' %}
+{#                        <img src="{{info_obj.logo.url}}" width="200px" height="200px"> #}
+                        
+                        {% csrf_token %}
+                        {% bootstrap_form form %}
+
+                        {% elif message == 'change' %}
+                        {% csrf_token %}
+                       
+                                <label for="old_pass"> كلمة المرور القديمة </label>
+                                <input class="form-control mb-2" id="old_pass"
+                                placeholder="ادخل كلمة المرور القديمة..." 
+                                type="password" name="old_password" required>
+                            
+                        {% bootstrap_form form %}
+                        {% else %}
+
+                        {% if message == 'inv_save' and show_discount_percentage %}
+                        <div class="card shadow-sm">
+                            <div class="card-header">
+                                <div class="mb-3">
+                                    <label for="invoice_discount_percentage" class="form-label">
+                                        نسبة الخصم المطبقة علي هذه الفاتورة
+                                    </label>
+
+                                    <div class="input-group">
+                                        <input
+                                            type="number"
+                                            class="form-control"
+                                            id="invoice_discount_percentage"
+                                            name="invoice_discount_percentage"
+                                            value="{{ discount_percentage }}"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                        >
+
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% csrf_token %}
+                        {% bootstrap_form form %}
+                      
+                            
+                        <input name="url" type="hidden" class="url_input">
+                        <input name="instance" type="hidden"  value="{{ request.user.instance.id }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-footer text-center">
+                        {% if message == 'delete' or message == 'super_delete' or message == 'super_deletee' or message == 'deletee' %}
+                           <button type="submit" class="btn btn-danger">
+                                <i class="fa fa-save"></i>
+                                 نعم
+                               
+                        </button>
+                        {% elif message == 'restore' or message == 'restoree' %}
+                           <button type="submit" class="btn btn-info ">
+                                <i class="fa fa-save"></i>
+                                 نعم
+                               
+                        </button>
+                        {% elif message == 'update' %}
+                            <button type="submit" class="btn btn-info font-weight-bold text-center">
+                            <i class="fa fa-save"></i>
+                            تعديل
+                        </button>
+                        {% elif message == 'operation' %} 
+                        <button type="submit" class="btn btn-info ">
+                            <i class="fa fa-save"></i>
+                             نعم
+                        </button>
+                        {% elif message == 'inv_back' or message == 'close' %}
+                        <button type="submit" class="btn btn-info ">
+                            <i class="fa fa-save"></i>
+                             نعم
+                        </button>
+                         {% else %}
+                            <button type="submit" class="btn btn-success">
+                                                            
+                            <i class="fa fa-save"></i>
+                            حفظ
+                        </button>
+                        {% endif %}
+                        <button style="margin-right: 10px" type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fas fa-times"></i>
+                            الغاء
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+
+{% block js %}
+
+    <script>
+        function get_url() {
+            var url_input = $('.url_input');
+            url_input.each(function (i) {
+                $(this).val(window.location.href);
+            });
+            return url_input;
+        }
+
+        get_url();
+    </script>
+
+
+
+<script>
+    $(document).ready(function() {
+        $('#seller_s2').select2({
+            'width': '100%'
+        });
+        $('#treasury_s2').select2({
+            'width': '100%'
+        });
+        $('#wool_type').select2({
+            'width': '100%'
+        });
+    });
+</script>
+
+<script>
+    $( document ).ready(function() {
+        const formElements = document.querySelectorAll('input[required], select[required]');
+        formElements.forEach(function(element) {
+          const label = document.querySelector(`label[for="${element.id}"]`);
+          if (label && !label.querySelector('span')) {
+              const asterisk = document.createElement('span');
+              asterisk.textContent = ' *';
+              asterisk.style.color = 'red';
+              label.appendChild(asterisk);
+          }
+        });
+    });
+</script>
+
+<script>
+    $( document ).ready(function() {
+        const formElement = document.getElementById('inv_old_value');
+        const Elementlabel = document.querySelector(`label[for="${formElement.id}"]`);
+        const valType = document.createElement('span');
+        if (formElement.value > 0) {
+            valType.textContent = ' علي التاجر';
+        }
+        else {
+            if ((formElement.value * -1) !== 0){
+                valType.textContent = ' للتاجر';
+            }
+        }
+        valType.style.color = 'blue';
+        Elementlabel.appendChild(valType);
+    });
+</script>
+
+{% comment %}
+<script>
+    $( document ).ready(function() {
+        // جعل جميع حقول الملفات disabled
+        const fileInputs = document.querySelectorAll('form input[type="file"]');
+        fileInputs.forEach(function(input) {
+            if (input.id !== 'id_logo') {
+                input.disabled = true;
+            }
+        });
+    });
+</script>
+
+{% if color_form %}
+<script>
+const arabicColors = {
+    // 🔴 الأحمر
+    "أحمر": "#ff0000",
+    "أحمر غامق": "#8b0000",
+    "أحمر فاتح": "#ff6666",
+    "أحمر كرزي": "#dc143c",
+    "أحمر نبيتي": "#800020",
+    "أحمر طوبي": "#b22222",
+
+    // 🔵 الأزرق
+    "أزرق": "#0000ff",
+    "أزرق غامق": "#00008b",
+    "أزرق فاتح": "#87cefa",
+    "أزرق سماوي": "#00bfff",
+    "أزرق تركواز": "#40e0d0",
+    "أزرق بحري": "#001f3f",
+    "أزرق جينز": "#1560bd",
+
+    // 🟢 الأخضر
+    "أخضر": "#008000",
+    "أخضر غامق": "#006400",
+    "أخضر فاتح": "#90ee90",
+    "أخضر زيتوني": "#808000",
+    "أخضر ليموني": "#32cd32",
+    "أخضر فسفوري": "#00ff00",
+    "أخضر زمردي": "#50c878",
+
+    // 🟡 الأصفر
+    "أصفر": "#ffff00",
+    "أصفر فاتح": "#fffacd",
+    "أصفر غامق": "#ffd700",
+    "أصفر خردلي": "#ffdb58",
+
+    // 🟠 البرتقالي
+    "برتقالي": "#ffa500",
+    "برتقالي غامق": "#ff8c00",
+    "برتقالي فاتح": "#ffb347",
+
+    // 🟣 البنفسجي
+    "بنفسجي": "#800080",
+    "بنفسجي غامق": "#4b0082",
+    "بنفسجي فاتح": "#dda0dd",
+    "موف": "#e0b0ff",
+
+    // 🌸 الوردي
+    "وردي": "#ffc0cb",
+    "وردي غامق": "#ff69b4",
+    "وردي فاتح": "#ffe4e1",
+    "فوشيا": "#ff00ff",
+
+    // 🤎 البني
+    "بني": "#8b4513",
+    "بني غامق": "#5c4033",
+    "بني فاتح": "#cd853f",
+    "بني شوكولاتة": "#d2691e",
+    "بني جملي": "#c19a6b",
+
+    // ⚪⚫ الرمادي والأساسي
+    "أسود": "#000000",
+    "أبيض": "#ffffff",
+    "رمادي": "#808080",
+    "رمادي فاتح": "#d3d3d3",
+    "رمادي غامق": "#404040",
+    "فضي": "#c0c0c0",
+
+    // 🟤 ألوان شائعة في الملابس
+    "كحلي": "#000080",
+    "بيج": "#f5f5dc",
+    "عاجي": "#fffff0",
+    "كريمي": "#fffdd0",
+    "زيتي": "#556b2f",
+    "نبيتي": "#722f37",
+    "تركواز": "#30d5c8",
+    "كاكي": "#c3b091",
+    "رملي": "#c2b280",
+
+    // 🔥 ألوان خاصة
+    "ذهبي": "#ffd700",
+    "نحاسي": "#b87333"
+};
+
+
+const nameInput = document.getElementById("color_name");
+const hexInput  = document.getElementById("color_hex_code");
+
+nameInput.addEventListener("input", function () {
+    var value = this.value;
+
+    if (value) {
+        value = value.trim();
+    }
+    else {
+        value = 'أبيض'
+    }
+
+    if (arabicColors[value]) {
+        hexInput.value = arabicColors[value];
+    } else {
+        // محاولة إيجاد أقرب تطابق
+        for (let key in arabicColors) {
+            if (value.includes(key)) {
+                hexInput.value = arabicColors[key];
+                break;
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endcomment %}
+
+{#<script>#}
+{#function updateTextView(_obj){#}
+{#  var num = getNumber(_obj.val());#}
+{#  if(num==0){#}
+{#    _obj.val('');#}
+{#  }else{#}
+{#    _obj.val(num.toLocaleString());#}
+{#  }#}
+{#}#}
+{#function getNumber(_str){#}
+{#  var arr = _str.split('');#}
+{#  var out = new Array();#}
+{#  for(var cnt=0;cnt<arr.length;cnt++){#}
+{#    if(isNaN(arr[cnt])==false){#}
+{#      out.push(arr[cnt]);#}
+{#    }#}
+{#  }#}
+{#  return Number(out.join(''));#}
+{#}#}
+{#$(document).ready(function(){#}
+{#  $('input[type=number]').on('keyup',function(){#}
+{#      this.type = 'text';#}
+{#      updateTextView($(this));#}
+{#  });#}
+{#});#}
+{#</script>#}
+
+
+
+{#{% if message == 'inv_save' %}#}
+{#<script>#}
+{##}
+{#$(document).ready(function () {#}
+{##}
+{#    let totalInput = $("#inv_total");#}
+{#    let oldValueInput = $("#inv_old_value");#}
+{#    let discountInput = $("#inv_discount");#}
+{##}
+{#    let total = parseFloat(totalInput.val()) || 0;#}
+{##}
+{#    let hasDiscountValue = parseFloat(#}
+{#        discountInput.data("has-discount")#}
+{#    ) || 0;#}
+{##}
+{#    // الخصم التلقائي الحقيقي القادم من السيرفر#}
+{#    let autoDiscountValue = parseFloat(#}
+{#        discountInput.data("auto-discount")#}
+{#    ) || 0;#}
+{##}
+{#    // النسبة الحقيقية من الإعدادات#}
+{#    let autoPercentage = parseFloat(#}
+{#        discountInput.data("auto-percentage")#}
+{#    ) || 0;#}
+{##}
+{#    function updateDiscountUI() {#}
+{##}
+{#        let currentDiscount = parseFloat(#}
+{#            discountInput.val()#}
+{#        ) || 0;#}
+{##}
+{#        let oldValue = parseFloat(#}
+{#            oldValueInput.val()#}
+{#        ) || 0;#}
+{##}
+{#        // تحديث نص الخصم#}
+{#        if (#}
+{#            currentDiscount.toFixed(2)#}
+{#            ==#}
+{#            autoDiscountValue.toFixed(2)#}
+{#        ) {#}
+{##}
+{#            if (hasDiscountValue == 1){#}
+{#                $("#discount_help_text").html(#}
+{#                    `تم تطبيق خصم تلقائي بنسبة ${autoPercentage}%`#}
+{#                );#}
+{##}
+{#                $("#discount_help_text").css({#}
+{#                    "color": "blue"#}
+{#                });#}
+{#            }#}
+{#            else {#}
+{#                $("#discount_help_text").html('');#}
+{#            }#}
+{##}
+{#        } else {#}
+{##}
+{#            let manualPercentage = 0;#}
+{##}
+{#            if (total > 0) {#}
+{##}
+{#                manualPercentage = (#}
+{#                    (currentDiscount / total) * 100#}
+{#                ).toFixed(2);#}
+{##}
+{#            }#}
+{##}
+{#            $("#discount_help_text").html(#}
+{#                `تم تطبيق خصم يدوي بنسبة ${manualPercentage}%`#}
+{#            );#}
+{##}
+{#            $("#discount_help_text").css({#}
+{#                "color": "red"#}
+{#            });#}
+{##}
+{#        }#}
+{##}
+{#        // تحديث القيمة المطلوبة#}
+{#        let wantedValue = (#}
+{#            oldValue +#}
+{#            total -#}
+{#            currentDiscount#}
+{#        ).toFixed(2);#}
+{##}
+{#        $("#wanted_value_help_text").html(#}
+{#            `القيمة المطلوبة للدفع ${wantedValue}`#}
+{#        );#}
+{##}
+{#    }#}
+{##}
+{#    if (hasDiscountValue == 1){#}
+{#        // تشغيل أول مرة#}
+{#        updateDiscountUI();#}
+{#    }#}
+{##}
+{#    // عند التعديل#}
+{#    discountInput.on("input", function () {#}
+{##}
+{#        updateDiscountUI();#}
+{##}
+{#    });#}
+{##}
+{#});#}
+{##}
+{#</script>#}
+{#{% endif %}#}
+{##}
+{#{% if message == 'inv_save' and show_discount_percentage %}#}
+{#    <script>#}
+{#        $(document).ready(function() {#}
+{##}
+{#            const totalInput = document.getElementById('inv_total');#}
+{#            const discountInput = document.getElementById('inv_discount');#}
+{#            const percentageInput = document.getElementById('invoice_discount_percentage');#}
+{##}
+{#            function calculateDiscount() {#}
+{##}
+{#                const total = parseFloat(totalInput?.value) || 0;#}
+{#                const percentage = parseFloat(percentageInput?.value) || 0;#}
+{##}
+{#                const discount = total * percentage / 100;#}
+{##}
+{#                if (discountInput) {#}
+{#                    discountInput.value = discount.toFixed(2);#}
+{#                }#}
+{#            }#}
+{##}
+{#            // عند فتح المودال#}
+{#            calculateDiscount();#}
+{##}
+{#            // عند تغيير نسبة الخصم#}
+{#            percentageInput?.addEventListener('input', calculateDiscount);#}
+{##}
+{#            function calculatePercentage() {#}
+{##}
+{#                const total = parseFloat(totalInput?.value) || 0;#}
+{#                const discount = parseFloat(discountInput?.value) || 0;#}
+{##}
+{#                const percentage = discount / total * 100;#}
+{##}
+{#                if (percentageInput) {#}
+{#                    percentageInput.value = percentage.toFixed(2);#}
+{#                }#}
+{#            }#}
+{##}
+{#            // عند تغيير قيمة الخصم#}
+{#            discountInput?.addEventListener('input', calculatePercentage);#}
+{##}
+{#        });#}
+{#    </script>#}
+{#{% endif %}#}
+
+
+
+{% if message == 'inv_save' %}
+<script>
+
+$(document).ready(function () {
+
+    // =========================
+    // Elements
+    // =========================
+
+    const totalInput = $("#inv_total");
+    const oldValueInput = $("#inv_old_value");
+    const discountInput = $("#inv_discount");
+    const percentageInput = $("#invoice_discount_percentage");
+
+
+    // =========================
+    // Server values
+    // =========================
+
+    const hasDiscountValue =
+        parseFloat(discountInput.data("has-discount")) || 0;
+
+    const autoDiscountValue =
+        parseFloat(discountInput.data("auto-discount")) || 0;
+
+    const autoPercentage =
+        parseFloat(discountInput.data("auto-percentage")) || 0;
+
+
+    // =========================
+    // Update Discount UI
+    // =========================
+
+    function updateDiscountUI() {
+
+        // نقرأ القيم كل مرة
+        // حتى لو تغير total بعد فتح الصفحة
+        const total =
+            parseFloat(totalInput.val()) || 0;
+
+        const currentDiscount =
+            parseFloat(discountInput.val()) || 0;
+
+        const oldValue =
+            parseFloat(oldValueInput.val()) || 0;
+
+
+        // =========================
+        // Discount help text
+        // =========================
+
+        if (
+            currentDiscount.toFixed(2) ===
+            autoDiscountValue.toFixed(2)
+        ) {
+
+            if (hasDiscountValue === 1) {
+
+                $("#discount_help_text")
+                    .html(
+                        `تم تطبيق خصم تلقائي بنسبة ${autoPercentage}%`
+                    )
+                    .css({
+                        "color": "blue"
+                    });
+
+            } else {
+
+                $("#discount_help_text").html('');
+            }
+
+        } else {
+
+            let manualPercentage = 0;
+
+            if (total > 0) {
+
+                manualPercentage =
+                    ((currentDiscount / total) * 100).toFixed(2);
+            }
+
+            $("#discount_help_text")
+                .html(
+                    `تم تطبيق خصم يدوي بنسبة ${manualPercentage}%`
+                )
+                .css({
+                    "color": "red"
+                });
+        }
+
+
+        // =========================
+        // Wanted value
+        // =========================
+
+        const wantedValue = (
+            oldValue +
+            total -
+            currentDiscount
+        ).toFixed(2);
+
+        $("#wanted_value_help_text").html(
+            `القيمة المطلوبة للدفع ${wantedValue}`
+        );
+    }
+
+
+    // =========================
+    // Calculate Discount
+    // percentage -> discount
+    // =========================
+
+    function calculateDiscount() {
+
+        const total =
+            parseFloat(totalInput.val()) || 0;
+
+        const percentage =
+            parseFloat(percentageInput.val()) || 0;
+
+        const discount =
+            total * percentage / 100;
+
+
+        discountInput.val(
+            discount.toFixed(2)
+        );
+
+        // تحديث الـ UI مباشرة
+        // بدون trigger input
+        updateDiscountUI();
+    }
+
+
+    // =========================
+    // Calculate Percentage
+    // discount -> percentage
+    // =========================
+
+    function calculatePercentage() {
+
+        const total =
+            parseFloat(totalInput.val()) || 0;
+
+        const discount =
+            parseFloat(discountInput.val()) || 0;
+
+        let percentage = 0;
+
+        if (total > 0) {
+
+            percentage =
+                discount / total * 100;
+        }
+
+
+        percentageInput.val(
+            percentage.toFixed(2)
+        );
+
+        // تحديث الـ UI مباشرة
+        updateDiscountUI();
+    }
+
+
+    // =========================
+    // Initial calculation
+    // =========================
+
+    if (percentageInput.length) {
+
+        calculateDiscount();
+
+    } else {
+
+        updateDiscountUI();
+    }
+
+
+    // =========================
+    // Percentage changed
+    // =========================
+
+    percentageInput.on("input", function () {
+
+        calculateDiscount();
+
+    });
+
+
+    // =========================
+    // Discount changed manually
+    // =========================
+
+    discountInput.on("input", function () {
+
+        calculatePercentage();
+
+    });
+
+});
+
+</script>
+{% endif %}
+
+{% endblock %} 
+

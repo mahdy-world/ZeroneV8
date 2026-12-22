@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>شيك {{ cheque.cheque_no }}</title>{% endblock title %}
+
+{% block main %}
+<div class="main-content">
+<div class="page-content">
+<div class="container-fluid">
+  {% include "Cheques/_messages.html" %}
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">شيك رقم {{ cheque.cheque_no }}
+      <span class="badge badge-{{ cheque.status_badge }}">{{ cheque.get_status_display }}</span>
+    </h4>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'Cheques:ChequeList' %}">الشيكات</a></li>
+      <li class="breadcrumb-item active">تفاصيل</li>
+    </ol>
+  </div>
+
+  {% if cheque.is_overdue %}<div class="alert alert-danger">الشيك متأخر عن موعد الاستحقاق بـ {{ cheque.days_to_due|cut:'-' }} يوم</div>
+  {% elif cheque.is_due_soon %}<div class="alert alert-warning">يستحق بعد {{ cheque.days_to_due }} يوم</div>{% endif %}
+
+  <div class="row">
+    <div class="col-lg-7">
+      <div class="card"><div class="card-body">
+        <table class="table table-bordered mb-3">
+          <tr><th style="width:35%">النوع</th><td>{{ cheque.get_direction_display }}</td></tr>
+          <tr><th>الطرف</th><td>{{ cheque.get_party_type_display }}: <b>{{ cheque.party_display }}</b></td></tr>
+          <tr><th>البنك</th><td>{{ cheque.bank_name }}</td></tr>
+          <tr><th>المبلغ</th><td><b>{{ cheque.amount|floatformat:2|intcomma }}</b></td></tr>
+          <tr><th>تاريخ الإصدار</th><td>{{ cheque.issue_date|date:'Y-m-d' }}</td></tr>
+          <tr><th>تاريخ الاستحقاق</th><td>{{ cheque.due_date|date:'Y-m-d' }}</td></tr>
+          {% if cheque.invoice %}<tr><th>الفاتورة</th><td>#{{ cheque.invoice.id }}</td></tr>{% endif %}
+          {% if cheque.treasury %}<tr><th>الخزنة</th><td>{{ cheque.treasury.name }}</td></tr>{% endif %}
+          {% if cheque.endorsed_party_type %}<tr><th>مُظهَّر إلى</th><td><b>{{ cheque.endorsed_party_display }}</b> - بتاريخ {{ cheque.endorsed_date|date:'Y-m-d' }}</td></tr>{% endif %}
+          {% if cheque.cleared_date %}<tr><th>تاريخ الصرف</th><td>{{ cheque.cleared_date|date:'Y-m-d' }}</td></tr>{% endif %}
+          {% if cheque.notes %}<tr><th>ملاحظات</th><td>{{ cheque.notes|linebreaksbr }}</td></tr>{% endif %}
+        </table>
+        <h6 class="mt-3">صورة الشيك</h6>
+        {% if cheque.image %}
+          <a href="{{ cheque.image.url }}" target="_blank" title="فتح بالحجم الكامل"><img src="{{ cheque.image.url }}" class="img-fluid rounded border" style="max-height:320px" alt="صورة الشيك"></a>
+          <div><a href="{{ cheque.image.url }}" target="_blank" class="small">فتح الصورة بالحجم الكامل</a></div>
+        {% else %}
+          <p class="text-muted">لا توجد صورة مرفوعة لهذا الشيك - يمكنك إضافتها من زر "تعديل".</p>
+        {% endif %}
+        <div class="mt-3">
+          {% if not cheque.is_locked %}
+            <a class="btn btn-primary" href="{% url 'Cheques:ChequeUpdate' cheque.id %}"><i class="bx bx-edit"></i> تعديل</a>
+            <form method="post" action="{% url 'Cheques:ChequeDelete' cheque.id %}" class="d-inline" onsubmit="return confirm('حذف الشيك؟');">
+              {% csrf_token %}<button class="btn btn-danger"><i class="bx bx-trash"></i> حذف</button>
+            </form>
+          {% endif %}
+          <a class="btn btn-secondary" target="_blank" href="{% url 'Cheques:ChequePdf' cheque.id %}"><i class="bx bx-printer"></i> طباعة الشيك</a>
+          {% if cheque.party_pk %}
+            <a class="btn btn-outline-secondary" target="_blank" href="{% url 'Cheques:ChequePartyPdf' cheque.party_type cheque.party_pk %}"><i class="bx bx-file"></i> كشف الطرف (السنة)</a>
+            <a class="btn btn-outline-secondary" target="_blank" href="{% url 'Cheques:ChequePartyPdf' cheque.party_type cheque.party_pk %}?all=1"><i class="bx bx-file"></i> كشف الطرف (كل السنوات)</a>
+          {% endif %}
+          <a class="btn btn-light" href="{% url 'Cheques:ChequeList' %}">رجوع</a>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="col-lg-5">
+      {% if endorse_form %}
+      <div class="card"><div class="card-body">
+        <h5 class="mb-3">تظهير الشيك</h5>
+        <form method="post" action="{% url 'Cheques:ChequeEndorse' cheque.id %}" onsubmit="return confirm('تأكيد تظهير الشيك؟ سيتم تعديل حساب الطرفين.');">
+          {% csrf_token %}
+          <div class="form-group"><label>{{ endorse_form.party_type.label }}</label>{{ endorse_form.party_type }}</div>
+          <div class="form-group endorse-target" data-for="seller"><label>{{ endorse_form.seller.label }}</label>{{ endorse_form.seller }}</div>
+          <div class="form-group endorse-target" data-for="supplier"><label>{{ endorse_form.supplier.label }}</label>{{ endorse_form.supplier }}</div>
+          <div class="form-group endorse-target" data-for="factory"><label>{{ endorse_form.factory.label }}</label>{{ endorse_form.factory }}</div>
+          <div class="form-group endorse-target" data-for="wool_supplier"><label>{{ endorse_form.wool_supplier.label }}</label>{{ endorse_form.wool_supplier }}</div>
+          <div class="form-group endorse-target" data-for="external_vendor"><label>{{ endorse_form.external_vendor.label }}</label>{{ endorse_form.external_vendor }}</div>
+          <div class="form-group"><label>{{ endorse_form.date.label }}</label>{{ endorse_form.date }}</div>
+          <div class="form-group"><label>{{ endorse_form.note.label }}</label>{{ endorse_form.note }}</div>
+          <button class="btn btn-primary btn-block">تظهير</button>
+          <small class="text-muted d-block mt-2">تدفع بالشيك لجهة أخرى بدل صرفه: يقل حساب مَن استلمته منه ويقل ما عليك للجهة الجديدة، <b>بدون أي حركة في الخزنة</b>. لو رجع الشيك مرتد غيّر حالته لـ "مرتد" فتنعكس القيود.</small>
+        </form>
+      </div></div>
+      {% endif %}
+
+      <div class="card"><div class="card-body">
+        <h5 class="mb-3">تغيير الحالة</h5>
+        {% if cheque.status == ENDORSED %}<div class="alert alert-info py-2">الشيك مُظهَّر. "تم الصرف" = صرفه المُظهَّر له (لا تأثير على الخزنة)، "مرتد/ملغي/معلق" = يعكس قيود التظهير.</div>{% endif %}
+        <form method="post" action="{% url 'Cheques:ChequeStatus' cheque.id %}">
+          {% csrf_token %}
+          <div class="form-group"><label>{{ status_form.status.label }}</label>{{ status_form.status }}</div>
+          <div id="clear-fields">
+            <div class="form-group"><label>{{ status_form.treasury.label }}</label>{{ status_form.treasury }}</div>
+            <div class="form-group"><label>{{ status_form.date.label }}</label>{{ status_form.date }}</div>
+          </div>
+          <div class="form-group"><label>{{ status_form.note.label }}</label>{{ status_form.note }}</div>
+          <button class="btn btn-success btn-block">تأكيد</button>
+          <small class="text-muted d-block mt-2">عند "تم الصرف" تُسجَّل الحركة في الخزنة وفي حساب الطرف. وعند تغييرها لحالة أخرى (مثل مرتد) تُعكس الحركة تلقائيًا.</small>
+        </form>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <h5 class="mb-3">سجل الحالات</h5>
+        {% for l in logs %}
+          <div class="border-bottom py-2">
+            <span class="badge badge-secondary">{{ l.get_from_status_display|default:"-" }}</span> ←
+            <span class="badge badge-primary">{{ l.get_to_status_display }}</span>
+            <small class="text-muted d-block">{{ l.created|date:'Y-m-d H:i' }}{% if l.user %} - {{ l.user }}{% endif %}{% if l.note %} - {{ l.note }}{% endif %}</small>
+          </div>
+        {% empty %}<p class="text-muted mb-0">لا يوجد سجل</p>{% endfor %}
+      </div></div>
+    </div>
+  </div>
+</div></div></div>
+{% endblock main %}
+
+{% block js %}
+{{ block.super }}
+<script>
+(function () {
+  var sel = document.getElementById('id_status'), box = document.getElementById('clear-fields');
+  var endorsed = {% if cheque.status == ENDORSED %}true{% else %}false{% endif %};
+  var tre = document.getElementById('id_treasury');
+  function sync() {
+    box.style.display = (sel.value == '{{ CLEARED }}') ? '' : 'none';
+    if (endorsed && tre) { tre.closest('.form-group').style.display = 'none'; }
+  }
+  sel.addEventListener('change', sync); sync();
+  // endorsement target pickers
+  var pt = document.getElementById('id_party_type');
+  function syncTarget() {
+    document.querySelectorAll('.endorse-target').forEach(function (el) {
+      el.style.display = (pt && el.dataset['for'] === pt.value) ? '' : 'none';
+    });
+  }
+  if (pt) { pt.addEventListener('change', syncTarget); syncTarget(); }
+})();
+</script>
+{% endblock js %}

@@ -1,0 +1,440 @@
+{% load crispy_forms_tags %}
+{% load mathfilters %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <!-- المرتجع المصنع -->
+                <div class="tab-pane" id="processing_returned_wool" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-12">
+
+                            {% if factory.deleted == 0 %}
+                            <div class="table-responsive" id="order_list_returned">
+                                <table class="table table-nowrap table-borderless">
+                                    <thead>
+                                        <form>
+
+                                            <tr>
+
+                                                <th class="col-lg-1 col-xl-1 col-md-1" style="width: 20%;">
+                                                    {{returned_wool_form.date|as_crispy_field}}
+                                                </th>
+                                                <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                    {{returned_wool_form.wool_name|as_crispy_field}}
+                                                </th>
+                                                <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                    {{returned_wool_form.wool_retuern_color|as_crispy_field}}
+                                                </th>
+                                                <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                    {{returned_wool_form.wool_return_count|as_crispy_field}}
+                                                </th>
+                                                <th class="col-lg-1 col-xl-1 col-md-1" style="width: 30%;">
+                                                    {{returned_wool_form.wool_return_weight|as_crispy_field}}
+                                                </th>
+                                                <th class="col-lg-1 col-xl-1 col-md-1">
+                                                    <a onclick="preventMultiClick(this, returned_woolCreate)"
+                                                        class="btn btn-block btn-success">
+                                                        <i class="fas fa-plus-circle"></i>
+                                                        اضافة
+                                                    </a>
+                                                </th>
+
+                                            </tr>
+                                        </form>
+
+
+                                    </thead>
+
+                                </table>
+                            </div>
+                            {% endif %}
+
+                            <style>
+                                 /*.table-responsive{*/
+                                 /*   max-height: 500px;*/
+
+                                 /*}*/
+
+                                 /*.scroll{*/
+                                    /*overflow-y: scroll;*/
+                                    /*overflow-x: scroll;*/
+                                 /*}*/
+                                 /*.table-responsive::-webkit-scrollbar{*/
+                                 /*   display: none;*/
+                                 /*}*/
+                             </style>
+
+                            <div class="table-responsive">
+                                <table
+                                  class="table table-centered table-dark table-nowrap text-center"
+                                >
+                                  <thead>
+                                    <tr>
+                                      <td style="width: 30%">
+                                        <input
+                                          type="date"
+                                          class="form-control"
+                                          id="returned_wool_specific_date"
+                                          style="width: 100%"
+                                          onchange="ReturnedWoolDateFilter(this)"
+                                        />
+                                      </td>
+                                    </tr>
+                                  </thead>
+                                </table>
+                            </div>
+
+                            <div id="returned_wool">
+                                <div class="table-responsive scroll">
+                                    <table class="table pag table-centered table-dark table-nowrap text-center">
+                                        <thead>
+                                            <tr>
+                                                <th>م</th>
+                                                <th>التاريخ</th>
+                                                <th>الخامة</th>
+                                                <th>اللون</th>
+                                                <th>عدد الشكاير</th>
+                                                <th>الوزن بالكيلو</th>
+                                                <th>المسؤول</th>
+                                                {% if request.user.is_superuser %}
+                                                <th><i class="fas fa-cogs"></i></th>
+                                                {% endif %}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for x in queryset_returned_wool %}
+                                            <tr style="text-align: center;">
+                                                <td>{{forloop.counter}}</td>
+                                                <td><span class="font-size-18"><i class="fas fa-calendar-alt"></i>
+                                                        {{x.date|date:'Y-m-d'}}</span>
+                                                </td>
+                                                <td><span class=" font-size-18"></i> {{x.wool_name.wool_name}}</span>
+                                                </td>
+                                                <td><span class=" font-size-18"></i>
+                                                        {{x.wool_retuern_color.color_name}}</span>
+                                                </td>
+                                                <td><span
+                                                        class=" font-size-18">{{x.wool_return_count|floatformat:1}}</span>
+                                                </td>
+                                                <td><span
+                                                        class=" font-size-18">{{x.wool_return_weight|floatformat:3}}</span>
+                                                </td>
+                                                <td><i class="fas fa-user-tie"></i> {{x.admin}}</td>
+                                                {% if request.user.is_superuser %}
+                                                <td>
+                                                    <a class="text-info" href="{% url 'Factories:ReturnWoolUpdate' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
+                                                        <span style="font-size: 18px"><i class='bx bx-edit-alt' ></i></span>
+                                                    </a>
+
+                                                    <a onClick="
+                                                        /*
+                                                        var result = confirm('هل أنت متأكد من الحذف؟');
+                                                        if (result) {
+                                                            WoolReturnDelete('{{x.id}}')
+                                                        }
+                                                        */
+                                                        Swal.fire({
+                                                          title: 'انتبه!',
+                                                          text: 'هل أنت متأكد من الحذف؟',
+                                                          icon: 'warning',
+                                                          showCancelButton: true,
+                                                          confirmButtonText: 'نعم، احذف',
+                                                          cancelButtonText: 'الغاء'
+                                                        }).then((result) => {
+                                                          if (result.isConfirmed) {
+                                                            WoolReturnDelete('{{x.id}}')
+                                                          }
+                                                        });
+                                                        " style="cursor: pointer;" class="text-danger"><i
+                                                            class="mdi mdi-close font-size-18"></i></a>
+
+                                                </td>
+                                                {% endif %}
+
+
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="row text-center pagination">
+                                    <div class="col-md-12">
+                                        <button class="btn btn-dark prev">السابق</button>
+                                        <span class="page"></span>
+                                        <button class="btn btn-dark next">التالي</button>
+                                    </div>
+                                </div>
+                                <br>
+
+                                <div style="margin-top:10px">
+                                    <div class="row">
+
+                                        <div class="col-lg-4">
+                                            <div class="card mini-stats-wid mb-0">
+                                                <div class="card-body bg-danger">
+
+                                                    <div class="d-flex flex-wrap">
+                                                        <div class="mr-3">
+                                                            <h5 class=" mb-2 text-light">اجمالي الوزن الخارج بعد الهالك</h5>
+                                                            <h5 class="mb-0 text-dark">
+                                                                {% if sum_weight_after %}
+                                                                {{sum_weight_after|floatformat:3}}
+                                                                {% else %}
+                                                                0.000
+                                                                {% endif %}
+                                                                كيلو جرام</h5>
+                                                        </div>
+
+
+                                                        <div class="avatar-xs ml-auto">
+                                                            <div
+                                                                class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                                                <i class="fas fa-balance-scale"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="card mini-stats-wid mb-0">
+                                                <div class="card-body bg-danger">
+
+                                                    <div class="d-flex flex-wrap">
+                                                        <div class="mr-3">
+                                                            <h5 class=" mb-2 text-light">اجمالي الوزن المرتجع</h5>
+                                                            <h5 class="mb-0 text-dark">
+                                                                {% if sum_weight_return %}
+                                                                {{sum_weight_return|floatformat:3}}
+                                                                {% else %}
+                                                                0.000
+                                                                {% endif %}
+                                                                كيلو جرام</h5>
+                                                        </div>
+
+
+                                                        <div class="avatar-xs ml-auto">
+                                                            <div
+                                                                class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                                                <i class="fas fa-balance-scale"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="card mini-stats-wid mb-0">
+                                                <div class="card-body bg-danger">
+
+                                                    <div class="d-flex flex-wrap">
+                                                        <div class="mr-3">
+                                                            <h5 class=" mb-2 text-light">اجمالي الوزن الخارج النهائي</h5>
+                                                            <h5 class="mb-0 text-dark">
+                                                                {% if sum_weight_after or sum_weight_return %}
+                                                                {{sum_weight_after|sub:sum_weight_return|floatformat:3}}
+                                                                {% else %}
+                                                                0.000
+                                                                {% endif %}
+                                                                كيلو جرام
+                                                            </h5>
+                                                        </div>
+
+
+                                                        <div class="avatar-xs ml-auto">
+                                                            <div
+                                                                class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                                                <i class="fas fa-balance-scale"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script src="/static/assets/libs/jquery/jquery.min.js"></script>
+
+                            <script>
+                                $(document).ready(function () {
+                                    $('#wool').select2({
+                                        width: '100%'
+                                    });
+                                    $('#wool_name, #wool_color').select2({
+                                        width: '100%'
+                                    });
+
+                                });
+
+
+                                function returned_woolCreate() {
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "{% url 'Factories:ReturnWoolCreate'  %}",
+                                        data: {
+                                            id: "{{object.id}}",
+                                            date: $("#wool_date").val(),
+                                            wool_name: $("#wool_name").val(),
+                                            wool_return_color: $("#wool_color").val(),
+                                            wool_return_count: $("#wool_count").val(),
+                                            wool_return_weight: $("#wool_weight").val(),
+                                            csrfmiddlewaretoken: "{{ csrf_token }}",
+                                            dataType: "json",
+                                        },
+                                        success: function (response) {
+                                            /* response message */
+                                            if (response.msg == 1) {
+                                                $("#wool_name").val("").trigger('change');
+                                                $("#wool_color").val("").trigger('change');
+                                                $("#wool_count").val("0.0");
+                                                $("#wool_weight").val("0.0");
+
+                                                //alert("تم الاضافة بنجاح");
+                                                Swal.fire({
+                                                  title: 'نجاح!',
+                                                  text: 'تمت الاضافة بنجاح',
+                                                  icon: 'success',
+                                                  confirmButtonText: 'تم'
+                                                });
+
+                                                // relaod just the content of the div
+                                                //$("#returned_wool").load(location.href + " #returned_wool>*", "");
+                                                $("#returned_wool").html("&nbsp;").load("{% url 'Factories:FactoryReturnedWool_div' object.id %}");
+
+                                                
+                                                $("#returned")
+                                                    .html("&nbsp;")
+                                                    .load(
+                                                        "{% url 'Factories:FactoryReturned_div' object.id %}"
+                                                    );
+                                                $("#inside")
+                                                    .html("&nbsp;")
+                                                    .load(
+                                                        "{% url 'Factories:FactoryInSide_div' object.id %}"
+                                                    );
+                                                $("#payment")
+                                                    .html("&nbsp;")
+                                                    .load(
+                                                        "{% url 'Factories:FactoryPayment_div' object.id %}"
+                                                    );
+                                                $("#outside")
+                                                    .html("&nbsp;")
+                                                    .load(
+                                                        "{% url 'Factories:FactoryOutSide_div' object.id %}"
+                                                    );
+                                            } else {
+                                                //alert("حاول مرة اخري / خطأ في البيانات");
+                                                Swal.fire({
+                                                  title: 'خطأ!',
+                                                  text: 'حاول مرة اخري / خطأ في البيانات',
+                                                  icon: 'error',
+                                                  confirmButtonText: 'تم'
+                                                });
+                                            }
+                                        },
+
+                                        failure: function () {
+                                            //alert("خطأ  في الإضافة ");
+                                            Swal.fire({
+                                              title: 'خطأ!',
+                                              text: 'حاول مرة اخري / خطأ اثناء الإضافة',
+                                              icon: 'error',
+                                              confirmButtonText: 'تم'
+                                            });
+                                        }
+                                    });
+                                }
+                                
+                                function WoolReturnDelete(return_id) {
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "{% url 'Factories:ReturnWoolDelete'  %}",
+                                        data: {
+                                            return_id: return_id,
+                                            csrfmiddlewaretoken: "{{ csrf_token }}",
+                                            dataType: "json",
+                                        },
+                                        success: function (response) {
+                                            /* response message */
+                                            //alert("تم الحذف بنجاح");
+                                            Swal.fire({
+                                              title: 'نجاح!',
+                                              text: 'تم الحذف بنجاح',
+                                              icon: 'success',
+                                              confirmButtonText: 'تم'
+                                            });
+                                            // relaod just the content of the div
+                                            //$("#returned_wool").load(location.href + " #returned_wool>*", "");
+                                            $("#returned_wool").html("&nbsp;").load("{% url 'Factories:FactoryReturnedWool_div' object.id %}");
+
+
+                                            $("#returned")
+                                                .html("&nbsp;")
+                                                .load(
+                                                    "{% url 'Factories:FactoryReturned_div' object.id %}"
+                                                );
+                                            $("#inside")
+                                                .html("&nbsp;")
+                                                .load(
+                                                    "{% url 'Factories:FactoryInSide_div' object.id %}"
+                                                );
+                                            $("#payment")
+                                                .html("&nbsp;")
+                                                .load(
+                                                    "{% url 'Factories:FactoryPayment_div' object.id %}"
+                                                );
+                                            $("#outside")
+                                                .html("&nbsp;")
+                                                .load(
+                                                    "{% url 'Factories:FactoryOutSide_div' object.id %}"
+                                                );
+                                        },
+
+                                        failure: function () {
+                                            //alert("خطأ  في الحذف ");
+                                            Swal.fire({
+                                              title: 'خطأ!',
+                                              text: 'حاول مرة اخري / خطأ اثناء الحذف',
+                                              icon: 'error',
+                                              confirmButtonText: 'تم'
+                                            });
+                                        }
+                                    });
+                                }
+
+
+                            </script>
+
+                            <script>
+                                function ReturnedWoolDateFilter(val) {
+                                  if (val.value) {
+                                    val.style.backgroundColor = "lightgreen";
+                                  } else {
+                                    val.style.backgroundColor = "";
+                                  }
+                                  date_val = val.value;
+                                  $("#returned_wool")
+                                    .html("&nbsp;")
+                                    .load(
+                                      "{% url 'Factories:FactoryReturnedWool_div' object.id %}?date_val=" +
+                                        date_val
+                                    );
+                                }
+                            </script>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}<title>{{ title }}</title>{% endblock title %}
+
+{% block main %}
+<div class="main-content">
+<div class="page-content">
+<div class="container-fluid">
+  {% include "Cheques/_messages.html" %}
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">{{ title }}</h4>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'Cheques:ChequeList' %}">الشيكات</a></li>
+      <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <b>لم يتم الحفظ - راجع الأخطاء التالية:</b>
+        <ul class="mb-0">
+          {% for field in form %}{% for e in field.errors %}<li>{{ field.label }}: {{ e }}</li>{% endfor %}{% endfor %}
+          {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="form-row">
+        {% for field in form %}
+        <div class="form-group col-md-4 party-{{ field.name }}" id="wrap-{{ field.name }}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.name == 'image' and cheque and cheque.image %}
+            <div class="mb-2"><a href="{{ cheque.image.url }}" target="_blank"><img src="{{ cheque.image.url }}" alt="" style="max-height:120px" class="rounded border"></a></div>
+          {% endif %}
+          {{ field }}
+          {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+          {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-success"><i class="bx bx-save"></i> حفظ</button>
+      <a class="btn btn-light" href="{% url 'Cheques:ChequeList' %}">رجوع</a>
+    </form>
+  </div></div>
+</div></div></div>
+{% endblock main %}
+
+{% block js %}
+{{ block.super }}
+<script>
+(function () {
+  var map = {seller: 'seller', supplier: 'supplier', factory: 'factory', wool_supplier: 'wool_supplier', external_vendor: 'external_vendor', other: 'party_name'};
+  var all = ['seller', 'supplier', 'factory', 'wool_supplier', 'external_vendor', 'party_name'];
+  var type = document.getElementById('id_party_type');
+  function sync() {
+    all.forEach(function (n) {
+      var w = document.getElementById('wrap-' + n);
+      if (w) w.style.display = (map[type.value] === n) ? '' : 'none';
+    });
+  }
+  if (type) { type.addEventListener('change', sync); sync(); }
+})();
+</script>
+{% endblock js %}

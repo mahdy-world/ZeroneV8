@@ -1,0 +1,24 @@
+<form method="get" class="form-row align-items-end mb-3">
+  <div class="col-md-2 mb-2"><label>من</label><input type="date" name="from" value="{{ f.from }}" class="form-control"></div>
+  <div class="col-md-2 mb-2"><label>إلى</label><input type="date" name="to" value="{{ f.to }}" class="form-control"></div>
+  <div class="col-md-3 mb-2"><label>المورد</label>
+    <select name="vendor" class="form-control"><option value="">الكل</option>
+      {% for v in vendors %}<option value="{{ v.id }}" {% if f.vendor == v.id|stringformat:"s" %}selected{% endif %}>{{ v.name }}</option>{% endfor %}
+    </select></div>
+  {% if with_items %}
+  <div class="col-md-2 mb-2"><label>التصنيف</label>
+    <select name="category" class="form-control"><option value="">الكل</option>
+      {% for k,v in categories %}<option value="{{ k }}" {% if f.category == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3 mb-2"><label>بحث بالصنف</label><input type="text" name="q" value="{{ f.q }}" class="form-control"></div>
+  <div class="col-md-3 mb-2"><label>ترتيب</label>
+    <select name="sort" class="form-control">
+      {% for k,v in sorts %}<option value="{{ k }}" {% if f.sort == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select></div>
+  {% endif %}
+  <div class="col-12 mb-2">
+    <button class="btn btn-primary" type="submit"><i class="bx bx-search-alt"></i> عرض</button>
+    <a class="btn btn-light" href="{{ reset_url }}">الفترة الافتراضية ({{ year_label }})</a>
+    <a class="btn btn-secondary" target="_blank" href="{{ pdf_url }}?{{ qs_params }}"><i class="bx bx-printer"></i> طباعة PDF</a>
+  </div>
+</form>

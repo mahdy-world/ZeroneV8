@@ -1,0 +1,28 @@
+{% extends "Cheques/pdf/_base.html" %}
+{% load humanize %}
+{% block title %}تقرير الأصناف{% endblock %}
+{% block page_size %}A4 landscape{% endblock %}
+{% block heading %}تقرير الأصناف - المشتريات الخارجية{% endblock %}
+{% block body %}
+  <div class="filters">
+    <b>الفترة:</b> {% if r.start %}من {{ r.start|date:'Y-m-d' }}{% else %}من البداية{% endif %}{% if r.end %} إلى {{ r.end|date:'Y-m-d' }}{% else %} حتى الآن{% endif %}
+    {% if r.vendor %} &nbsp;|&nbsp; <b>المورد:</b> {{ r.vendor.name }}{% endif %}
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>الصنف</th><th>التصنيف</th><th>الكمية</th><th>القيمة</th><th>الصافي بعد الخصم</th>
+      <th>متوسط السعر</th><th>أقل</th><th>أعلى</th><th>آخر سعر</th><th>مرات</th><th>الموردون</th></tr></thead>
+    <tbody>
+    {% for t in r.rows %}
+      <tr><td>{{ forloop.counter }}</td><td>{{ t.item.name }}</td><td>{{ t.item.get_category_display }}</td>
+          <td>{{ t.quantity|floatformat:"-3" }} {{ t.item.unit }}</td>
+          <td class="num">{{ t.gross|floatformat:2|intcomma }}</td><td class="num">{{ t.net|floatformat:2|intcomma }}</td>
+          <td class="num">{{ t.avg_price|floatformat:2|intcomma }}</td><td class="num">{{ t.min_price|floatformat:2|intcomma }}</td>
+          <td class="num">{{ t.max_price|floatformat:2|intcomma }}</td><td class="num">{{ t.last_price|floatformat:2|intcomma }}</td>
+          <td>{{ t.purchases }}</td><td>{{ t.vendors }}</td></tr>
+    {% empty %}<tr><td colspan="12" class="muted">لا توجد مشتريات مطابقة</td></tr>{% endfor %}
+      <tr class="totals sum"><td colspan="4">الإجمالي ({{ r.totals.items }} صنف)</td>
+          <td class="num">{{ r.totals.gross|floatformat:2|intcomma }}</td><td class="num">{{ r.totals.net|floatformat:2|intcomma }}</td><td colspan="6"></td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:9pt">القيمة = الكمية × السعر. الصافي بعد الخصم يوزّع خصم كل فاتورة على بنودها بالنسبة.</p>
+{% endblock %}

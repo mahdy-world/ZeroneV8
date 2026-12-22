@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>الموردون الخارجيون</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  {% include "Cheques/_messages.html" %}
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">الموردون الخارجيون
+      <a class="badge badge-success" style="font-size:small;" href="{% url 'ExternalPurchases:VendorCreate' %}"><i class="fas fa-plus-square"></i></a>
+    </h4>
+    <span class="badge badge-dark font-size-15">الاجمالي : {{ count }} مورد</span>
+    <span><a class="btn btn-sm btn-outline-primary" href="{% url 'ExternalPurchases:ReportPurchases' %}"><i class="bx bx-bar-chart-alt-2"></i> تقرير المشتريات</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'ExternalPurchases:ReportItems' %}"><i class="bx bx-line-chart"></i> تقرير الأصناف</a></span>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item active">المشتريات الخارجية</li>
+    </ol>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">إجمالي المستحق للموردين (علينا)</p>
+      <h4 class="text-danger mb-0">{{ total_we_owe|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+    <div class="col-md-6"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">إجمالي المستحق لنا عند الموردين</p>
+      <h4 class="text-success mb-0">{{ total_they_owe|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <form method="get" class="form-inline mb-3">
+      <input type="text" name="q" value="{{ q }}" class="form-control mr-2" placeholder="بحث بالاسم / التليفون">
+      <button class="btn btn-primary" type="submit"><i class="bx bx-search-alt"></i> بحث</button>
+      <a class="btn btn-light ml-2" href="{% url 'ExternalPurchases:VendorList' %}">مسح</a>
+    </form>
+    {% if rows %}
+    <div class="table-responsive"><table class="table table-centered mb-0 text-center">
+      <thead class="thead-light"><tr><th>#</th><th>المورد</th><th>التليفون</th><th>الرصيد</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.vendor.id }}</td>
+          <td><b>{{ r.vendor.name }}</b></td>
+          <td>{{ r.vendor.phone|default:"-" }}</td>
+          <td>
+            {% if r.balance > 0 %}<span class="badge badge-soft-danger font-size-13">علينا {{ r.balance|floatformat:2|intcomma }}</span>
+            {% elif r.balance < 0 %}<span class="badge badge-soft-success font-size-13">لنا {{ r.balance|cut:'-'|floatformat:2|intcomma }}</span>
+            {% else %}<span class="badge badge-light font-size-13">0.00</span>{% endif %}
+          </td>
+          <td><a class="btn btn-sm btn-info" href="{% url 'ExternalPurchases:VendorDetail' r.vendor.id %}">كشف الحساب</a>
+              <a class="btn btn-sm btn-primary" href="{% url 'ExternalPurchases:VendorUpdate' r.vendor.id %}">تعديل</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% include "ExternalPurchases/_pager.html" %}
+    {% else %}<p class="text-center text-muted mb-0">لا يوجد موردون</p>{% endif %}
+  </div></div>
+</div></div></div>
+{% endblock main %}

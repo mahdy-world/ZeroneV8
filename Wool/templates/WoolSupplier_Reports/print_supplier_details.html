@@ -1,0 +1,290 @@
+{% load mathfilters %}
+<html>
+  <head>
+    <meta charset="utf-8">
+
+    <title>{{date|date:'Y-m-d'}}
+        {% if supplier %}
+        {{supplier.name}}
+        {% else %}
+        كل موردين الخامات
+        {% endif %}
+    </title>
+    <meta name="description" content="Invoice demo sample">
+      <style>
+          body {
+              font-weight: bold;
+          }
+          table tr th {
+              font-size: larger;
+              font-weight: bold;
+          }
+      </style>
+      <style>
+
+        .report-table{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            text-align: center;
+            color: black;
+        }
+
+        .report-table th,
+        .report-table td{
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .report-table th{
+            background: #EEE;
+        }
+
+      </style>
+  </head>
+
+  <body>
+    <h1 style="margin-top: -50px">
+      {% if system_info.logo %}
+       <img src="{{system_info.logo_base64}}" height="100px" width="100px">
+       {% else %}
+{#       <img src="/static/assets/images/new.png" height="100px" width="100px">#}
+          <img src="{{ default_icon }}" height="100px" width="100px">
+      {% endif %}
+    </h1>
+
+    <dl id="informations" style="margin-top: -50px">
+        <h2 class="text-center">{{system_info.name}}</h2>
+        <h5 style="margin-top: -15px"><span>{{date|date:'Y-m-d'}}</span>تاريخ التقرير: </h5>
+        <h5 style="margin-top: -15px"><span>
+            {% if supplier %}
+            {{supplier.name}}
+            {% else %}
+            كل موردين الخامات
+            {% endif %}
+        </span>
+            {% if supplier %}
+            كشف حساب مورد الخيط:
+            {% else %}
+            كشف حساب عام:
+            {% endif %}
+        </h5>
+    </dl><hr>
+
+    <h3 style="text-align: right">
+        تفاصيل
+        {% if selected_wool %}
+        الخامة:
+        {{selected_wool.wool_name}}
+        {% else %}
+        كل الخامات
+        {% endif %}
+    </h3>
+
+    <table class="report-table">
+
+        <thead>
+
+            <tr>
+                <th>
+                    إجمالي الحساب (جنيه)
+                </th>
+
+                <th>
+                    أسعار الشراء (جنيه)
+                </th>
+
+                <th>
+                    إجمالي الوزن (كيلو)
+                </th>
+
+                <th>
+                    عدد الشكاير
+                </th>
+
+                <th>
+                    {% if selected_wool %}
+                        اللون
+                    {% else %}
+                        الخامة
+                    {% endif %}
+                </th>
+
+                <th>#</th>
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% for item in wool_details %}
+
+                <tr>
+                    <td>
+                        {{ item.account|floatformat:2 }}
+                    </td>
+
+                    <td class="prices">
+                        {% for price in item.prices %}
+                            {{ price|floatformat:2 }}
+                            {% if not forloop.last %}
+                                →
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        {{ item.weight|floatformat:3 }}
+                    </td>
+
+                    <td>
+                        {{ item.item_count|floatformat:1 }}
+                    </td>
+
+                    <td>
+                        {% if selected_wool %}
+                            {{ item.color }}
+                        {% else %}
+                            {{ item.wool }}
+                        {% endif %}
+                    </td>
+
+                    <td>{{ forloop.counter }}</td>
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="6">
+                        لا توجد بيانات
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+        <tfoot>
+
+            <tr>
+                <th>
+                    {{ detail_account|floatformat:2 }}
+                </th>
+
+                <th></th>
+
+                <th>
+                    {{ detail_weight|floatformat:3 }}
+                </th>
+
+                <th>
+                    {{ detail_item_count|floatformat:1 }}
+                </th>
+
+                <th>
+                    {{ wool_details|length }}
+                </th>
+
+                <th>
+                    الإجماليات
+                </th>
+            </tr>
+
+        </tfoot>
+
+    </table>
+
+    <h3 style="margin-top: 35px; text-align: right">
+        إجماليات كل الخامات
+    </h3>
+
+    <table class="report-table">
+
+        <tr>
+
+            <td>
+                {{ total_item_count|floatformat:1 }}
+            </td>
+
+            <th>
+                إجمالي عدد الشكاير
+            </th>
+
+        </tr>
+
+        <tr>
+
+            <td>
+                {{ total_weight|floatformat:3 }}
+            </td>
+
+            <th>
+                إجمالي الوزن (كيلو)
+            </th>
+
+        </tr>
+
+        <tr>
+
+            <td>
+                {{ total_account|floatformat:2 }}
+            </td>
+
+            <th>
+                إجمالي الحساب (جنيه)
+            </th>
+
+        </tr>
+
+        <tr>
+
+            <td>
+                {{ total_payment|floatformat:2 }}
+            </td>
+
+            <th>
+                إجمالي المدفوعات (جنيه)
+            </th>
+
+        </tr>
+
+        <tr>
+
+            <td>
+                {% if balance > 0 %}
+                    {{ balance|floatformat:2 }}
+                {% elif balance < 0 %}
+                    {{ balance|mul:-1|floatformat:2 }}
+                {% else %}
+                    0.00
+                {% endif %}
+
+            </td>
+
+            <th>
+                الباقي
+                {% if balance > 0 %}
+                    {% if supplier %}
+                    للمورد
+                    {% else %}
+                    للموردين
+                    {% endif %}
+                {% elif balance < 0 %}
+                    {% if supplier %}
+                    على المورد
+                    {% else %}
+                    علي الموردين
+                    {% endif %}
+                {% endif %}
+                (جنيه)
+            </th>
+
+        </tr>
+
+    </table>
+
+  </body>
+</html>

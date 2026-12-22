@@ -1,0 +1,19 @@
+venv/
+.venv/
+env/
+ENV/
+db/
+db.sqlite3
+__pycache__/
+# migrations/
+.vscode/
+.idea/
+.DS_Store
+# media/
+# staticfiles/
+backups/
+# credentials/
+utils/google_drive.py
+utils/backup_drive_utils.py
+pythonanywhereaccounts.txt
+old_requirements.txt

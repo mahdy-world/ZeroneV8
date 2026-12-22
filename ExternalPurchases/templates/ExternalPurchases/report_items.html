@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>تقرير الأصناف</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">تقرير الأصناف (المشتريات الخارجية)</h4>
+    <span class="badge badge-dark font-size-14">
+      {% if r.start %}من {{ r.start|date:'Y-m-d' }}{% else %}من البداية{% endif %}{% if r.end %} إلى {{ r.end|date:'Y-m-d' }}{% else %} حتى الآن{% endif %}
+      | {{ r.totals.items }} صنف</span>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'ExternalPurchases:VendorList' %}">المشتريات الخارجية</a></li>
+      <li class="breadcrumb-item active">تقرير الأصناف</li>
+    </ol>
+  </div>
+
+  <div class="card"><div class="card-body">
+    {% url 'ExternalPurchases:ReportItems' as reset_url %}{% url 'ExternalPurchases:ReportItemsPdf' as pdf_url %}
+    {% include "ExternalPurchases/_report_filters.html" with with_items=True %}
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    {% if r.rows %}
+    <div class="table-responsive"><table class="table table-bordered table-centered text-center mb-0">
+      <thead class="thead-light"><tr>
+        <th>الصنف</th><th>التصنيف</th><th>الكمية</th><th>القيمة</th><th>الصافي بعد الخصم</th>
+        <th>متوسط السعر</th><th>أقل</th><th>أعلى</th><th>آخر سعر</th><th>مرات الشراء</th><th>الموردون</th>
+      </tr></thead>
+      <tbody>
+      {% for t in r.rows %}
+        <tr>
+          <td><a href="{% url 'ExternalPurchases:ReportItem' t.item.id %}?{{ qs_params }}"><b>{{ t.item.name }}</b></a></td>
+          <td>{{ t.item.get_category_display }}</td>
+          <td>{{ t.quantity|floatformat:"-3" }} {{ t.item.unit }}</td>
+          <td>{{ t.gross|floatformat:2|intcomma }}</td>
+          <td><b>{{ t.net|floatformat:2|intcomma }}</b></td>
+          <td>{{ t.avg_price|floatformat:2|intcomma }}</td>
+          <td class="text-success">{{ t.min_price|floatformat:2|intcomma }}</td>
+          <td class="text-danger">{{ t.max_price|floatformat:2|intcomma }}</td>
+          <td>{{ t.last_price|floatformat:2|intcomma }}<br><small class="text-muted">{{ t.last_date|date:'Y-m-d' }}</small></td>
+          <td>{{ t.purchases }}</td><td>{{ t.vendors }}</td>
+        </tr>
+      {% endfor %}
+        <tr class="table-light"><td colspan="3"><b>الإجمالي</b></td><td>{{ r.totals.gross|floatformat:2|intcomma }}</td>
+            <td><b>{{ r.totals.net|floatformat:2|intcomma }}</b></td><td colspan="6"></td></tr>
+      </tbody>
+    </table></div>
+    <small class="text-muted d-block mt-2">القيمة = الكمية × السعر. "الصافي بعد الخصم" يوزّع خصم كل فاتورة على بنودها بالنسبة. متوسط السعر = القيمة ÷ الكمية.</small>
+    {% else %}<p class="text-center text-muted mb-0">لا توجد مشتريات مطابقة</p>{% endif %}
+  </div></div>
+</div></div></div>
+{% endblock main %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>أصناف المشتريات الخارجية</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  {% include "Cheques/_messages.html" %}
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">الأصناف (اكسسوارات ومكملات)
+      <a class="badge badge-success" style="font-size:small;" href="{% url 'ExternalPurchases:ItemCreate' %}"><i class="fas fa-plus-square"></i></a></h4>
+    <span class="badge badge-dark font-size-15">الاجمالي : {{ count }} صنف</span>
+    <ol class="breadcrumb m-0"><li class="breadcrumb-item"><a href="/">الرئيسية</a></li><li class="breadcrumb-item active">الأصناف</li></ol>
+  </div>
+  <div class="card"><div class="card-body">
+    <form method="get" class="form-inline mb-3">
+      <input type="text" name="q" value="{{ q }}" class="form-control mr-2" placeholder="بحث بالاسم">
+      <select name="category" class="form-control mr-2"><option value="">كل التصنيفات</option>
+        {% for k,v in categories %}<option value="{{ k }}" {% if category == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+      <button class="btn btn-primary" type="submit">بحث</button>
+      <a class="btn btn-light ml-2" href="{% url 'ExternalPurchases:ItemList' %}">مسح</a>
+    </form>
+    {% if page.object_list %}
+    <div class="table-responsive"><table class="table table-centered mb-0 text-center">
+      <thead class="thead-light"><tr><th>#</th><th>الصنف</th><th>التصنيف</th><th>الوحدة</th><th>سعر مرجعي</th><th></th></tr></thead>
+      <tbody>{% for i in page.object_list %}
+        <tr><td>{{ i.id }}</td><td><b>{{ i.name }}</b></td><td>{{ i.get_category_display }}</td><td>{{ i.unit }}</td>
+            <td>{{ i.reference_price|floatformat:2|intcomma }}</td>
+            <td><a class="btn btn-sm btn-info" href="{% url 'ExternalPurchases:ReportItem' i.id %}">تقرير</a>
+              <a class="btn btn-sm btn-primary" href="{% url 'ExternalPurchases:ItemUpdate' i.id %}">تعديل</a>
+              <form method="post" action="{% url 'ExternalPurchases:ItemDelete' i.id %}" class="d-inline" onsubmit="return confirm('حذف الصنف؟');">
+                {% csrf_token %}<button class="btn btn-sm btn-danger">حذف</button></form></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% include "ExternalPurchases/_pager.html" %}
+    {% else %}<p class="text-center text-muted mb-0">لا توجد أصناف</p>{% endif %}
+  </div></div>
+</div></div></div>
+{% endblock main %}

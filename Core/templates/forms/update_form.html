@@ -1,0 +1,952 @@
+{% block main %}
+    {% load bootstrap4 %}
+    <form method="post" action="{{ action_url }}" enctype="multipart/form-data" autocomplete="off">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <b class="font-weight-bold text-center"> {{ title }}</b>
+                            <span class="card-tools" style="float: left">
+                                <button type="button" class="btn btn-tool" data-dismiss="modal">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body" id="updateForm">
+                        {% csrf_token %}
+                        {% bootstrap_form form %}
+
+                        <input name="url" type="hidden" class="url_input">
+                        <input name="instance" type="hidden"  value="{{ request.user.instance.id }}">
+                    </div>
+                    <div class="card-footer text-center">
+                        <button type="submit" class="btn btn-info font-weight-bold text-center">
+                            <i class="fa fa-save"></i>
+                            تعديل
+                        </button>
+                        <button style="margin-right: 10px" type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fas fa-times"></i>
+                            الغاء
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+
+{% block js %}
+<script>
+    function get_url() {
+        var url_input = $('.url_input');
+        url_input.each(function (i) {
+            $(this).val(window.location.href);
+        });
+        return url_input;
+    }
+
+    get_url();
+</script>
+
+<script>
+    const select2Fields = [
+        'supplier',
+        'wool',
+        'wool_color',
+        'treasury',
+        'expnsess_type',
+        'product',
+        'treasury_s2',
+        'factory_item',
+        'product_color',
+        'hours_count',
+        'worker_production',
+        'color_inside',
+        'wool_type_inside',
+        'wool_name',
+        'returned_product',
+        'color',
+    ];
+
+    $(document).ready(function () {
+
+        $('#action_modal').on('shown.bs.modal', function () {
+            select2Fields.forEach(function (field) {
+                $('#updateForm #' + field).select2({
+                    width: '100%'
+                });
+            });
+        });
+
+        $('#action_modal').on('hidden.bs.modal', function () {
+
+            select2Fields.forEach(function (field) {
+
+                if (!$('#' + field).hasClass('select2-hidden-accessible')) {
+
+                    $('#' + field).select2({
+                        width: '100%'
+                    });
+
+                }
+
+            });
+
+        });
+
+    });
+</script>
+
+<script>
+    $( document ).ready(function() {
+        const formElements = document.querySelectorAll('#updateForm input[required], #updateForm select[required]');
+        formElements.forEach(function(element) {
+          const label = element.closest('.form-group')?.querySelector('label');
+          if (label && !label.querySelector('span')) {
+              const asterisk = document.createElement('span');
+              asterisk.textContent = ' *';
+              asterisk.style.color = 'red';
+              label.appendChild(asterisk);
+          }
+        });
+    });
+</script>
+
+{% if update_op == 'WoolQuantityUpdate' or update_op == 'WoolSupplierQuantityUpdate' %}
+<script>
+    // الخامات
+    $('#action_modal').on('shown.bs.modal', function () {
+        $( '#updateForm #wool_weight' ).on('change keyup', function () {
+            var wool_weight = parseFloat(this.value);
+            var wool_price = parseFloat($('#updateForm #wool_price').val());
+            $('#updateForm #total_account').val(wool_weight*wool_price);
+        });
+
+        $( '#updateForm #wool_price' ).on('change keyup', function () {
+            var wool_price = parseFloat(this.value);
+            var wool_weight = parseFloat($('#updateForm #wool_weight').val());
+            $('#updateForm #total_account').val(wool_price*wool_weight);
+        });
+    });
+</script>
+{% endif %}
+
+{% if update_op == 'SupplierQuantityUpdate' %}
+<script>
+    // التوريد
+    $('#action_modal').on('shown.bs.modal', function () {
+        $( '#updateForm #product_count' ).on('change keyup', function () {
+            var product_count = parseFloat(this.value);
+            var product_price = parseFloat($('#updateForm #product_price').val());
+            $('#updateForm #total_account').val(product_count*product_price);
+        });
+
+        $( '#updateForm #product_price' ).on('change keyup', function () {
+            var product_price = parseFloat(this.value);
+            var product_count = parseFloat($('#updateForm #product_count').val());
+            $('#updateForm #total_account').val(product_price*product_count);
+        });
+    });
+</script>
+{% endif %}
+
+{% if update_op == 'WorkerAttendanceUpdate' %}
+<script>
+    // عمال اليومية
+    $('#action_modal').on('shown.bs.modal', function () {
+        $('#updateForm #date_att').on('keyup change', function (){
+            const weekday = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+            const date = $('#updateForm #date_att').val();
+            const d = new Date(date);
+            let day = weekday[d.getDay()];
+            $('#updateForm #day_att').val(day);
+        });
+    });
+</script>
+{% endif %}
+
+{% if update_op == 'WorkerProductionUpdate' %}
+<script>
+    // عمال الانتاج
+    $('#action_modal').on('shown.bs.modal', function () {
+        $('#updateForm #worker_quantity').on('keyup change', function (){
+            const worker_price = $('#updateForm #worker_price').val();
+            const worker_quantity = $('#updateForm #worker_quantity').val();
+            let worker_total = (worker_price * worker_quantity);
+            $('#updateForm #worker_total').val(worker_total.toFixed(1));
+        });
+
+        $('#updateForm #worker_price').on('keyup change', function (){
+            const worker_price = $('#updateForm #worker_price').val();
+            const worker_quantity = $('#updateForm #worker_quantity').val();
+            let worker_total = (worker_price * worker_quantity);
+            $('#updateForm #worker_total').val(worker_total.toFixed(1));
+        });
+
+        $('#updateForm #production_date').on('keyup change', function (){
+            const weekday = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+            const date = $('#updateForm #production_date').val();
+            const d = new Date(date);
+            let day = weekday[d.getDay()];
+            $('#updateForm #production_day').val(day);
+        });
+    });
+</script>
+{% endif %}
+
+{% if update_op == 'FactoryOutSideUpdate' %}
+<script>
+    // المصانع خارج
+    $('#action_modal').on('shown.bs.modal', function () {
+        const woolCountLabel = $('#updateForm label[for="wool_count_item"]').html();
+        const weightLabel = $('#updateForm label[for="weight"]').html();
+        const currentWool = $( '#updateForm #wool' ).val();
+        const currentColor = $( '#updateForm #color' ).val();
+        const currentCount = parseFloat($('#updateForm #wool_count_item').val()) || 0;
+        const currentWeight = parseFloat($('#updateForm #weight').val()) || 0;
+
+        $.ajax({
+            url: "{% url 'Factories:FactoryOutSide_color_filter' %}",
+            data: {
+                'wool_id': currentWool,
+                'exclude_color': currentColor,
+            },
+            success: function (data) {
+                $( '#updateForm #color' ).empty();
+                $( '#updateForm #color' ).append("<option>---------</option>");
+                if (data.colors == '-1') {
+                    $( '#updateForm #color' ).append("<option disabled>اختر خامة اولا</option>");
+                }
+                else if (data.colors == '0') {
+                    $( '#updateForm #color' ).append("<option disabled>لايوجد ألوان متاحة للخامة في المخزن</option>");
+                }
+                else {
+                    for ([key, val] of Object.entries(data.colors)) {
+                        let wcount = parseFloat(val.wcount) || 0;
+                        let qcount = parseFloat(val.qcount) || 0;
+                        if (String(val.color__id) === String(currentColor)) {
+                            wcount += currentCount;
+                            qcount += currentWeight;
+                        }
+
+                        $('#updateForm #color').append(
+                            `<option
+                                value="${val.color__id}"
+                                data-wcount="${wcount}"
+                                data-qcount="${qcount}">
+                                ${val.color__color_name}
+                            </option>`
+                        );
+                    }
+                    $('#updateForm #color').val(currentColor);
+
+                    let selected = $('#updateForm #color option:selected');
+                    let maxBags = selected.data('wcount');
+                    let maxWeight = selected.data('qcount');
+                    if (maxWeight) {
+                        $('#updateForm #wool_count_item').attr('max', maxBags);
+                        $('#updateForm #weight').attr('max', maxWeight);
+
+                        $('#updateForm label[for="wool_count_item"]').html(
+                            `${woolCountLabel}
+                            <span class="text-primary ms-1">
+                                ${maxBags}
+                                <i class="fa fa-chevron-circle-up"></i>
+                            </span>`
+                        );
+
+                        $('#updateForm label[for="weight"]').html(
+                            `${weightLabel}
+                            <span class="text-primary ms-1">
+                                ${maxWeight}
+                                <i class="fa fa-chevron-circle-up"></i>
+                            </span>`
+                        );
+                    }
+                }
+            },
+            error: function (error) {
+                $( '#updateForm #color' ).empty();
+                $( '#updateForm #color' ).append("<option>---------</option>");
+                $( '#updateForm #color' ).append("<option disabled>حدث خطأ في جلب الألوان المتاحة في المخزن</option>");
+            }
+        });
+
+        $( '#updateForm #wool' ).change( function() {
+            $('#updateForm #wool_count_item').val('');
+            $('#updateForm #weight').val('');
+            $('#updateForm #weight_after_loss').val('');
+            $('#updateForm #wool_count_item').removeAttr('max');
+            $('#updateForm #weight').removeAttr('max');
+            $('#updateForm label[for="wool_count_item"]').html(woolCountLabel);
+            $('#updateForm label[for="weight"]').html(weightLabel);
+
+            $('#updateForm #color').attr('disabled', 'disabled');
+            var wool_id = this.value;
+            $.ajax({
+                url: "{% url 'Factories:FactoryOutSide_color_filter' %}",
+                data: {
+                    'wool_id': wool_id,
+                    'exclude_color': currentColor,
+                },
+                success: function (data) {
+                    $( '#updateForm #color' ).removeAttr('disabled');
+                    $( '#updateForm #color' ).empty();
+                    $( '#updateForm #color' ).append("<option>---------</option>");
+                    if (data.colors == '-1') {
+                        $( '#updateForm #color' ).append("<option disabled>اختر خامة اولا</option>");
+                    }
+                    else if (data.colors == '0') {
+                        $( '#updateForm #color' ).append("<option disabled>لايوجد ألوان متاحة للخامة في المخزن</option>");
+                    }
+                    else {
+                        for ([key, val] of Object.entries(data.colors)) {
+                            let wcount = parseFloat(val.wcount) || 0;
+                            let qcount = parseFloat(val.qcount) || 0;
+                            if (wool_id === currentWool && String(val.color__id) === String(currentColor)) {
+                                wcount += currentCount;
+                                qcount += currentWeight;
+                            }
+
+                            $('#updateForm #color').append(
+                                `<option
+                                    value="${val.color__id}"
+                                    data-wcount="${wcount}"
+                                    data-qcount="${qcount}">
+                                    ${val.color__color_name}
+                                </option>`
+                            );
+                        }
+                    }
+                },
+                error: function (error) {
+                    $( '#updateForm #color' ).removeAttr('disabled');
+                    $( '#updateForm #color' ).empty();
+                    $( '#updateForm #color' ).append("<option>---------</option>");
+                    $( '#updateForm #color' ).append("<option disabled>حدث خطأ في جلب الألوان المتاحة في المخزن</option>");
+                }
+            });
+        });
+
+        $('#updateForm #color').change(function () {
+            $('#updateForm #wool_count_item').val('');
+            $('#updateForm #weight').val('');
+            $('#updateForm #weight_after_loss').val('');
+
+            let selected = $(this).find(':selected');
+            let maxBags = selected.data('wcount');
+            let maxWeight = selected.data('qcount');
+            if (maxWeight) {
+                $('#updateForm #wool_count_item').attr('max', maxBags);
+                $('#updateForm #weight').attr('max', maxWeight);
+
+                $('#updateForm label[for="wool_count_item"]').html(
+                    `${woolCountLabel}
+                    <span class="text-primary ms-1">
+                        ${maxBags}
+                        <i class="fa fa-chevron-circle-up"></i>
+                    </span>`
+                );
+
+                $('#updateForm label[for="weight"]').html(
+                    `${weightLabel}
+                    <span class="text-primary ms-1">
+                        ${maxWeight}
+                        <i class="fa fa-chevron-circle-up"></i>
+                    </span>`
+                );
+            }
+            else {
+                $('#updateForm #wool_count_item').removeAttr('max');
+                $('#updateForm #weight').removeAttr('max');
+
+                $('#updateForm label[for="wool_count_item"]').html(woolCountLabel);
+                $('#updateForm label[for="weight"]').html(weightLabel);
+            }
+        });
+
+        $('#updateForm #wool_count_item').on('input', function () {
+            let max = parseFloat($(this).attr('max'));
+            if ($(this).val() && parseFloat($(this).val()) > max) {
+                $(this).val(max);
+            }
+        });
+
+        $('#updateForm #weight').on('input', function () {
+            let max = parseFloat($(this).attr('max'));
+            if ($(this).val() && parseFloat($(this).val()) > max) {
+                $(this).val(max);
+            }
+        });
+
+        $('#updateForm #weight').on('keyup change', function () {
+            const weight = $('#updateForm #weight').val();
+            const percent_loss = $('#updateForm #percent_loss').val();
+            if (percent_loss == 0) {
+                $('#updateForm #weight_after_loss').val(weight)
+            } else {
+                let prcent_loss_valu = (weight - (weight * percent_loss) / 100);
+                $('#updateForm #weight_after_loss').val(prcent_loss_valu);
+            }
+        });
+
+        $('#updateForm #percent_loss').on('keyup change', function () {
+            const weight = $('#updateForm #weight').val();
+            const percent_loss = $('#updateForm #percent_loss').val();
+            if (percent_loss == 0) {
+                $('#updateForm #weight_after_loss').val(weight)
+            } else {
+                let prcent_loss_valu = (weight - (weight * percent_loss) / 100);
+                $('#updateForm #weight_after_loss').val(prcent_loss_valu);
+            }
+        });
+    });
+</script>
+{% endif %}
+
+{% if update_op == 'FactoryInSideUpdate' %}
+<script>
+    // المصانع داخل
+    $('#action_modal').on('shown.bs.modal', function () {
+        $( '#updateForm #product' ).on('change', function () {
+            e = this.value;
+            $.ajax({
+                url: "{% url 'Factories:get_product_weight_time' %}?e=" + e,
+                success: function (data) {
+                    $("#updateForm #product_weight").val(data.prod_weight);
+                    $("#updateForm #product_time").val(data.prod_time);
+                    weight = $('#updateForm #weight_inside').val() * 1000;
+                    product_weight = data.prod_weight;
+                    product_count = (weight / product_weight);
+                    $('#updateForm #product_count').val(parseInt(product_count));
+                    $('#updateForm #product_count').change();
+                    $('#updateForm #hour_price').change();
+                }
+            });
+        });
+
+        // حساب عدد القطع
+        $('#updateForm #product_weight').on('keyup change', function (){
+            weight = $('#updateForm #weight_inside').val() * 1000;
+            product_weight = $('#updateForm #product_weight').val();
+            product_count = (weight / product_weight);
+            $('#updateForm #product_count').val(parseInt(product_count));
+            $('#updateForm #product_count').change();
+            $('#updateForm #hour_price').change();
+        });
+
+        $('#updateForm #weight_inside').on('keyup change', function (){
+            weight = $('#updateForm #weight_inside').val() * 1000;
+            product_weight = $('#updateForm #product_weight').val();
+            product_count = (weight / product_weight);
+            $('#updateForm #product_count').val(parseInt(product_count));
+            $('#updateForm #product_count').change();
+            $('#updateForm #hour_price').change();
+        });
+
+        // حساب عدد الساعات
+        $('#updateForm #product_time').on('keyup change', function (){
+
+           product_count = $('#updateForm #product_count').val();
+           product_hour = $('#updateForm #product_time').val();
+
+           if ((product_count * product_hour) / 60 < 1){
+               $('#updateForm label[for="hour_count"]').text('عدد الدقائق');
+               val_hour = (product_count * product_hour) % 60;
+               $('#updateForm #hour_count').val(val_hour);
+           }
+           else {
+               $('#updateForm label[for="hour_count"]').text('عدد الساعات');
+               if ((product_count * product_hour) % 60 === 0){
+                   $('#updateForm #hour_count').val(parseInt((product_count * product_hour) / 60));
+               }
+               else {
+                   val1 = ((product_count * product_hour) % 60) / 100;
+                   val2 = parseInt((product_count * product_hour) / 60);
+                   $('#updateForm #hour_count').val((val1 + val2).toFixed(2));
+               }
+           }
+           $('#updateForm #hour_price').change();
+        });
+
+        $('#updateForm #product_count').on('keyup change', function (){
+
+           product_count = $('#updateForm #product_count').val();
+           product_hour = $('#updateForm #product_time').val();
+
+           if ((product_count * product_hour) / 60 < 1){
+               $('#updateForm label[for="hour_count"]').text('عدد الدقائق');
+               val = (product_count * product_hour) % 60;
+               $('#updateForm #hour_count').val(val);
+           }
+           else {
+               $('#updateForm label[for="hour_count"]').text('عدد الساعات');
+               if ((product_count * product_hour) % 60 === 0){
+                   $('#updateForm #hour_count').val(parseInt((product_count * product_hour) / 60));
+               }
+               else {
+                   val1 = ((product_count * product_hour) % 60) / 100;
+                   val2 = parseInt((product_count * product_hour) / 60);
+                   $('#updateForm #hour_count').val((val1 + val2).toFixed(2));
+               }
+           }
+           $('#updateForm #hour_price').change();
+        });
+
+        // حساب اجمالي الحساب
+        $('#updateForm #hour_price').on('keyup change', function (){
+           hour_count = $('#updateForm #hour_count').val();
+           hour_price = $('#updateForm #hour_price').val();
+           val1 = parseInt(hour_count / 1);
+           val = hour_count % 1;
+           val2 = (val * 100) / 60;
+           total_account_value = parseFloat(val1 * hour_price) + parseFloat(val2 * hour_price);
+           $('#updateForm #total_account').val((total_account_value).toFixed(2));
+        });
+
+        $('#updateForm #hour_count').on('keyup change', function (){
+           hour_count = $('#updateForm #hour_count').val();
+           hour_price = $('#updateForm #hour_price').val();
+           val1 = parseInt(hour_count / 1);
+           val = (hour_count % 1).toFixed(1);
+           val2 = (val * 100) / 60;
+           total_account_value = parseFloat(val1 * hour_price) + parseFloat(val2 * hour_price);
+           $('#updateForm #total_account').val((total_account_value).toFixed(2));
+        });
+    });
+</script>
+{% endif %}
+
+{% if update_op == 'FactoryReturnedUpdate' %}
+<script>
+    // المصانع مرتجع منتجات
+    $('#action_modal').on('shown.bs.modal', function () {
+        $('#updateForm #item_count, #updateForm #item_price').on('keyup change', function (){
+            item_count_var = $('#updateForm #item_count').val();
+            item_price_var = $('#updateForm #item_price').val();
+            total_account_var = (item_count_var * item_price_var);
+            $('#updateForm #total_price').val(parseInt(total_account_var));
+            $('#updateForm #total_price').change();
+        });
+    });
+</script>
+{% endif %}
+
+{% if update_op == 'WoolSupplierQuantityUpdate' %}
+<script>
+
+$('#action_modal').on('shown.bs.modal', function () {
+
+    var currentInvoice = "{{ form.instance.wool_invoice_number|default:'' }}";
+
+    var updateForm = $('#updateForm');
+
+    var dateInput = updateForm.find('#date');
+    var invoiceSelect = updateForm.find('#wool_invoice_number');
+
+    function loadInvoiceNumbersForUpdate() {
+
+        var date = dateInput.val();
+
+        // تفريغ القائمة
+        invoiceSelect.empty();
+
+        // لا يوجد تاريخ
+        if (!date) {
+
+            invoiceSelect.append(
+                $('<option>', {
+                    value: '',
+                    text: 'اختر التاريخ أولاً'
+                })
+            );
+
+            return;
+        }
+
+        // رسالة مؤقتة
+        invoiceSelect.append(
+            $('<option>', {
+                value: '',
+                text: 'جاري تحميل الفواتير...'
+            })
+        );
+
+        $.ajax({
+
+            url: "{% url 'Wool:GetWoolSupplierInvoices' %}",
+
+            type: "GET",
+
+            data: {
+                date: date,
+                supplier: "{{ form.instance.supplier.id }}"
+            },
+
+            success: function(response) {
+
+                invoiceSelect.empty();
+
+                // ==========================================
+                // توجد فواتير
+                // ==========================================
+
+                if (
+                    response.invoices &&
+                    response.invoices.length > 0
+                ) {
+
+                    $.each(
+                        response.invoices,
+                        function(index, invoice) {
+
+                            var text;
+
+                            // الفاتورة الحالية
+                            if (invoice === currentInvoice) {
+
+                                if (index === 0) {
+                                    text = invoice + ' (الفاتورة المختارة - أحدث فاتورة)';
+                                } else {
+                                    text = invoice + ' (الفاتورة المختارة)';
+                                }
+
+                            }
+
+                            // فاتورة أخرى
+                            else {
+
+                                if (index === 0) {
+                                    text = invoice + ' (أحدث فاتورة)';
+                                } else {
+                                    text = invoice + ' (فاتورة أخرى)';
+                                }
+
+                            }
+
+                            invoiceSelect.append(
+                                $('<option>', {
+                                    value: invoice,
+                                    text: text
+                                })
+                            );
+
+                        }
+                    );
+
+
+                    // ==========================================
+                    // فاتورة جديدة
+                    // ==========================================
+
+                    invoiceSelect.append(
+                        $('<option>', {
+                            value: '__new__',
+                            text: '+ فاتورة جديدة'
+                        })
+                    );
+
+
+                    // ==========================================
+                    // تحديد الفاتورة
+                    // ==========================================
+
+                    /*
+                     * إذا كانت الفاتورة الحالية موجودة
+                     * نحددها تلقائياً.
+                     */
+                    if (
+                        currentInvoice &&
+                        response.invoices.indexOf(currentInvoice) !== -1
+                    ) {
+
+                        invoiceSelect.val(currentInvoice);
+
+                    }
+
+                    /*
+                     * إذا تغير التاريخ وأصبحت الفاتورة
+                     * الحالية غير موجودة، نختار أحدث
+                     * فاتورة.
+                     */
+                    else {
+
+                        invoiceSelect.val(
+                            response.invoices[0]
+                        );
+
+                    }
+
+                }
+
+                // ==========================================
+                // لا توجد فواتير
+                // ==========================================
+
+                else {
+
+                    invoiceSelect.append(
+                        $('<option>', {
+                            value: '__new__',
+                            text: '+ فاتورة جديدة'
+                        })
+                    );
+
+                    invoiceSelect.val('__new__');
+
+                }
+
+            },
+
+            error: function() {
+
+                invoiceSelect.empty();
+
+                invoiceSelect.append(
+                    $('<option>', {
+                        value: '',
+                        text: 'حدث خطأ أثناء تحميل الفواتير'
+                    })
+                );
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // عند تغيير التاريخ
+    // ==========================================
+
+    dateInput.on('change', function() {
+
+        loadInvoiceNumbersForUpdate();
+
+    });
+
+
+    // ==========================================
+    // تحميل الفواتير عند فتح المودال
+    // ==========================================
+
+    loadInvoiceNumbersForUpdate();
+
+});
+
+</script>
+{% endif %}
+
+{% if update_op == 'WoolQuantityUpdate' %}
+<script>
+$('#action_modal').on('shown.bs.modal', function () {
+
+    // الفاتورة الأصلية للسجل قبل أي تعديل
+    var currentInvoice = "{{ form.instance.wool_invoice_number|default:'' }}";
+
+    var updateForm = $('#updateForm');
+
+    var dateInput = updateForm.find('#date');
+    var supplierInput = updateForm.find('#supplier');
+    var invoiceSelect = updateForm.find('#wool_invoice_number');
+
+    function loadInvoiceNumbersForUpdate() {
+
+        var date = dateInput.val();
+        var supplier = supplierInput.val();
+
+        invoiceSelect.empty();
+
+        // لو التاريخ أو المورد غير موجود
+        if (!date || !supplier) {
+
+            invoiceSelect.append(
+                $('<option>', {
+                    value: '',
+                    text: 'اختر التاريخ والمورد أولاً'
+                })
+            );
+
+            return;
+        }
+
+
+        // رسالة تحميل
+        invoiceSelect.append(
+            $('<option>', {
+                value: '',
+                text: 'جاري تحميل الفواتير...'
+            })
+        );
+
+
+        $.ajax({
+
+            url: "{% url 'Wool:GetWoolSupplierInvoices' %}",
+
+            type: "GET",
+
+            data: {
+                date: date,
+                supplier: supplier
+            },
+
+
+            success: function(response) {
+
+                invoiceSelect.empty();
+
+
+                // توجد فواتير
+                if (
+                    response.invoices &&
+                    response.invoices.length > 0
+                ) {
+
+                    $.each(
+                        response.invoices,
+                        function(index, invoice) {
+
+                            var text;
+
+
+                            // في أول تحميل فقط:
+                            // لو الفاتورة هي الفاتورة الأصلية للسجل
+                            if (
+                                invoice === currentInvoice
+                            ) {
+
+                                if (index === 0) {
+                                    text = invoice + ' (الفاتورة المختارة - أحدث فاتورة)';
+                                } else {
+                                    text = invoice + ' (الفاتورة المختارة)';
+                                }
+
+                            } else {
+
+                                if (index === 0) {
+                                    text = invoice + ' (أحدث فاتورة)';
+                                } else {
+                                    text = invoice + ' (فاتورة أخرى)';
+                                }
+
+                            }
+
+
+                            invoiceSelect.append(
+                                $('<option>', {
+                                    value: invoice,
+                                    text: text
+                                })
+                            );
+
+                        }
+                    );
+
+
+                    // إضافة اختيار فاتورة جديدة
+                    invoiceSelect.append(
+                        $('<option>', {
+                            value: '__new__',
+                            text: '+ فاتورة جديدة'
+                        })
+                    );
+
+
+                    /*
+                     * أول مرة نفتح التعديل:
+                     * نختار الفاتورة الحالية للسجل
+                     */
+                    if (
+                        currentInvoice &&
+                        response.invoices.indexOf(currentInvoice) !== -1
+                    ) {
+
+                        invoiceSelect.val(currentInvoice);
+
+                    }
+
+                    /*
+                     * بعد تغيير المورد أو التاريخ:
+                     * نختار أحدث فاتورة
+                     */
+                    else {
+
+                        invoiceSelect.val(
+                            response.invoices[0]
+                        );
+
+                    }
+
+                }
+
+
+                // لا توجد فواتير
+                else {
+
+                    invoiceSelect.append(
+                        $('<option>', {
+                            value: '__new__',
+                            text: '+ فاتورة جديدة'
+                        })
+                    );
+
+                    invoiceSelect.val('__new__');
+
+                }
+
+            },
+
+
+            error: function() {
+
+                invoiceSelect.empty();
+
+                invoiceSelect.append(
+                    $('<option>', {
+                        value: '',
+                        text: 'حدث خطأ أثناء تحميل الفواتير'
+                    })
+                );
+
+            }
+
+        });
+    }
+
+
+    /*
+     * عند تغيير التاريخ
+     */
+    dateInput.on('change', function() {
+
+        loadInvoiceNumbersForUpdate();
+
+    });
+
+
+    /*
+     * عند تغيير المورد
+     */
+    supplierInput.on('change', function() {
+
+        loadInvoiceNumbersForUpdate();
+
+    });
+
+
+    /*
+     * تحميل الفواتير عند فتح المودال
+     */
+    loadInvoiceNumbersForUpdate();
+
+});
+</script>
+{% endif %}
+
+{% endblock %} 
+

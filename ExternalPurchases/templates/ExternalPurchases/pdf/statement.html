@@ -1,0 +1,35 @@
+{% extends "Cheques/pdf/_base.html" %}
+{% load humanize %}
+{% block title %}كشف حساب {{ vendor.name }}{% endblock %}
+{% block heading %}كشف حساب مورد: {{ vendor.name }}{% endblock %}
+{% block body %}
+  <div class="filters">
+    <b>الفترة:</b> {% if st.start %}من {{ st.start|date:'Y-m-d' }}{% else %}من البداية{% endif %}
+    {% if st.end %} إلى {{ st.end|date:'Y-m-d' }}{% else %} حتى الآن{% endif %}
+    {% if vendor.phone %} &nbsp;|&nbsp; <b>التليفون:</b> {{ vendor.phone }}{% endif %}
+  </div>
+  <table>
+    <thead><tr><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>البيان</th><th>مشتريات</th><th>دفعات</th><th>الرصيد</th></tr></thead>
+    <tbody>
+      <tr class="totals"><td colspan="6"><b>رصيد أول الفترة</b></td><td class="num">{{ st.opening|floatformat:2|intcomma }}</td></tr>
+      {% for e in st.entries %}
+      <tr>
+        <td>{{ e.date|date:'Y-m-d' }}</td><td>{{ e.kind_label }}</td><td>{{ e.ref }}</td><td>{{ e.text|default:"-" }}</td>
+        <td class="num">{% if e.purchase %}{{ e.purchase|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="num">{% if e.payment %}{{ e.payment|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="num">{{ e.balance|floatformat:2|intcomma }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="muted">لا توجد حركات في هذه الفترة</td></tr>{% endfor %}
+      <tr class="totals sum"><td colspan="4">الإجمالي</td>
+        <td class="num">{{ st.total_purchases|floatformat:2|intcomma }}</td>
+        <td class="num">{{ st.total_payments|floatformat:2|intcomma }}</td>
+        <td class="num">{{ st.closing|floatformat:2|intcomma }}</td></tr>
+    </tbody>
+  </table>
+  <div class="box" style="margin-top:12px">
+    <b>رصيد آخر الفترة:</b>
+    {% if st.closing > 0 %}علينا للمورد {{ st.closing|floatformat:2|intcomma }}
+    {% elif st.closing < 0 %}له عندنا {{ st.closing|cut:'-'|floatformat:2|intcomma }}
+    {% else %}الحساب متساوٍ{% endif %}
+  </div>
+{% endblock %}

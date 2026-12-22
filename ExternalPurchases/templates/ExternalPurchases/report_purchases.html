@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>تقرير المشتريات الخارجية</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">تقرير المشتريات الخارجية</h4>
+    <span class="badge badge-dark font-size-14">
+      {% if r.start %}من {{ r.start|date:'Y-m-d' }}{% else %}من البداية{% endif %}{% if r.end %} إلى {{ r.end|date:'Y-m-d' }}{% else %} حتى الآن{% endif %}
+      {% if r.vendor %} | {{ r.vendor.name }}{% endif %}</span>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'ExternalPurchases:VendorList' %}">المشتريات الخارجية</a></li>
+      <li class="breadcrumb-item active">تقرير المشتريات</li>
+    </ol>
+  </div>
+
+  <div class="card"><div class="card-body">
+    {% url 'ExternalPurchases:ReportPurchases' as reset_url %}{% url 'ExternalPurchases:ReportPurchasesPdf' as pdf_url %}
+    {% include "ExternalPurchases/_report_filters.html" %}
+  </div></div>
+
+  <div class="row">
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">صافي المشتريات ({{ r.invoice_count }} فاتورة)</p><h4 class="mb-0">{{ r.net|floatformat:2|intcomma }}</h4>
+      <small class="text-muted">الإجمالي {{ r.gross|floatformat:2|intcomma }} − خصم {{ r.discount|floatformat:2|intcomma }}</small>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">المدفوع ({{ r.payment_count }} دفعة)</p><h4 class="text-success mb-0">{{ r.paid|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">الزيادة في المستحق (مشتريات − مدفوع)</p>
+      <h4 class="mb-0 {% if r.net_change > 0 %}text-danger{% else %}text-success{% endif %}">{{ r.net_change|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">إجمالي المستحق للموردين في نهاية الفترة</p>
+      <h4 class="text-danger mb-0">{{ r.totals_vendor.closing|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">حسب المورد</h5>
+    {% if r.vendor_rows %}
+    <div class="table-responsive"><table class="table table-bordered table-centered text-center mb-0">
+      <thead class="thead-light"><tr><th>المورد</th><th>الفواتير</th><th>رصيد أول الفترة</th><th>المشتريات (صافي)</th><th>الخصم</th><th>المدفوع</th><th>رصيد آخر الفترة</th></tr></thead>
+      <tbody>
+      {% for v in r.vendor_rows %}
+        <tr><td><a href="{% url 'ExternalPurchases:VendorDetail' v.vendor.id %}">{{ v.vendor.name }}</a></td><td>{{ v.invoices }}</td>
+            <td>{{ v.opening|floatformat:2|intcomma }}</td><td>{{ v.purchases|floatformat:2|intcomma }}</td>
+            <td>{{ v.discount|floatformat:2|intcomma }}</td><td class="text-success">{{ v.payments|floatformat:2|intcomma }}</td>
+            <td><b class="{% if v.closing > 0 %}text-danger{% endif %}">{{ v.closing|floatformat:2|intcomma }}</b></td></tr>
+      {% endfor %}
+        <tr class="table-light"><td><b>الإجمالي</b></td><td>{{ r.totals_vendor.invoices }}</td>
+            <td>{{ r.totals_vendor.opening|floatformat:2|intcomma }}</td><td>{{ r.totals_vendor.purchases|floatformat:2|intcomma }}</td>
+            <td>{{ r.totals_vendor.discount|floatformat:2|intcomma }}</td><td>{{ r.totals_vendor.payments|floatformat:2|intcomma }}</td>
+            <td><b>{{ r.totals_vendor.closing|floatformat:2|intcomma }}</b></td></tr>
+      </tbody>
+    </table></div>
+    <small class="text-muted">الرصيد الموجب = علينا للمورد. رصيد أول الفترة يشمل كل ما قبلها من سنوات.</small>
+    {% else %}<p class="text-muted mb-0">لا توجد حركات في هذه الفترة</p>{% endif %}
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">حسب الشهر</h5>
+    {% if r.month_rows %}
+    <div class="table-responsive"><table class="table table-centered text-center mb-0">
+      <thead class="thead-light"><tr><th>الشهر</th><th>الفواتير</th><th>المشتريات</th><th style="width:40%"></th><th>المدفوع</th></tr></thead>
+      <tbody>
+      {% for m in r.month_rows %}
+        <tr><td>{{ m.label }}</td><td>{{ m.invoices }}</td><td><b>{{ m.purchases|floatformat:2|intcomma }}</b></td>
+            <td><div style="background:#e9ecef;border-radius:3px;height:14px"><div style="background:#556ee6;width:{{ m.bar }}%;height:14px;border-radius:3px"></div></div></td>
+            <td class="text-success">{{ m.payments|floatformat:2|intcomma }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="text-muted mb-0">لا توجد حركات</p>{% endif %}
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">أعلى 5 أصناف قيمة
+      <a class="btn btn-sm btn-outline-primary float-left" href="{% url 'ExternalPurchases:ReportItems' %}?{{ qs_params }}">تقرير الأصناف الكامل</a></h5>
+    {% if r.top_items %}
+    <div class="table-responsive"><table class="table table-bordered table-centered text-center mb-0">
+      <thead class="thead-light"><tr><th>الصنف</th><th>الكمية</th><th>القيمة (صافي)</th><th>متوسط السعر</th></tr></thead>
+      <tbody>{% for t in r.top_items %}
+        <tr><td><a href="{% url 'ExternalPurchases:ReportItem' t.item.id %}?{{ qs_params }}">{{ t.item.name }}</a></td>
+            <td>{{ t.quantity|floatformat:"-3" }} {{ t.item.unit }}</td><td>{{ t.net|floatformat:2|intcomma }}</td><td>{{ t.avg_price|floatformat:2|intcomma }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-muted mb-0">لا توجد أصناف</p>{% endif %}
+  </div></div>
+</div></div></div>
+{% endblock main %}

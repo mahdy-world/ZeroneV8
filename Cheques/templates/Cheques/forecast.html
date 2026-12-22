@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>السيولة المتوقعة</title>{% endblock title %}
+
+{% block main %}
+<div class="main-content">
+<div class="page-content">
+<div class="container-fluid">
+
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">السيولة المتوقعة</h4>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'Cheques:ChequeList' %}">الشيكات</a></li>
+      <li class="breadcrumb-item active">السيولة المتوقعة</li>
+    </ol>
+  </div>
+
+  {% if f.first_shortfall %}
+  <div class="alert alert-danger">
+    <i class="bx bx-error"></i>
+    <b>تحذير:</b> الرصيد المتوقع يصبح سالبًا ابتداءً من الأسبوع {{ f.first_shortfall.index }}
+    ({{ f.first_shortfall.start|date:'Y-m-d' }})، بعجز {{ f.first_shortfall.balance|cut:'-'|floatformat:2|intcomma }}.
+    وأسوأ رصيد متوقع {{ f.worst_balance|floatformat:2|intcomma }} - وفّر السيولة قبل الموعد.
+  </div>
+  {% elif f.has_open %}
+  <div class="alert alert-success"><i class="bx bx-check-circle"></i> الرصيد المتوقع يظل موجبًا خلال الـ 8 أسابيع القادمة.</div>
+  {% endif %}
+
+  <div class="row">
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">رصيد الخزن الآن</p>
+      <h4 class="mb-0">{{ f.cash|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">بعد أسبوع</p>
+      <h4 class="mb-0 {% if f.projected_1w < 0 %}text-danger{% else %}text-success{% endif %}">{{ f.projected_1w|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">بعد 4 أسابيع</p>
+      <h4 class="mb-0 {% if f.projected_4w < 0 %}text-danger{% else %}text-success{% endif %}">{{ f.projected_4w|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">بعد 8 أسابيع</p>
+      <h4 class="mb-0 {% if f.projected_8w < 0 %}text-danger{% else %}text-success{% endif %}">{{ f.projected_8w|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">كيف يُحسب؟</h5>
+    <p class="mb-2 text-muted">
+      الرصيد المتوقع = رصيد الخزن الآن − الشيكات الصادرة المستحقة + الشيكات الواردة المستحقة، أسبوعًا بأسبوع.
+      يُحسب فقط الشيكات غير المصروفة (معلق / مودع بالبنك) من كل السنوات.
+    </p>
+    <table class="table table-bordered text-center mb-3" style="max-width:640px">
+      <tr><th>رصيد الخزن الآن</th><td>{{ f.cash|floatformat:2|intcomma }}</td></tr>
+      <tr><th>صادر متأخر (واجب السداد الآن)</th><td class="text-danger">- {{ f.overdue_out|floatformat:2|intcomma }}</td></tr>
+      <tr><th>وارد متأخر (لم يُحصَّل بعد)</th>
+          <td class="{% if include %}text-success{% else %}text-muted{% endif %}">
+            {{ f.overdue_in|floatformat:2|intcomma }} {% if not include %}<small>(غير محسوب)</small>{% endif %}</td></tr>
+      <tr class="table-light"><th>نقطة البداية</th><td><b>{{ f.starting|floatformat:2|intcomma }}</b></td></tr>
+    </table>
+    <form method="get" class="form-inline">
+      <div class="custom-control custom-checkbox">
+        <input type="checkbox" class="custom-control-input" id="overdue_in" name="overdue_in" value="1" {% if include %}checked{% endif %} onchange="this.form.submit()">
+        <label class="custom-control-label" for="overdue_in">احسب الشيكات الواردة المتأخرة (على افتراض تحصيلها)</label>
+      </div>
+    </form>
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">التفصيل الأسبوعي</h5>
+    <div class="table-responsive">
+      <table class="table table-centered mb-0 text-center">
+        <thead class="thead-light"><tr>
+          <th>الأسبوع</th><th>الفترة</th><th>وارد مستحق</th><th>صادر مستحق</th><th>الصافي</th><th>الرصيد المتوقع</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for r in f.rows %}
+          <tr class="{% if r.negative %}table-danger{% endif %}">
+            <td>{{ r.index }}</td>
+            <td>{{ r.start|date:'Y-m-d' }} ← {{ r.end|date:'Y-m-d' }}</td>
+            <td class="text-success">{{ r.incoming|floatformat:2|intcomma }}</td>
+            <td class="text-danger">{{ r.outgoing|floatformat:2|intcomma }}</td>
+            <td>{{ r.net|floatformat:2|intcomma }}</td>
+            <td><b class="{% if r.negative %}text-danger{% endif %}">{{ r.balance|floatformat:2|intcomma }}</b></td>
+            <td>{% if r.count %}<a class="btn btn-sm btn-info" href="{% url 'Cheques:ChequeList' %}?status=open&due_from={{ r.start|date:'Y-m-d' }}&due_to={{ r.end|date:'Y-m-d' }}">{{ r.count }} شيك</a>{% endif %}</td>
+          </tr>
+        {% endfor %}
+          <tr class="table-light">
+            <td colspan="2">بعد الأسبوع {{ f.rows|length }}</td>
+            <td class="text-success">{{ f.later_in|floatformat:2|intcomma }}</td>
+            <td class="text-danger">{{ f.later_out|floatformat:2|intcomma }}</td>
+            <td>-</td>
+            <td><b>{{ f.final_balance|floatformat:2|intcomma }}</b></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <small class="text-muted d-block mt-2">الأسبوع الأول يبدأ من اليوم. الصفوف الحمراء = الرصيد المتوقع سالب. اضغط "عدد الشيكات" لعرض شيكات الأسبوع.</small>
+  </div></div>
+
+</div></div></div>
+{% endblock main %}

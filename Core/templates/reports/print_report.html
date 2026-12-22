@@ -1,0 +1,195 @@
+{% load mathfilters %}
+{% load humanize %}
+<html>
+  <head>
+    <meta charset="utf-8">
+
+    <title>{{date|date:'Y-m-d'}} {{ report_name }}</title>
+    <meta name="description" content="Invoice demo sample">
+      <style>
+          body {
+              font-weight: bold;
+          }
+          table tr th {
+              font-size: larger;
+              font-weight: bold;
+          }
+      </style>
+      <style>
+
+        .report-table{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .report-table th,
+        .report-table td{
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .report-table th{
+            background: #EEE;
+        }
+
+      </style>
+  </head>
+
+  <body>
+    <h1 style="margin-top: -50px">
+      {% if system_info.logo %}
+       <img src="{{ system_info.logo_base64 }}" height="100px" width="100px">
+       {% else %}
+{#       <img src="/static/assets/images/new.png" height="100px" width="100px">#}
+       <img src="{{ default_icon }}" height="100px" width="100px">
+      {% endif %}
+    </h1>
+
+    <dl id="informations" style="margin-top: -50px">
+        <h2 class="text-center">{{system_info.name}}</h2>
+        <h5 style="margin-top: -15px"><span> {{date|date:'Y-m-d'}} </span>تاريخ التقرير: </h5>
+        <h5 style="margin-top: -15px">
+            <span>
+                {{ report_name }}
+            </span>
+        </h5>
+    </dl>
+
+    <hr>
+
+    {% if no == 1 %}
+    <table class="report-table">
+
+        <thead>
+            <tr>
+                <th>الكمية المتاحة (قطعة)</th>
+                <th>المنتج</th>
+                <th>#</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for row in report_data %}
+
+            <tr>
+                <td>{{ row.balance|floatformat:0|intcomma }}</td>
+                <td>{{ row.product.name }}</td>
+                <td>{{ forloop.counter|floatformat:0|intcomma }}</td>
+            </tr>
+
+            {% endfor %}
+
+            <tr>
+                <th>{{ report_total.all_balance|floatformat:0|intcomma }}</th>
+                <th>{{ report_total.all_products|floatformat:0|intcomma }}</th>
+                <th>الإجمالي</th>
+            </tr>
+        </tbody>
+
+    </table>
+    {% elif no == 2 %}
+    <table class="report-table">
+
+        <thead>
+            <tr>
+                <th>تفصيل الألوان</th>
+                <th>عدد الألوان المتاحة</th>
+                <th>الوزن المتاح (كجم)</th>
+                <th>عدد الشكاير المتاحة</th>
+                <th>الخامة</th>
+                <th>#</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for row in report_data %}
+
+            <tr>
+                <td>
+
+                    {% for color in row.colors_data %}
+
+                        <div style="margin-bottom:5px; white-space: nowrap">
+
+                            {{ color.color__color_name }}
+                            :
+
+                            {{ color.total_count|floatformat:1|intcomma }}
+                            شكارة /
+
+                            {{ color.total_weight|floatformat:3|intcomma }}
+                            كجم
+
+                        </div>
+
+                    {% endfor %}
+
+                </td>
+                <td>{{ row.colors_data|length|floatformat:0|intcomma }}</td>
+                <td>{{ row.total_weight|floatformat:3|intcomma }}</td>
+                <td>{{ row.total_count|floatformat:1|intcomma }}</td>
+                <td>{{ row.wool.wool_name }}</td>
+                <td>{{ forloop.counter|floatformat:0|intcomma }}</td>
+            </tr>
+
+            {% endfor %}
+
+            <tr>
+                <th></th>
+                <th></th>
+                <th>{{ report_total.all_weight|floatformat:3|intcomma }}</th>
+                <th>{{ report_total.all_count|floatformat:1|intcomma }}</th>
+                <th>{{ report_total.all_wools|floatformat:0|intcomma }}</th>
+                <th>الإجمالي</th>
+            </tr>
+        </tbody>
+
+    </table>
+    {% elif no == 3 %}
+    <table class="report-table">
+
+        <thead>
+            <tr>
+                <th>الرصيد الحالي</th>
+                <th>إجمالي السحب</th>
+                <th>إجمالي الإيداع</th>
+                <th>الخزنة</th>
+                <th>#</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for row in report_data %}
+
+            <tr>
+                <td>{{ row.current_balance|floatformat:2|intcomma }}</td>
+                <td>{{ row.total_withdrawals|floatformat:2|intcomma }}</td>
+                <td>{{ row.total_deposit|floatformat:2|intcomma }}</td>
+                <td>{{ row.treasury.name }}</td>
+                <td>{{ forloop.counter|floatformat:0|intcomma }}</td>
+            </tr>
+
+            {% endfor %}
+
+            <tr>
+                <th>{{ report_total.all_balance|floatformat:2|intcomma }}</th>
+                <th>{{ report_total.all_withdrawals|floatformat:2|intcomma }}</th>
+                <th>{{ report_total.all_deposit|floatformat:2|intcomma }}</th>
+                <th>{{ report_total.all_treasuries|floatformat:0|intcomma }}</th>
+                <th>الإجمالي</th>
+            </tr>
+
+        </tbody>
+
+    </table>
+    {% endif %}
+
+  </body>
+</html>

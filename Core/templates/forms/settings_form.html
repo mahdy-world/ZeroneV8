@@ -1,0 +1,209 @@
+{% block main %}
+    {% load crispy_forms_tags %}
+    <form method="post" action="{{ action_url }}" enctype="multipart/form-data" autocomplete="off">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <b class="font-weight-bold text-center"> {{ title }}</b>
+                            <span class="card-tools" style="float: left">
+                                <button type="button" class="btn btn-tool" data-dismiss="modal">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body" id="settingsForm">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <fieldset class="border rounded p-3 mb-4">
+                                            <legend class="float-none w-auto px-2" style="font-size: 16px; font-weight: 600;">
+                                                تحديد نسبة الخصم علي فواتير المبيعات للتجار المتاح لهم الخصم
+                                            </legend>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.invoice_discount_percentage_amount|as_crispy_field }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.invoice_discount_percentage_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <fieldset class="border rounded p-3 mb-4">
+                                            <legend class="float-none w-auto px-2" style="font-size: 16px; font-weight: 600;">
+                                                الإستبدال والإسترجاع لفاتورة المبيعات
+                                            </legend>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.invoice_max_days_bool|as_crispy_field }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.invoice_max_days|as_crispy_field }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <fieldset class="border rounded p-3">
+                                            <legend class="float-none w-auto px-2" style="font-size: 16px; font-weight: 600;">
+                                                تحديد صلاحيات مهمة للمستخدم العادي
+                                            </legend>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.seller_invoice_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.product_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.wool_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.supplier_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.treasury_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.pay_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        {{ form.backup_user|as_crispy_field }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input name="url" type="hidden" class="url_input">
+                        <input name="instance" type="hidden" value="{{ request.user.instance.id }}">
+
+                    </div>
+
+                    <div class="card-footer text-center">
+                        <button type="submit" class="btn btn-success font-weight-bold text-center">
+                            <i class="fa fa-save"></i>
+                            حفظ
+                        </button>
+                        <button style="margin-right: 10px" type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fas fa-times"></i>
+                            الغاء
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+
+{% block js %}
+<script>
+    function get_url() {
+        var url_input = $('.url_input');
+        url_input.each(function (i) {
+            $(this).val(window.location.href);
+        });
+        return url_input;
+    }
+
+    get_url();
+</script>
+
+<script>
+    const select2Fields = [
+        'invoice_discount_percentage_user',
+    ];
+
+    $(document).ready(function () {
+
+        $('#settings_modal').on('shown.bs.modal', function () {
+            select2Fields.forEach(function (field) {
+                $('#settingsForm #' + field).select2({
+                    width: '100%'
+                });
+            });
+        });
+
+        $('#settings_modal').on('hidden.bs.modal', function () {
+
+            select2Fields.forEach(function (field) {
+
+                if (!$('#' + field).hasClass('select2-hidden-accessible')) {
+
+                    $('#' + field).select2({
+                        width: '100%'
+                    });
+
+                }
+
+            });
+
+        });
+
+    });
+</script>
+
+<script>
+    $( document ).ready(function() {
+        const formElements = document.querySelectorAll('#settingsForm input[required], #settingsForm select[required]');
+        formElements.forEach(function(element) {
+          const label = element.closest('.form-group')?.querySelector('label');
+          if (label && !label.querySelector('span')) {
+              const asterisk = document.createElement('span');
+              asterisk.textContent = ' *';
+              asterisk.style.color = 'red';
+              label.appendChild(asterisk);
+          }
+        });
+    });
+</script>
+
+{% endblock %} 
+

@@ -1,0 +1,266 @@
+{% load mathfilters %}
+<div class="table-responsive scroll">
+    <table
+                    class="table reprod_pag table-centered table-dark table-nowrap text-center"
+                  >
+                    <thead>
+                      <tr>
+                        <th>م</th>
+                        <th>التاريخ</th>
+                        <th>الموديل</th>
+                        <th>عدد القطع</th>
+                        <th>سعر القطعة</th>
+                        <th>اجمالي السعر</th>
+                        <th>التفاصيل</th>
+                        <th>المستخدم</th>
+                        {% if request.user.is_superuser %}
+                        <th><i class="fas fa-cogs"></i></th>
+                        {% endif %}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for x in queryset_returned %}
+                      <tr style="text-align: center">
+                        <td>{{forloop.counter}}</td>
+                        <td>
+                          <span style="font-size: 16px">
+                            <i class="fas fa-calendar-alt"></i>
+                            {{x.date|date:'Y-m-d'}}</span
+                          >
+                        </td>
+                        <td>{{x.product}}</td>
+                        <td>{{x.item_count|floatformat:0}}</td>
+                        <td>{{x.item_price|floatformat:2}}</td>
+                        <td>{{x.total_price|floatformat:2}}</td>
+                        <td>{{x.returned_details}}</td>
+                        <td><i class="fas fa-user-tie"></i> {{x.admin}}</td>
+                        {% if request.user.is_superuser %}
+                        <td>
+                          <!--
+{#                            <a#}
+{#                              href="{% url 'Factories:FactoryPaymentUpdate' x.id %}"#}
+{#                              class="mr-3 text-warning"#}
+{#                              data-toggle="modal"#}
+{#                              data-target="#action_modal"#}
+{#                              data-original-title="Edit"#}
+{#                              ><i class="mdi mdi-pencil font-size-18"></i#}
+{#                            ></a>#}-->
+
+                            <a class="text-info" href="{% url 'Factories:FactoryReturnedUpdate' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
+                                <span style="font-size: 18px"><i class='bx bx-edit-alt' ></i></span>
+                            </a>
+
+                          <a
+                            onclick="
+                                /*
+                              var result = confirm('هل أنت متأكد من الحذف؟');
+                                if (result) {
+                                    ReturnedDelete('{{x.id}}')
+                                }
+                                */
+                                Swal.fire({
+                                  title: 'انتبه!',
+                                  text: 'هل أنت متأكد من الحذف؟',
+                                  icon: 'warning',
+                                  showCancelButton: true,
+                                  confirmButtonText: 'نعم، احذف',
+                                  cancelButtonText: 'الغاء'
+                                }).then((result) => {
+                                  if (result.isConfirmed) {
+                                    ReturnedDelete('{{x.id}}')
+                                  }
+                                });
+                              "
+                            style="cursor: pointer"
+                            class="text-danger"
+                            ><i class="mdi mdi-close font-size-18"></i
+                          ></a>
+                        </td>
+                        {% endif %}
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+</div>
+
+<div class="row text-center reprod_pagination">
+    <div class="col-md-12">
+        <button class="btn btn-dark reprod_prev">السابق</button>
+        <span class="reprod_page"></span>
+        <button class="btn btn-dark reprod_next">التالي</button>
+    </div>
+</div>
+<br>
+
+<div style="margin-top: 10px">
+  <div class="row">
+
+    <div class="col-lg-3">
+      <div class="card mini-stats-wid mb-0">
+        <div class="card-body bg-danger">
+          <div class="d-flex flex-wrap">
+            <div class="mr-3">
+              <h5 class=" mb-2 text-light">اجمالي الحساب</h5>
+                <h5 class="mb-0 text-dark">
+                    {% if sum_weightt_total_account %}
+                    {{sum_weightt_total_account|floatformat:2}}
+                    {% else %}
+                    0.00
+                    {% endif %}
+                    جنية
+                </h5>
+            </div>
+
+            <div class="avatar-xs ml-auto">
+              <div
+                class="avatar-title bg-light rounded-circle text-dark font-size-20"
+              >
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <div class="col-lg-3">
+      <div class="card mini-stats-wid mb-0">
+        <div class="card-body bg-danger">
+          <div class="d-flex flex-wrap">
+            <div class="mr-3">
+              <h5 class="mb-2 text-light">اجمالي المرتجع</h5>
+              <h5 class="mb-0 text-dark">
+                {% if returned_sum_total %}
+                {{returned_sum_total|floatformat:2}}
+                {% else %}
+                0.00
+                {% endif %}
+                جنية
+              </h5>
+            </div>
+
+            <div class="avatar-xs ml-auto">
+              <div
+                class="avatar-title bg-light rounded-circle text-dark font-size-20"
+              >
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3">
+      <div class="card mini-stats-wid mb-0">
+        <div class="card-body bg-danger">
+          <div class="d-flex flex-wrap">
+            <div class="mr-3">
+              <h5 class="mb-2 text-light">اجمالي الحساب النهائي</h5>
+              <h5 class="mb-0 text-dark">
+                {% if sum_weightt_total_account or returned_sum_total %}
+                {{sum_weightt_total_account|sub:returned_sum_total|floatformat:2}}
+                {% else %}
+                0.00
+                {% endif %}
+                جنية
+              </h5>
+            </div>
+
+            <div class="avatar-xs ml-auto">
+              <div
+                class="avatar-title bg-light rounded-circle text-dark font-size-20"
+              >
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <div class="col-lg-3">
+    <div class="card mini-stats-wid mb-0">
+        <div class="card-body bg-danger">
+
+            <div class="d-flex flex-wrap">
+                <div class="mr-3">
+                    <h5 class=" mb-2 text-light">عدد القطع المرتجعة</h5>
+                    <h5 class="mb-0 text-dark">
+                        {% if returned_count %}
+                        {{returned_count|floatformat:0}}
+                        {% else %}
+                        0
+                        {% endif %}
+                        قطعة</h5>
+                </div>
+
+
+                <div class="avatar-xs ml-auto">
+                    <div class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                        <i class="fas fa-list-ol"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+  </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+      var itemsPerPage = 10;
+      var currentPage = 1;
+
+      function showItems() {
+        var startIndex = (currentPage - 1) * itemsPerPage;
+        var endIndex = startIndex + itemsPerPage;
+
+        $('.reprod_pag tbody tr').hide();
+        $('.reprod_pag tbody tr').slice(startIndex, endIndex).show();
+        $('.reprod_page').empty();
+
+        var totalItems = $('.reprod_pag tbody tr').length;
+        var totalPages = Math.ceil(totalItems / itemsPerPage);
+
+        $('.reprod_prev').prop('disabled', currentPage === 1);
+        $('.reprod_next').prop('disabled', currentPage === totalPages);
+
+        for (var i = 1; i <= totalPages; i++) {
+          var pageButton = $('<button>').text(i);
+          pageButton.addClass('btn');
+          if (i === currentPage) {
+            pageButton.addClass('active bg-warning');
+          }
+          pageButton.click(function() {
+            currentPage = parseInt($(this).text());
+            showItems();
+          });
+          $('.reprod_page').append(pageButton);
+        }
+      }
+
+      $('.reprod_prev').click(function() {
+        if (currentPage > 1) {
+          currentPage--;
+          showItems();
+        }
+      });
+
+      $('.reprod_next').click(function() {
+        var totalItems = $('.reprod_pag tbody tr').length;
+        var totalPages = Math.ceil(totalItems / itemsPerPage);
+
+        if (currentPage < totalPages) {
+          currentPage++;
+          showItems();
+        }
+      });
+
+      showItems();
+    });
+</script>
+    

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>حساب {{ vendor.name }}</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  {% include "Cheques/_messages.html" %}
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">حساب المورد: {{ vendor.name }}</h4>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'ExternalPurchases:VendorList' %}">المشتريات الخارجية</a></li>
+      <li class="breadcrumb-item active">كشف الحساب</li>
+    </ol>
+  </div>
+
+  <div class="mb-3">
+    <a class="btn btn-success" href="{% url 'ExternalPurchases:PurchaseCreate' %}?vendor={{ vendor.id }}"><i class="bx bx-cart-add"></i> فاتورة شراء</a>
+    <a class="btn btn-warning" href="{% url 'ExternalPurchases:PaymentCreate' %}?vendor={{ vendor.id }}"><i class="bx bx-money"></i> دفعة</a>
+    <a class="btn btn-info" href="{% url 'Cheques:ChequeCreate' %}?party_type=external_vendor&external_vendor={{ vendor.id }}&direction=2"><i class="bx bx-receipt"></i> شيك لهذا المورد</a>
+    <a class="btn btn-secondary" target="_blank" href="{% url 'ExternalPurchases:VendorPdf' vendor.id %}?{{ qs_params }}"><i class="bx bx-printer"></i> طباعة PDF</a>
+    <a class="btn btn-primary" href="{% url 'ExternalPurchases:VendorUpdate' vendor.id %}"><i class="bx bx-edit"></i> تعديل</a>
+    {% if not vendor.has_transactions %}
+    <form method="post" action="{% url 'ExternalPurchases:VendorDelete' vendor.id %}" class="d-inline" onsubmit="return confirm('حذف المورد؟');">
+      {% csrf_token %}<button class="btn btn-danger"><i class="bx bx-trash"></i> حذف</button></form>
+    {% endif %}
+  </div>
+
+  <div class="row">
+    <div class="col-md-4"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">الرصيد الحالي (حتى نهاية {{ year_label }})</p>
+      <h3 class="mb-0 {% if balance > 0 %}text-danger{% elif balance < 0 %}text-success{% endif %}">
+        {% if balance > 0 %}علينا {{ balance|floatformat:2|intcomma }}{% elif balance < 0 %}لنا {{ balance|cut:'-'|floatformat:2|intcomma }}{% else %}0.00{% endif %}</h3>
+    </div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">مشتريات الفترة</p><h4 class="mb-0">{{ st.total_purchases|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">مدفوعات الفترة</p><h4 class="mb-0">{{ st.total_payments|floatformat:2|intcomma }}</h4>
+    </div></div></div>
+  </div>
+
+  {% if open_cheques %}
+  <div class="alert alert-info">
+    <i class="bx bx-receipt"></i> <b>شيكات صادرة لهذا المورد غير مصروفة:</b>
+    {{ open_cheques|length }} شيك بإجمالي <b>{{ open_total|floatformat:2|intcomma }}</b>
+    - الرصيد بعد صرفها: <b>{{ after_cheques|floatformat:2|intcomma }}</b>
+    &nbsp;<a href="{% url 'Cheques:ChequeList' %}?external_vendor={{ vendor.id }}">عرض الشيكات</a>
+  </div>
+  {% endif %}
+
+  <div class="card"><div class="card-body">
+    <form method="get" class="form-inline mb-3">
+      <label class="mr-2">من</label><input type="date" name="from" value="{{ f.from }}" class="form-control mr-2">
+      <label class="mr-2">إلى</label><input type="date" name="to" value="{{ f.to }}" class="form-control mr-2">
+      <button class="btn btn-primary" type="submit">عرض</button>
+      <a class="btn btn-light ml-2" href="{% url 'ExternalPurchases:VendorDetail' vendor.id %}">الفترة الافتراضية ({{ year_label }})</a>
+    </form>
+    <div class="table-responsive"><table class="table table-bordered table-centered text-center mb-0">
+      <thead class="thead-light"><tr><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>البيان</th><th>مشتريات</th><th>دفعات</th><th>الرصيد</th><th></th></tr></thead>
+      <tbody>
+        <tr class="table-light"><td colspan="6"><b>رصيد أول الفترة</b></td>
+            <td><b>{{ st.opening|floatformat:2|intcomma }}</b></td><td></td></tr>
+        {% for e in st.entries %}
+        <tr>
+          <td>{{ e.date|date:'Y-m-d' }}</td>
+          <td>{{ e.kind_label }}</td>
+          <td>{% if e.kind == 'purchase' %}<a href="{% url 'ExternalPurchases:PurchaseDetail' e.pk %}">{{ e.ref }}</a>{% else %}{{ e.ref }}{% endif %}</td>
+          <td>{{ e.text|default:"-" }}</td>
+          <td class="text-danger">{% if e.purchase %}{{ e.purchase|floatformat:2|intcomma }}{% endif %}</td>
+          <td class="text-success">{% if e.payment %}{{ e.payment|floatformat:2|intcomma }}{% endif %}</td>
+          <td><b>{{ e.balance|floatformat:2|intcomma }}</b></td>
+          <td>{% if e.kind == 'payment' and e.cheque_id %}
+            <a class="btn btn-sm btn-outline-info" href="{% url 'Cheques:ChequeDetail' e.cheque_id %}">شيك {{ e.cheque_no }}</a>
+          {% elif e.kind == 'payment' %}
+            <a class="btn btn-sm btn-primary" href="{% url 'ExternalPurchases:PaymentUpdate' e.pk %}">تعديل</a>
+            <form method="post" action="{% url 'ExternalPurchases:PaymentDelete' e.pk %}" class="d-inline" onsubmit="return confirm('حذف الدفعة؟');">
+              {% csrf_token %}<button class="btn btn-sm btn-danger">حذف</button></form>
+          {% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="8" class="text-muted">لا توجد حركات في هذه الفترة</td></tr>{% endfor %}
+        <tr class="table-light"><td colspan="4"><b>الإجمالي / رصيد آخر الفترة</b></td>
+            <td class="text-danger"><b>{{ st.total_purchases|floatformat:2|intcomma }}</b></td>
+            <td class="text-success"><b>{{ st.total_payments|floatformat:2|intcomma }}</b></td>
+            <td><b>{{ st.closing|floatformat:2|intcomma }}</b></td><td></td></tr>
+      </tbody>
+    </table></div>
+    <small class="text-muted d-block mt-2">الرصيد الموجب = علينا للمورد، والسالب = له عندنا. الفترة الافتراضية هي السنة المختارة، ورصيد أول الفترة يشمل كل ما قبلها من سنوات.</small>
+  </div></div>
+</div></div></div>
+{% endblock main %}

@@ -1,0 +1,227 @@
+{% load mathfilters %}
+<div class="table-responsive scroll">
+    <table class="table rewool_pag table-centered table-dark table-nowrap text-center">
+        <thead>
+            <tr>
+                <th>م</th>
+                <th>التاريخ</th>
+                <th>الخامة</th>
+                <th>اللون</th>
+                <th>عدد الشكاير</th>
+                <th>الوزن بالكيلو</th>
+                <th>المسؤول</th>
+                {% if request.user.is_superuser %}
+                <th><i class="fas fa-cogs"></i></th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for x in queryset_returned_wool %}
+            <tr style="text-align: center;">
+                <td>{{forloop.counter}}</td>
+                <td><span class="font-size-18"><i class="fas fa-calendar-alt"></i>
+                        {{x.date|date:'Y-m-d'}}</span>
+                </td>
+                <td><span class=" font-size-18"></i> {{x.wool_name.wool_name}}</span>
+                </td>
+                <td><span class=" font-size-18"></i>
+                        {{x.wool_retuern_color.color_name}}</span>
+                </td>
+                <td><span
+                        class=" font-size-18">{{x.wool_return_count|floatformat:1}}</span>
+                </td>
+                <td><span
+                        class=" font-size-18">{{x.wool_return_weight|floatformat:3}}</span>
+                </td>
+                <td><i class="fas fa-user-tie"></i> {{x.admin}}</td>
+                {% if request.user.is_superuser %}
+                <td>
+                    <a class="text-info" href="{% url 'Factories:ReturnWoolUpdate' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
+                        <span style="font-size: 18px"><i class='bx bx-edit-alt' ></i></span>
+                    </a>
+
+                    <a onClick="
+                        /*
+                        var result = confirm('هل أنت متأكد من الحذف؟');
+                        if (result) {
+                            WoolReturnDelete('{{x.id}}')
+                        }
+                        */
+                        Swal.fire({
+                          title: 'انتبه!',
+                          text: 'هل أنت متأكد من الحذف؟',
+                          icon: 'warning',
+                          showCancelButton: true,
+                          confirmButtonText: 'نعم، احذف',
+                          cancelButtonText: 'الغاء'
+                        }).then((result) => {
+                          if (result.isConfirmed) {
+                            WoolReturnDelete('{{x.id}}')
+                          }
+                        });
+                        " style="cursor: pointer;" class="text-danger"><i
+                            class="mdi mdi-close font-size-18"></i></a>
+
+                </td>
+                {% endif %}
+
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+    
+    <div class="row text-center rewool_pagination">
+        <div class="col-md-12">
+            <button class="btn btn-dark rewool_prev">السابق</button>
+            <span class="rewool_page"></span>
+            <button class="btn btn-dark rewool_next">التالي</button>
+        </div>
+    </div>
+    <br>
+    
+    <div style="margin-top:10px">
+        <div class="row">
+
+            <div class="col-lg-4">
+                <div class="card mini-stats-wid mb-0">
+                    <div class="card-body bg-danger">
+
+                        <div class="d-flex flex-wrap">
+                            <div class="mr-3">
+                                <h5 class=" mb-2 text-light">اجمالي الوزن الخارج بعد الهالك</h5>
+                                <h5 class="mb-0 text-dark">
+                                    {% if sum_weight_after %}
+                                    {{sum_weight_after|floatformat:3}}
+                                    {% else %}
+                                    0.000
+                                    {% endif %}
+                                    كيلو جرام</h5>
+                            </div>
+
+
+                            <div class="avatar-xs ml-auto">
+                                <div
+                                    class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                    <i class="fas fa-balance-scale"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card mini-stats-wid mb-0">
+                    <div class="card-body bg-danger">
+
+                        <div class="d-flex flex-wrap">
+                            <div class="mr-3">
+                                <h5 class=" mb-2 text-light">اجمالي الوزن المرتجع</h5>
+                                <h5 class="mb-0 text-dark">
+                                    {% if sum_weight_return %}
+                                    {{sum_weight_return|floatformat:3}}
+                                    {% else %}
+                                    0.000
+                                    {% endif %}
+                                    كيلو جرام</h5>
+                            </div>
+
+
+                            <div class="avatar-xs ml-auto">
+                                <div
+                                    class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                    <i class="fas fa-balance-scale"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card mini-stats-wid mb-0">
+                    <div class="card-body bg-danger">
+
+                        <div class="d-flex flex-wrap">
+                            <div class="mr-3">
+                                <h5 class=" mb-2 text-light">اجمالي الوزن الخارج النهائي</h5>
+                                <h5 class="mb-0 text-dark">
+                                    {% if sum_weight_after or sum_weight_return %}
+                                    {{sum_weight_after|sub:sum_weight_return|floatformat:3}}
+                                    {% else %}
+                                    0.000
+                                    {% endif %}
+                                    كيلو جرام
+                                </h5>
+                            </div>
+
+
+                            <div class="avatar-xs ml-auto">
+                                <div
+                                    class="avatar-title bg-light rounded-circle text-dark font-size-20">
+                                    <i class="fas fa-balance-scale"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+          var itemsPerPage = 10;
+          var currentPage = 1;
+
+          function showItems() {
+            var startIndex = (currentPage - 1) * itemsPerPage;
+            var endIndex = startIndex + itemsPerPage;
+
+            $('.rewool_pag tbody tr').hide();
+            $('.rewool_pag tbody tr').slice(startIndex, endIndex).show();
+            $('.rewool_page').empty();
+
+            var totalItems = $('.rewool_pag tbody tr').length;
+            var totalPages = Math.ceil(totalItems / itemsPerPage);
+
+            $('.rewool_prev').prop('disabled', currentPage === 1);
+            $('.rewool_next').prop('disabled', currentPage === totalPages);
+
+            for (var i = 1; i <= totalPages; i++) {
+              var pageButton = $('<button>').text(i);
+              pageButton.addClass('btn');
+              if (i === currentPage) {
+                pageButton.addClass('active bg-warning');
+              }
+              pageButton.click(function() {
+                currentPage = parseInt($(this).text());
+                showItems();
+              });
+              $('.rewool_page').append(pageButton);
+            }
+          }
+
+          $('.rewool_prev').click(function() {
+            if (currentPage > 1) {
+              currentPage--;
+              showItems();
+            }
+          });
+
+          $('.rewool_next').click(function() {
+            var totalItems = $('.rewool_pag tbody tr').length;
+            var totalPages = Math.ceil(totalItems / itemsPerPage);
+
+            if (currentPage < totalPages) {
+              currentPage++;
+              showItems();
+            }
+          });
+
+          showItems();
+        });
+    </script>

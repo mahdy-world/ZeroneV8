@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}<title>تقرير صنف: {{ r.item.name }}</title>{% endblock title %}
+{% block main %}
+<div class="main-content"><div class="page-content"><div class="container-fluid">
+  <div class="page-title-box d-flex align-items-center justify-content-between">
+    <h4 class="mb-0">تقرير صنف: {{ r.item.name }} <small class="text-muted">({{ r.item.get_category_display }} - {{ r.item.unit }})</small></h4>
+    <span class="badge badge-dark font-size-14">
+      {% if r.start %}من {{ r.start|date:'Y-m-d' }}{% else %}من البداية{% endif %}{% if r.end %} إلى {{ r.end|date:'Y-m-d' }}{% else %} حتى الآن{% endif %}</span>
+    <ol class="breadcrumb m-0">
+      <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'ExternalPurchases:ReportItems' %}?{{ qs_params }}">تقرير الأصناف</a></li>
+      <li class="breadcrumb-item active">{{ r.item.name }}</li>
+    </ol>
+  </div>
+
+  <div class="card"><div class="card-body">
+    {% url 'ExternalPurchases:ReportItem' r.item.id as reset_url %}{% url 'ExternalPurchases:ReportItemPdf' r.item.id as pdf_url %}
+    {% include "ExternalPurchases/_report_filters.html" %}
+  </div></div>
+
+  <div class="row">
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">إجمالي الكمية</p><h4 class="mb-0">{{ r.summary.quantity|floatformat:"-3" }} {{ r.item.unit }}</h4>
+      <small class="text-muted">{{ r.summary.purchases }} فاتورة</small></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">القيمة (صافي بعد الخصم)</p><h4 class="mb-0">{{ r.summary.net|floatformat:2|intcomma }}</h4>
+      <small class="text-muted">قبل الخصم {{ r.summary.gross|floatformat:2|intcomma }}</small></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">متوسط السعر</p><h4 class="mb-0">{{ r.summary.avg_price|floatformat:2|intcomma }}</h4>
+      <small class="text-muted">أقل {{ r.summary.min_price|floatformat:2 }} - أعلى {{ r.summary.max_price|floatformat:2 }}</small></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body text-center">
+      <p class="text-muted mb-1">آخر سعر</p><h4 class="mb-0">{{ r.summary.last_price|floatformat:2|intcomma }}</h4>
+      <small class="text-muted">{{ r.summary.last_date|date:'Y-m-d' }}</small></div></div></div>
+  </div>
+
+  {% if r.chart %}
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">تطور سعر الشراء</h5>
+    <div style="direction:ltr; max-width:640px">
+      <svg viewBox="0 0 {{ r.chart.w }} {{ r.chart.h }}" width="100%" style="background:#f8f9fa;border-radius:4px">
+        <polyline fill="none" stroke="#556ee6" stroke-width="2" points="{{ r.chart.points }}"/>
+        {% for d in r.chart.dots %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="4" fill="#556ee6"><title>{{ d.date|date:'Y-m-d' }}: {{ d.price }}</title></circle>{% endfor %}
+      </svg>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>{{ r.chart.first|date:'Y-m-d' }}</span><span>أقل {{ r.chart.lo }} - أعلى {{ r.chart.hi }}</span><span>{{ r.chart.last|date:'Y-m-d' }}</span>
+      </div>
+    </div>
+  </div></div>
+  {% endif %}
+
+  {% if r.vendor_rows %}
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">مقارنة الموردين</h5>
+    {% if r.cheapest %}<div class="alert alert-success py-2"><i class="bx bx-medal"></i> أقل متوسط سعر عند <b>{{ r.cheapest.vendor.name }}</b> ({{ r.cheapest.avg_price|floatformat:2 }})</div>{% endif %}
+    <div class="table-responsive"><table class="table table-bordered table-centered text-center mb-0">
+      <thead class="thead-light"><tr><th>المورد</th><th>الكمية</th><th>القيمة (صافي)</th><th>متوسط السعر</th><th>أقل</th><th>أعلى</th><th>آخر سعر</th><th>مرات</th></tr></thead>
+      <tbody>{% for v in r.vendor_rows %}
+        <tr class="{% if v.vendor == r.cheapest.vendor %}table-success{% endif %}">
+          <td>{{ v.vendor.name }}</td><td>{{ v.quantity|floatformat:"-3" }}</td><td>{{ v.net|floatformat:2|intcomma }}</td>
+          <td><b>{{ v.avg_price|floatformat:2 }}</b></td><td>{{ v.min_price|floatformat:2 }}</td><td>{{ v.max_price|floatformat:2 }}</td>
+          <td>{{ v.last_price|floatformat:2 }}</td><td>{{ v.purchases }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </div></div>
+  {% endif %}
+
+  <div class="card"><div class="card-body">
+    <h5 class="mb-3">كل مشتريات الصنف</h5>
+    {% if r.history %}
+    <div class="table-responsive"><table class="table table-bordered table-centered text-center mb-0">
+      <thead class="thead-light"><tr><th>التاريخ</th><th>الفاتورة</th><th>المورد</th><th>الكمية</th><th>السعر</th><th>القيمة</th><th>الصافي بعد الخصم</th></tr></thead>
+      <tbody>{% for h in r.history %}
+        <tr><td>{{ h.date|date:'Y-m-d' }}</td>
+            <td><a href="{% url 'ExternalPurchases:PurchaseDetail' h.purchase_id %}">#{{ h.purchase_id }}{% if h.invoice_no %} / {{ h.invoice_no }}{% endif %}</a></td>
+            <td>{{ h.vendor.name }}</td><td>{{ h.quantity|floatformat:"-3" }}</td><td>{{ h.price|floatformat:2|intcomma }}</td>
+            <td>{{ h.gross|floatformat:2|intcomma }}</td><td>{{ h.net|floatformat:2|intcomma }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-muted mb-0">لا توجد مشتريات لهذا الصنف في الفترة</p>{% endif %}
+  </div></div>
+</div></div></div>
+{% endblock main %}
