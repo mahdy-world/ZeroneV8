@@ -20,29 +20,47 @@
             </div>
 
 <style>
-/* ===== home page: summary cards ===== */
-.kpi-card{border:0;border-radius:14px;box-shadow:0 2px 12px rgba(20,33,61,.08);border-right:4px solid var(--kpi,#556ee6);margin-bottom:18px;transition:transform .2s,box-shadow .2s}
-.kpi-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,33,61,.14)}
-.kpi-card .card-body{padding:14px 16px}
-.kpi-card .kpi-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--kpi,#556ee6);background:color-mix(in srgb,var(--kpi,#556ee6) 12%,#fff)}
-.kpi-card .kpi-label{font-size:12.5px;color:#74788d;margin:0}
-.kpi-card .kpi-value{font-size:21px;font-weight:700;color:#14213d;margin:0;line-height:1.3}
-.kpi-card .kpi-sub{font-size:11.5px;color:#9aa0b4;margin:0}
-.kpi-card a.stretched{position:absolute;inset:0}
-.kpi-ok{--kpi:#34c38f}.kpi-warn{--kpi:#f1b44c}.kpi-bad{--kpi:#f46a6a}.kpi-info{--kpi:#50a5f1}.kpi-main{--kpi:#556ee6}.kpi-dark{--kpi:#2d3d4c}
+.dash-kpis,.dash-section,.dash-actions{--ink:#27364b;--muted:#6f7e93;--line:#e4e9f1}
+.tone-blue{--fg:#3d6fdc;--bg:#e8effd}.tone-teal{--fg:#1b8f79;--bg:#def4ee}.tone-amber{--fg:#bf7a14;--bg:#fcefd8}
+.tone-violet{--fg:#6f55dd;--bg:#ece8fc}.tone-rose{--fg:#cf4c63;--bg:#fcebee}.tone-slate{--fg:#51617a;--bg:#e9edf3}
 .dash-hello{font-size:13px;color:#74788d}
 
-/* ===== home page: module tiles (smaller, 4 per row) ===== */
-.dash-tiles .container_new{margin-bottom:20px}
-.dash-tiles .container_new .card{height:176px;margin-bottom:0;border-radius:16px;background:linear-gradient(150deg,#1b2a41 0%,#2d3d4c 100%);box-shadow:0 4px 14px rgba(20,33,61,.16);transition:transform .25s,box-shadow .25s}
-.dash-tiles .container_new .card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(20,33,61,.26)}
-.dash-tiles .container_new .card:before{background:#f7f9ff;clip-path:circle(98px at 82% 16%)}
-.dash-tiles .container_new .card:hover:before{clip-path:circle(185px at 82% -12%)}
-.dash-tiles .container_new .card .imgBx{height:118px}
-.dash-tiles .container_new .card .imgBx img{width:auto;height:98px;max-width:130px;top:48%}
-.dash-tiles .container_new .card .contentBx{margin-top:128px;height:auto}
-.dash-tiles .container_new .card .contentBx h2{font-size:15px !important;font-weight:600;letter-spacing:0;padding:0 8px;margin:0;color:#fff}
-@media (max-width:575px){.dash-tiles .container_new .card{height:150px}.dash-tiles .container_new .card .imgBx{height:100px}.dash-tiles .container_new .card .imgBx img{height:80px}.dash-tiles .container_new .card .contentBx{margin-top:108px}.dash-tiles .container_new .card .contentBx h2{font-size:13px !important}}
+.dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}
+.dash-kpi{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;transition:box-shadow .2s,border-color .2s}
+.dash-kpi:hover{border-color:var(--fg);box-shadow:0 4px 14px rgba(39,54,75,.07)}
+.dash-kpi .k-ico{flex:none;width:42px;height:42px;border-radius:12px;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;font-size:22px}
+.dash-kpi p{margin:0;line-height:1.35}
+.dash-kpi .k-l{font-size:12.5px;color:var(--muted)}
+.dash-kpi .k-v{font-size:20px;font-weight:700;color:var(--ink)}
+.dash-kpi .k-s{font-size:11.5px;color:#93a0b3}
+.dash-kpi a.stretched{position:absolute;inset:0;border-radius:14px}
+
+.dash-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
+.dash-actions .lbl{font-size:13px;color:var(--muted);margin-left:4px}
+.dash-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;transition:background .2s,border-color .2s}
+.dash-pill i{font-size:17px;color:var(--fg)}
+.dash-pill:hover{background:var(--bg);border-color:var(--fg);color:var(--ink);text-decoration:none}
+
+.dash-section{margin:0 0 24px}
+.dash-section-head{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.dash-section-head i{font-size:19px;color:var(--fg)}
+.dash-section-head h5{margin:0;font-size:14.5px;font-weight:700;color:#3a4a60}
+.dash-section-head:after{content:"";flex:1;height:1px;background:#dbe2ec;margin-right:6px}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.dash-tile{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+.dash-tile:hover{transform:translateY(-2px);border-color:var(--fg);box-shadow:0 8px 18px rgba(39,54,75,.09);color:var(--ink);text-decoration:none}
+.dash-ico{flex:none;width:48px;height:48px;border-radius:14px;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;font-size:25px}
+.dash-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.dash-txt b{font-size:15px;font-weight:700;line-height:1.35}
+.dash-txt small{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.dash-go{color:#b9c3d2;font-size:20px;transition:transform .2s,color .2s}
+.dash-tile:hover .dash-go{color:var(--fg);transform:translateX(-3px)}
+@media (max-width:575px){
+  .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dash-tile{flex-direction:column;text-align:center;padding:14px 10px}
+  .dash-txt{align-items:center}.dash-go{display:none}
+  .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 
             <!-- start page title -->
@@ -67,329 +85,152 @@
 
             <!-- summary cards -->
             {% if modules.invoice_active and user_permissions.seller_invoice_user or modules.treasury_active and user_permissions.treasury_user or modules.supplier_active and user_permissions.supplier_user %}
-            <div class="row">
+            <div class="dash-kpis">
                 {% if modules.invoice_active and user_permissions.seller_invoice_user %}
-                <div class="col-xl col-lg-4 col-md-4 col-6">
-                    <div class="card kpi-card kpi-main position-relative"><div class="card-body d-flex align-items-center">
-                        <div class="kpi-icon ml-3"><i class="bx bx-trending-up"></i></div>
-                        <div><p class="kpi-label">مبيعات اليوم</p><p class="kpi-value">{{ dash.sales_today|floatformat:2 }}</p>
-                            <p class="kpi-sub">{{ dash.sales_today_count }} فاتورة مقفلة</p></div>
-                    </div></div>
-                </div>
-                <div class="col-xl col-lg-4 col-md-4 col-6">
-                    <div class="card kpi-card kpi-info position-relative"><div class="card-body d-flex align-items-center">
-                        <div class="kpi-icon ml-3"><i class="bx bx-bar-chart-alt-2"></i></div>
-                        <div><p class="kpi-label">صافي المبيعات ({{ dash.year_label }})</p><p class="kpi-value">{{ dash.sales_year|floatformat:2 }}</p>
-                            <p class="kpi-sub">{{ dash.sales_year_count }} فاتورة</p></div>
-                    </div></div>
-                </div>
+            <div class="dash-kpi tone-blue">
+                <span class="k-ico"><i class="bx bx-trending-up"></i></span>
+                <div><p class="k-l">مبيعات اليوم</p><p class="k-v">{{ dash.sales_today|floatformat:2 }}</p><p class="k-s">{{ dash.sales_today_count }} فاتورة مقفلة</p></div>
+            </div>
+            <div class="dash-kpi tone-teal">
+                <span class="k-ico"><i class="bx bx-bar-chart-alt-2"></i></span>
+                <div><p class="k-l">صافي المبيعات ({{ dash.year_label }})</p><p class="k-v">{{ dash.sales_year|floatformat:2 }}</p><p class="k-s">{{ dash.sales_year_count }} فاتورة</p></div>
+            </div>
                 {% endif %}
-
                 {% if modules.treasury_active and user_permissions.treasury_user %}
-                <div class="col-xl col-lg-4 col-md-4 col-6">
-                    <div class="card kpi-card kpi-ok position-relative"><div class="card-body d-flex align-items-center">
-                        <a class="stretched" href="{% url 'Treasury:TreasuryList' %}"></a>
-                        <div class="kpi-icon ml-3"><i class="bx bx-wallet"></i></div>
-                        <div><p class="kpi-label">رصيد الخزن</p><p class="kpi-value">{{ dash.treasury_total|floatformat:2 }}</p>
-                            <p class="kpi-sub">كل الخزن الحالية</p></div>
-                    </div></div>
-                </div>
-                <div class="col-xl col-lg-4 col-md-4 col-6">
-                    <div class="card kpi-card {% if cheques_overdue_count %}kpi-bad{% elif cheques_soon_count %}kpi-warn{% else %}kpi-ok{% endif %} position-relative"><div class="card-body d-flex align-items-center">
-                        <a class="stretched" href="{% url 'Cheques:ChequeList' %}?status={% if cheques_overdue_count %}overdue{% else %}open{% endif %}"></a>
-                        <div class="kpi-icon ml-3"><i class="bx bx-receipt"></i></div>
-                        <div><p class="kpi-label">الشيكات المستحقة</p>
-                            <p class="kpi-value">{{ cheques_overdue_count }} <small class="text-danger" style="font-size:12px">متأخر</small></p>
-                            <p class="kpi-sub">{{ cheques_soon_count }} خلال 7 أيام</p></div>
-                    </div></div>
-                </div>
+            <div class="dash-kpi tone-violet">
+                <a class="stretched" href="{% url 'Treasury:TreasuryList' %}"></a>
+                <span class="k-ico"><i class="bx bx-wallet"></i></span>
+                <div><p class="k-l">رصيد الخزن</p><p class="k-v">{{ dash.treasury_total|floatformat:2 }}</p><p class="k-s">كل الخزن الحالية</p></div>
+            </div>
+            <div class="dash-kpi {% if cheques_overdue_count %}tone-rose{% elif cheques_soon_count %}tone-amber{% else %}tone-teal{% endif %}">
+                <a class="stretched" href="{% url 'Cheques:ChequeList' %}?status={% if cheques_overdue_count %}overdue{% else %}open{% endif %}"></a>
+                <span class="k-ico"><i class="bx bx-receipt"></i></span>
+                <div><p class="k-l">الشيكات المستحقة</p>
+                    <p class="k-v">{{ cheques_overdue_count }} <small style="font-size:12px;color:#cf4c63">متأخر</small></p>
+                    <p class="k-s">{{ cheques_soon_count }} خلال 7 أيام</p></div>
+            </div>
                 {% if cheques_forecast.has_open %}
-                <div class="col-xl col-lg-4 col-md-4 col-6">
-                    <div class="card kpi-card {% if cheques_forecast.projected_4w < 0 %}kpi-bad{% else %}kpi-ok{% endif %} position-relative"><div class="card-body d-flex align-items-center">
-                        <a class="stretched" href="{% url 'Cheques:ChequeForecast' %}"></a>
-                        <div class="kpi-icon ml-3"><i class="bx bx-line-chart"></i></div>
-                        <div><p class="kpi-label">السيولة المتوقعة (4 أسابيع)</p><p class="kpi-value">{{ cheques_forecast.projected_4w|floatformat:2 }}</p>
-                            <p class="kpi-sub">{% if cheques_forecast.first_shortfall %}تحذير: عجز من {{ cheques_forecast.first_shortfall.start|date:'m-d' }}{% else %}بعد الشيكات المستحقة{% endif %}</p></div>
-                    </div></div>
-                </div>
+            <div class="dash-kpi {% if cheques_forecast.projected_4w < 0 %}tone-rose{% else %}tone-teal{% endif %}">
+                <a class="stretched" href="{% url 'Cheques:ChequeForecast' %}"></a>
+                <span class="k-ico"><i class="bx bx-line-chart"></i></span>
+                <div><p class="k-l">السيولة المتوقعة (4 أسابيع)</p><p class="k-v">{{ cheques_forecast.projected_4w|floatformat:2 }}</p>
+                    <p class="k-s">{% if cheques_forecast.first_shortfall %}تحذير: عجز من {{ cheques_forecast.first_shortfall.start|date:'m-d' }}{% else %}بعد الشيكات المستحقة{% endif %}</p></div>
+            </div>
                 {% endif %}
                 {% endif %}
-
                 {% if modules.supplier_active and user_permissions.supplier_user %}
-                <div class="col-xl col-lg-4 col-md-4 col-6">
-                    <div class="card kpi-card kpi-dark position-relative"><div class="card-body d-flex align-items-center">
-                        <a class="stretched" href="{% url 'ExternalPurchases:ReportPurchases' %}"></a>
-                        <div class="kpi-icon ml-3"><i class="bx bx-store-alt"></i></div>
-                        <div><p class="kpi-label">مستحق للموردين الخارجيين</p><p class="kpi-value">{{ dash.external_payable|floatformat:2 }}</p>
-                            <p class="kpi-sub">حتى نهاية {{ dash.year_label }}</p></div>
-                    </div></div>
-                </div>
+            <div class="dash-kpi tone-amber">
+                <a class="stretched" href="{% url 'ExternalPurchases:ReportPurchases' %}"></a>
+                <span class="k-ico"><i class="bx bx-store-alt"></i></span>
+                <div><p class="k-l">مستحق للموردين الخارجيين</p><p class="k-v">{{ dash.external_payable|floatformat:2 }}</p><p class="k-s">حتى نهاية {{ dash.year_label }}</p></div>
+            </div>
                 {% endif %}
             </div>
             {% endif %}
 
-
-            
-            <div class="row dash-tiles">
-                {% if modules.invoice_active %}
-                {% if user_permissions.seller_invoice_user %}
-                <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                    <a data-toggle="modal" data-target="#invoice1_modal">
-                        <div class="container_new">
-                            <div class="card">
-                                <div class="imgBx">
-                                    <img class="image" src="/static/assets/images/vector/printt.png">
-                                </div>
-                                <div class="contentBx">
-                                    <h2 style="font-size: large">فواتير المبيعات</h2>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                    <a data-toggle="modal" data-target="#invoice2_modal">
-                        <div class="container_new">
-                            <div class="card">
-                                <div class="imgBx">
-                                    <img class="image" src="/static/assets/images/vector/printt.png">
-                                </div>
-                                <div class="contentBx">
-                                    <h2 style="font-size: large">فواتير مرتجع المبيعات</h2>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                    <a data-toggle="modal" data-target="#invoice3_modal">
-                        <div class="container_new">
-                            <div class="card">
-                                <div class="imgBx">
-                                    <img class="image" src="/static/assets/images/vector/printt.png">
-                                </div>
-                                <div class="contentBx">
-                                    <h2 style="font-size: large">المبيعات القطاعي</h2>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
+            <!-- quick actions -->
+            {% if modules.invoice_active and user_permissions.seller_invoice_user or modules.supplier_active and user_permissions.supplier_user or modules.treasury_active and user_permissions.treasury_user %}
+            <div class="dash-actions tone-blue">
+                <span class="lbl">إجراءات سريعة:</span>
+                {% if modules.invoice_active and user_permissions.seller_invoice_user %}
+                <a class="dash-pill" href="{% url 'Invoices:InvoiceCreate' 1 %}" data-target="#sub_modal" data-toggle="modal"><i class="bx bx-plus-circle"></i> فاتورة مبيعات جديدة</a>
                 {% endif %}
+                {% if modules.supplier_active and user_permissions.supplier_user %}
+                <a class="dash-pill" href="{% url 'ExternalPurchases:PurchaseCreate' %}"><i class="bx bx-cart-add"></i> فاتورة شراء خارجية</a>
+                <a class="dash-pill" href="{% url 'ExternalPurchases:PaymentCreate' %}"><i class="bx bx-money"></i> دفعة لمورد خارجي</a>
                 {% endif %}
+                {% if modules.treasury_active and user_permissions.treasury_user %}
+                <a class="dash-pill" href="{% url 'Cheques:ChequeCreate' %}"><i class="bx bx-receipt"></i> شيك جديد</a>
+                {% endif %}
+            </div>
+            {% endif %}
 
-                {% if modules.factory_active %}
-                <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                    <a href="" data-toggle="modal" data-target="#factory_modal">
-                        <div class="container_new  "> 
-                            <div class="card">
-                              <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/factory2.png">
-                              </div>
-                              <div class="contentBx">
-                                <h2 style="font-size: large">المصانع</h2>
-                              </div>
-                            </div>
-                          </div>
-                    </a>
+            <!-- sales -->
+            {% if modules.invoice_active or modules.seller_active %}{% if user_permissions.seller_invoice_user %}
+            <div class="dash-section tone-blue">
+                <div class="dash-section-head"><i class="bx bx-receipt"></i><h5>المبيعات والفواتير</h5></div>
+                <div class="dash-grid">
+                    {% if modules.invoice_active %}
+                    {% include "components/_dash_tile.html" with tone="blue" icon="bx-receipt" title="فواتير المبيعات" desc="إنشاء وعرض فواتير البيع" modal="invoice1_modal" %}
+                    {% include "components/_dash_tile.html" with tone="blue" icon="bx-undo" title="فواتير المرتجع" desc="مرتجعات المبيعات" modal="invoice2_modal" %}
+                    {% include "components/_dash_tile.html" with tone="blue" icon="bx-shopping-bag" title="المبيعات القطاعي" desc="فواتير البيع بالقطعة" modal="invoice3_modal" %}
+                    {% endif %}
+                    {% if modules.seller_active %}
+                    {% include "components/_dash_tile.html" with tone="blue" icon="bx-user-voice" title="التجار" desc="حسابات وكشوف التجار" modal="seller_modal" %}
+                    {% endif %}
                 </div>
-                {% endif %}
+            </div>
+            {% endif %}{% endif %}
 
-                {% if modules.product_active %}
-                {% if user_permissions.product_user %}
-                <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                    <a data-toggle="modal" data-target="#product_modal">
-                        <div class="container_new">
-                            <div class="card">
-                                <div class="imgBx">
-                                    <img class="image" src="/static/assets/images/vector/product2.png">
-                                </div>
-                                <div class="contentBx">
-                                    <h2 style="font-size: large">المنتجات</h2>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
+            <!-- production -->
+            {% if modules.factory_active or modules.product_active and user_permissions.product_user or modules.worker_active or modules.wool_active and user_permissions.wool_user %}
+            <div class="dash-section tone-teal">
+                <div class="dash-section-head"><i class="bx bxs-factory"></i><h5>الإنتاج والمخزون</h5></div>
+                <div class="dash-grid">
+                    {% if modules.factory_active %}
+                    {% include "components/_dash_tile.html" with tone="teal" icon="bxs-factory" title="المصانع" desc="التشغيل وحسابات المصانع" modal="factory_modal" %}
+                    {% endif %}
+                    {% if modules.product_active and user_permissions.product_user %}
+                    {% include "components/_dash_tile.html" with tone="teal" icon="bxs-t-shirt" title="المنتجات" desc="قائمة المنتجات والإنتاج" modal="product_modal" %}
+                    {% endif %}
+                    {% if modules.worker_active %}
+                    {% include "components/_dash_tile.html" with tone="teal" icon="bx-user" title="العمال" desc="الحضور والرواتب" modal="worker_modal" %}
+                    {% endif %}
+                    {% if modules.wool_active and user_permissions.wool_user %}
+                    {% include "components/_dash_tile.html" with tone="teal" icon="bx-command" title="الخامات" desc="قائمة وأرصدة الخامات" modal="wool_modal" %}
+                    {% include "components/_dash_tile.html" with tone="teal" icon="bx-palette" title="الألوان" desc="ألوان الخامات" modal="color_modal" %}
+                    {% include "components/_dash_tile.html" with tone="teal" icon="bx-user-pin" title="تجار الخامات" desc="حسابات تجار الخامات" modal="wool_modal_supplier" %}
+                    {% endif %}
                 </div>
-                {% endif %}
-                {% endif %}
-
-            {% if modules.worker_active %}
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#worker_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/worker2.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">العمال</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            {% endif %}
-                
-            {% if modules.seller_active %}
-            {% if user_permissions.seller_invoice_user %}
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#seller_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/seller2.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">التجار</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            {% endif %}
-            {% endif %}
-
-            {% if modules.supplier_active %}
-            {% if user_permissions.supplier_user %}
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#supplier1_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/supplier.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">الموردين</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#supplier2_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/supplier.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">المستوردين</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            {% endif %}
-            {% endif %}
-
-            {% if modules.wool_active %}
-            {% if user_permissions.wool_user %}
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#color_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/color.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">الألوان</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#wool_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/Product wool.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">الخامات</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#wool_modal_supplier">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/seller2.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">تجار الخامات</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            {% endif %}
-            {% endif %}
-
-            {% if modules.treasury_active %}
-            {% if user_permissions.treasury_user %}
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#treasury_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/treasury2.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">الخزائن</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            {% endif %}
-            {% endif %}
-
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#search_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/search2.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large">البحث</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            {% if request.user.is_superuser %}
-            <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-                <a data-toggle="modal" data-target="#user_invoice_modal">
-                    <div class="container_new">
-                        <div class="card">
-                            <div class="imgBx">
-                                <img class="image" src="/static/assets/images/vector/users2.png">
-                            </div>
-                            <div class="contentBx">
-                                <h2 style="font-size: large"> المستخدمين</h2>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
             </div>
             {% endif %}
 
+            <!-- supply and purchases -->
+            {% if modules.supplier_active and user_permissions.supplier_user %}
+            <div class="dash-section tone-amber">
+                <div class="dash-section-head"><i class="bx bx-store-alt"></i><h5>التوريد والمشتريات</h5></div>
+                <div class="dash-grid">
+                    {% include "components/_dash_tile.html" with tone="amber" icon="bx-package" title="الموردين" desc="حسابات الموردين" modal="supplier1_modal" %}
+                    {% include "components/_dash_tile.html" with tone="amber" icon="bx-export" title="المستوردين" desc="حسابات المستوردين" modal="supplier2_modal" %}
+                    {% url 'ExternalPurchases:VendorList' as u_external %}
+                    {% include "components/_dash_tile.html" with tone="amber" icon="bx-store-alt" title="المشتريات الخارجية" desc="اكسسوارات ومكملات المنتج" url=u_external %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- finance -->
+            {% if modules.treasury_active and user_permissions.treasury_user %}
+            <div class="dash-section tone-violet">
+                <div class="dash-section-head"><i class="bx bxs-bank"></i><h5>المالية والشيكات</h5></div>
+                <div class="dash-grid">
+                    {% include "components/_dash_tile.html" with tone="violet" icon="bxs-bank" title="الخزائن" desc="الأرصدة والحركات" modal="treasury_modal" %}
+                    {% url 'Cheques:ChequeList' as u_cheques %}
+                    {% include "components/_dash_tile.html" with tone="violet" icon="bx-receipt" title="الشيكات" desc="الوارد والصادر والتظهير" url=u_cheques %}
+                    {% url 'Cheques:ChequeForecast' as u_forecast %}
+                    {% include "components/_dash_tile.html" with tone="violet" icon="bx-line-chart" title="السيولة المتوقعة" desc="توقع الرصيد 8 أسابيع" url=u_forecast %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- reports and system -->
+            <div class="dash-section tone-slate">
+                <div class="dash-section-head"><i class="bx bx-cog"></i><h5>التقارير والنظام</h5></div>
+                <div class="dash-grid">
+                    {% if modules.treasury_active and user_permissions.treasury_user or modules.invoice_active and user_permissions.seller_invoice_user %}
+                    {% url 'Core:system_statistics' as u_stats %}
+                    {% include "components/_dash_tile.html" with tone="slate" icon="bx-bar-chart-alt-2" title="إحصائيات عامة" desc="مبيعات وحركة الخزن" url=u_stats %}
+                    {% endif %}
+                    {% if modules.product_active and user_permissions.product_user or modules.wool_active and user_permissions.wool_user or modules.treasury_active and user_permissions.treasury_user %}
+                    {% url 'Core:SystemReports' as u_reports %}
+                    {% include "components/_dash_tile.html" with tone="slate" icon="bx-printer" title="تقارير عامة" desc="طباعة تقارير النظام" url=u_reports %}
+                    {% endif %}
+                    {% include "components/_dash_tile.html" with tone="slate" icon="bx-search-alt" title="البحث" desc="بحث شامل في النظام" modal="search_modal" %}
+                    {% if request.user.is_superuser %}
+                    {% include "components/_dash_tile.html" with tone="slate" icon="bx-lock-open-alt" title="المستخدمين" desc="الصلاحيات والمستخدمون" modal="user_invoice_modal" %}
+                    {% endif %}
+                </div>
             </div>
 
-          
             <!-- end row -->
         </div>
         <!-- container-fluid -->

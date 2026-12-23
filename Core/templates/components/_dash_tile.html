@@ -1,0 +1,5 @@
+<a class="dash-tile tone-{{ tone }}" {% if modal %}href="#" data-toggle="modal" data-target="#{{ modal }}"{% else %}href="{{ url }}"{% endif %}>
+    <span class="dash-ico"><i class="bx {{ icon }}"></i></span>
+    <span class="dash-txt"><b>{{ title }}</b><small>{{ desc }}</small></span>
+    <i class="bx bx-chevron-left dash-go"></i>
+</a>

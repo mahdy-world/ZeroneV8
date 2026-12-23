@@ -60,49 +60,75 @@ class DashboardStatsTests(TestCase):
 class HomePageTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_superuser('a', 'a@a.com', 'p')
-        Modules.objects.create(invoice_active=True, treasury_active=True, supplier_active=True, factory_active=True)
+        Modules.objects.create(invoice_active=True, seller_active=True, treasury_active=True, supplier_active=True,
+                               factory_active=True, product_active=True, worker_active=True, wool_active=True)
         invoice(date.today(), 1, 250)
         self.client.post(reverse('Auth:login'), {'username': 'a', 'password': 'p', 'year': str(date.today().year)})
 
     def tearDown(self):
         set_year(None)
 
-    def test_summary_cards_and_new_tile_grid(self):
-        r = self.client.get(reverse('Core:index'))
+    def home(self, client=None):
+        r = (client or self.client).get(reverse('Core:index'))
         self.assertEqual(r.status_code, 200)
-        body = r.content.decode()
+        return r.content.decode()
+
+    def test_summary_cards_sections_and_tiles(self):
+        body = self.home()
         for text in ('مبيعات اليوم', 'صافي المبيعات', 'رصيد الخزن', 'الشيكات المستحقة', 'مستحق للموردين الخارجيين'):
             self.assertIn(text, body)
-        self.assertIn('250.00', body)                                   # today's sales
-        self.assertIn('row dash-tiles', body)
-        tiles = body[body.index('row dash-tiles'):body.index('modal fade')]     # only the home tiles
-        self.assertIn('col-xl-3 col-lg-4 col-md-4 col-6', tiles)                  # 4 per row on big screens
-        self.assertNotIn('col-xl-4 col-lg-4 col-md-4', tiles)
-        self.assertNotIn('alert alert-warning text-center', body)       # the old cheques strip is gone
+        self.assertIn('250.00', body)                                           # today's sales
+        for heading in ('المبيعات والفواتير', 'الإنتاج والمخزون', 'التوريد والمشتريات',
+                        'المالية والشيكات', 'التقارير والنظام'):
+            self.assertIn(heading, body)
+        for tile in ('فواتير المبيعات', 'المصانع', 'المنتجات', 'الموردين', 'الخزائن', 'البحث'):
+            self.assertIn(tile, body)
+        # modal tiles keep opening the existing modals
+        for modal in ('invoice1_modal', 'factory_modal', 'treasury_modal', 'search_modal', 'user_invoice_modal'):
+            self.assertIn('data-target="#%s"' % modal, body)
+        # the new modules are reachable straight from the home page
+        self.assertIn('href="%s"' % reverse('ExternalPurchases:VendorList'), body)
+        self.assertIn('href="%s"' % reverse('Cheques:ChequeForecast'), body)
+        self.assertNotIn('row dash-tiles', body)                                # old dark-tile grid is gone
 
-    def test_cards_follow_modules_and_permissions(self):
+    def test_quick_actions(self):
+        body = self.home()
+        self.assertIn('إجراءات سريعة', body)
+        self.assertIn(reverse('Invoices:InvoiceCreate', args=[1]), body)
+        self.assertIn(reverse('Cheques:ChequeCreate'), body)
+        self.assertIn(reverse('ExternalPurchases:PurchaseCreate'), body)
+
+    def test_sections_follow_modules_and_permissions(self):
         Modules.objects.all().delete()
-        Modules.objects.create(invoice_active=False, treasury_active=False, supplier_active=False)
-        body = self.client.get(reverse('Core:index')).content.decode()
-        for text in ('مبيعات اليوم', 'رصيد الخزن', 'الشيكات المستحقة', 'مستحق للموردين الخارجيين'):
+        Modules.objects.create(invoice_active=False, seller_active=False, treasury_active=False,
+                               supplier_active=False, factory_active=False, product_active=False,
+                               worker_active=False, wool_active=False)
+        body = self.home()
+        for text in ('مبيعات اليوم', 'رصيد الخزن', 'الشيكات المستحقة', 'مستحق للموردين الخارجيين', 'إجراءات سريعة',
+                     'المبيعات والفواتير', 'الإنتاج والمخزون', 'التوريد والمشتريات', 'المالية والشيكات'):
             self.assertNotIn(text, body)
-        # a user without the treasury permission never sees treasury figures
+        self.assertIn('التقارير والنظام', body)                                 # search is always there
+
+        # a user without the treasury permission never sees treasury figures or the finance section
         Modules.objects.all().delete()
-        Modules.objects.create(invoice_active=True, treasury_active=True, supplier_active=True)
+        Modules.objects.create(invoice_active=True, seller_active=True, treasury_active=True, supplier_active=True)
         SystemSettings.objects.update_or_create(id=1, defaults={'treasury_user': False, 'seller_invoice_user': True,
                                                                 'supplier_user': True})
         User.objects.create_user('n', password='p')
         c2 = self.client_class()
         c2.post(reverse('Auth:login'), {'username': 'n', 'password': 'p', 'year': str(date.today().year)})
-        body = c2.get(reverse('Core:index')).content.decode()
-        self.assertNotIn('رصيد الخزن', body)
-        self.assertNotIn('الشيكات المستحقة', body)
+        body = self.home(c2)
+        for text in ('رصيد الخزن', 'الشيكات المستحقة', 'المالية والشيكات', 'شيك جديد', 'السيولة المتوقعة'):
+            self.assertNotIn(text, body)
         self.assertIn('مبيعات اليوم', body)
+        self.assertIn('المبيعات والفواتير', body)
+        self.assertIn('التوريد والمشتريات', body)
+        self.assertNotIn('user_invoice_modal', body.split('modal fade')[0])      # users tile is superuser-only
 
     def test_cheque_card_turns_red_when_overdue(self):
         from Cheques.models import INCOMING, PARTY_OTHER, Cheque
+        self.assertNotIn('dash-kpi tone-rose', self.home())
         Cheque.objects.create(direction=INCOMING, cheque_no='L', bank_name='b', amount=10,
                               party_type=PARTY_OTHER, party_name='x', issue_date=date.today(),
                               due_date=date.today() - timedelta(days=3))
-        body = self.client.get(reverse('Core:index')).content.decode()
-        self.assertIn('kpi-card kpi-bad', body)
+        self.assertIn('dash-kpi tone-rose', self.home())
