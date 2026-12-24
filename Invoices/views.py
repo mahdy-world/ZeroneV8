@@ -1137,18 +1137,36 @@ def PrintInvoice(request, id):
     return response
 
 
+# def ShareInvoice(request, token):
+
+#     invoice = get_object_or_404(
+#         Invoice,
+#         share_token=token,
+#         saved=True
+#     )
+
+#     return PrintInvoice(
+#         request,
+#         invoice.id
+#     )
+
 def ShareInvoice(request, token):
+    invoice = get_object_or_404(Invoice, share_token=token, saved=True)
 
-    invoice = get_object_or_404(
-        Invoice,
-        share_token=token,
-        saved=True
-    )
+    response = PrintInvoice(request, invoice.id)
+    if hasattr(response, "render"):
+        response.render()
 
-    return PrintInvoice(
-        request,
-        invoice.id
-    )
+    # لو PrintInvoice بيرجع HTML نحوّله PDF
+    if "text/html" in response.get("Content-Type", ""):
+        pdf = HTML(
+            string=response.content.decode("utf-8"),
+            base_url=request.build_absolute_uri("/"),
+        ).write_pdf()
+        response = HttpResponse(pdf, content_type="application/pdf")
+
+    response["Content-Disposition"] = f'inline; filename="invoice-{invoice.id}.pdf"'
+    return response
 
 
 # def InvoiceReturn(request):

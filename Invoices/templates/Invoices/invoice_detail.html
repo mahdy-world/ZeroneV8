@@ -642,6 +642,12 @@
                                     <br>
                                     عبر التطبيق
                                 </button>
+
+                                <div class="col-12 mt-2">
+                                <button type="button" class="btn btn-outline-primary btn-block" id="shareInvoiceFile">
+                                <i class='bx bx-share-alt'></i> مشاركة ملف PDF مباشرة
+                                </button>
+                                </div>
                             </div>
 
                         </div>
@@ -1111,12 +1117,7 @@ function getWhatsappData() {
         '\n' +
 
         'اجمالي الفاتورة: ' +
-        whatsappTotal +
-        '\n' +
-
-        'رابط مراجعة الفاتورة: ' +
-        '\n' +
-        whatsappInvoiceUrl;
+        whatsappTotal;
 
 
     return {
@@ -1127,37 +1128,65 @@ function getWhatsappData() {
 
 
 // WhatsApp Web
+function downloadInvoice() {
+    var a = document.createElement('a');
+    a.href = whatsappInvoiceUrl;
+    a.download = 'invoice-' + whatsappInvoiceId + '.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+// WhatsApp Web
 $('#openWhatsappWeb').on('click', function () {
-
     var data = getWhatsappData();
-
-    var whatsappWebUrl =
-        'https://web.whatsapp.com/send?phone=' +
-        data.phone +
-        '&text=' +
-        encodeURIComponent(data.message);
-
     $('#whatsappMethodModal').modal('hide');
 
-    window.open(whatsappWebUrl, '_blank');
+    window.open('https://web.whatsapp.com/send?phone=' + data.phone +
+                '&text=' + encodeURIComponent(data.message), '_blank');
+    downloadInvoice();
 });
-
 
 // WhatsApp Desktop
 $('#openWhatsappDesktop').on('click', function () {
-
     var data = getWhatsappData();
-
-    var whatsappDesktopUrl =
-        'whatsapp://send?phone=' +
-        data.phone +
-        '&text=' +
-        encodeURIComponent(data.message);
-
     $('#whatsappMethodModal').modal('hide');
+    downloadInvoice();
 
-    window.location.href = whatsappDesktopUrl;
+    setTimeout(function () {
+        window.location.href = 'whatsapp://send?phone=' + data.phone +
+                               '&text=' + encodeURIComponent(data.message);
+    }, 800);
 });
 
+// تجهيز الملف أول ما المودال يفتح
+var invoiceFile = null;
+
+$('#whatsappMethodModal').on('show.bs.modal', function () {
+    invoiceFile = null;
+    $('#shareInvoiceFile').prop('disabled', true);
+
+    fetch(whatsappInvoiceUrl)
+        .then(function (res) {
+            if (!res.ok) throw new Error(res.status);
+            return res.blob();
+        })
+        .then(function (blob) {
+            invoiceFile = new File([blob], 'invoice-' + whatsappInvoiceId + '.pdf',
+                                   { type: 'application/pdf' });
+            $('#shareInvoiceFile').prop('disabled', false);
+        })
+        .catch(function (e) { console.error(e); });
+});
+
+// مشاركة الملف نفسه
+$('#shareInvoiceFile').on('click', function () {
+    if (navigator.canShare && navigator.canShare({ files: [invoiceFile] })) {
+        navigator.share({ files: [invoiceFile], text: getWhatsappData().message })
+            .catch(function (e) { console.error(e); });
+    } else {
+        downloadInvoice();
+    }
+});
 </script>
 {% endblock js %}

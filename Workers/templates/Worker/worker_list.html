@@ -11,8 +11,9 @@
     <div class="main-content">
 
       <div class="page-content">
-          <div class="container-fluid">
-           
+          <div class="container-fluid pp-scope pp-tone-teal">
+            {% include "components/_people_style.html" %}
+
                 <div class="row">
                     <div class="col-12"> {% if messages %}
                         {% for message in messages %}
@@ -24,61 +25,17 @@
                             </button>
                         </div>
                         {% endfor %}
-
-            
                       {% endif %}
                     </div>
-                   
                 </div>
-              
+
                 <div class="row">
                     <div class="col-12">
                         <div class="page-title-box d-flex align-items-center justify-content-between">
-                            
-                            {% if type == "list" %}
-                                <h4 class="mb-0"> قائمة العمال
-                                    <a class="badge badge-success" style="font-size:small;" href="{% url 'Workers:WorkerCreate' %}" data-toggle="modal" data-target="#action_modal">
-                                            <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Workers:WorkerList' %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-                                     
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Workers:WorkerTrachList' %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-                                     
-                                 </h4>
-                                
-                                {% else %}
-                                <h4 class="mb-0"> سلة مهملات العمال
-                                    <a class="badge badge-success" style="font-size:small;" href="{% url 'Workers:WorkerCreate' %}" data-toggle="modal" data-target="#action_modal">
-                                            <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Workers:WorkerList' %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-                                     
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Workers:WorkerTrachList' %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-                                     
-                                 </h4>
-                            
-                            {% endif %}
-                            
-                             
-                            
-                                <span class="badge badge-dark font-size-15"> الاجمالي : {{count}} عامل </span>
-                               
-
-                           
+                            <h4 class="mb-0">{% if type == "list" %}قائمة العمال{% else %}سلة مهملات العمال{% endif %}</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-
                                     {% if type == "list" %}
                                     <li class="breadcrumb-item active">قائمة العمال</li>
                                     {% else %}
@@ -86,116 +43,76 @@
                                     {% endif %}
                                 </ol>
                             </div>
-
                         </div>
                     </div>
+                </div>
+
+                <!-- toolbar: actions, count, search -->
+                <div class="pp-toolbar">
+                    <a class="pp-btn primary" href="{% url 'Workers:WorkerCreate' %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-plus"></i> إضافة عامل</a>
+                    {% if type == "list" %}
+                    <a class="pp-btn" href="{% url 'Workers:WorkerTrachList' %}"><i class="bx bx-trash"></i> سلة المهملات</a>
+                    {% else %}
+                    <a class="pp-btn" href="{% url 'Workers:WorkerList' %}"><i class="bx bx-list-ul"></i> قائمة العمال</a>
+                    {% endif %}
+
+                    {% if object_list or worker_serach %}{% if type == "list" %}
+                    <form class="pp-search" method="get" action="{% url 'Core:WorkerSearch' %}">
+                        <input type="text" value="{{worker_serach}}" list="work" autocomplete="off" name="worker" placeholder="بحث بإسم العامل ...">
+                        <button type="submit" aria-label="بحث"><i class="bx bx-search-alt"></i></button>
+                        <datalist id="work">
+                            {% for pro in workers %}
+                                <option value="{{ pro.name }}">{{ pro.name }}</option>
+                            {% endfor %}
+                        </datalist>
+                    </form>
+                    {% endif %}{% endif %}
+
+                    <span class="pp-count">الإجمالي: <b>{{count}}</b> عامل</span>
                 </div>
 
                 {% if object_list or worker_serach %}
-                <div class="row">
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3">
-                        {% if type == "list" %}
-                        <form class="app-search d-none d-lg-block" method="get" action="{% url 'Core:WorkerSearch' %}">
-                            <div class="position-relative" >
-
-                                <input type="text" style="background-color: white" value="{{worker_serach}}" list="work" autocomplete="off" class="form-control" name="worker" placeholder="بحث ... بإسم العامل">
-                                <span >
-                                    <button class="bx bx-search-alt btn btn-warning" type="submit">
-                                    </button>
-                                </span>
-                                <datalist id="work" >
-                                    {% for pro in workers %}
-                                        <option value="{{ pro.name }}">
-                                            {{ pro.name }}
-                                            </option>
-                                    {% endfor %}
-                                </datalist>
+                {% if object_list %}
+                <div class="pp-grid">
+                {% for x in object_list  %}
+                    <div class="pp-card">
+                        <div class="pp-top">
+                            <div class="pp-avatar">
+                                {% if x.image %}
+                                <img src="{{x.image.url}}" alt="">
+                                {% else %}
+                                <img src="/static/assets/images/vector/worker2.png" alt="">
+                                {% endif %}
                             </div>
-                        </form>
+                            <div class="pp-id">
+                                <a class="pp-name" href="{% url 'Workers:WorkerDetails' x.id %}" title="{{x.name}}">{{x.name}}</a>
+                                <span class="pp-chip">{{x.get_worker_type_display}}</span>
+                            </div>
+                        </div>
+
+                        <div class="pp-meta">
+                            {% if x.phone %}<div><i class="bx bx-phone"></i> <span>{{x.phone}}</span></div>{% endif %}
+                            <div><i class="bx bx-money"></i>
+                                <span>{% if x.worker_type == 5 %}تكلفة اليومية{% else %}سعر القطعة{% endif %}: <b>{{x.day_cost|floatformat:2}}</b></span></div>
+                        </div>
+
+                        <div class="pp-actions">
+                            <a class="pp-btn" href="{% url 'Workers:WorkerDetails' x.id %}"><i class="bx bx-id-card"></i> تفاصيل العامل</a>
+                            <a class="pp-btn" href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Workers:PrintWorkerAll' x.id %}"><i class="bx bx-printer"></i> كشف حساب</a>
+                        </div>
+
+                        {% if request.user.is_superuser %}
+                        <div class="pp-admin">
+                          {% if type == "list" %}
+                            <a class="pp-mini edit" href="{% url 'Workers:WorkerUpdate' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-edit"></i> تعديل</a>
+                            <a class="pp-mini del" href="{% url 'Workers:WorkerDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف مؤقت</a>
+                          {% else %}
+                            <a class="pp-mini restore" href="{% url 'Workers:WorkerRestore' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-redo"></i> استرجاع</a>
+                            <a class="pp-mini del" href="{% url 'Workers:WorkerSuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف نهائي</a>
+                          {% endif %}
+                        </div>
                         {% endif %}
                     </div>
-                </div>
-                {% if object_list %}
-                <div class="row">
-                {% for x in object_list  %}
-                <div class="col-xl-4 col-md-4 col-sm-6">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <div class="">
-                                {% if x.image %}
-                                <img class="rounded-circle avatar-xl" src="{{x.image.url}}" alt="" width="150px" height="180px">
-                                {% else %}
-                                <img class="rounded-circle avatar-xl" src="/static/assets/images/vector/worker2.png" alt="" width="150px">
-                                {% endif %}
-
-                            </div>
-                            <h3><a href="{% url 'Workers:WorkerDetails' x.id %}" class="text-dark">{{x.name}}</a></h3>
-                            <p class="text-muted">{{x.get_worker_type_display}}</p>
-
-                            <div style="margin-top: 5px;">
-                                <ul class="list-inline mb-0">
-                                    <li class="list-inline-item mr-1">
-                                        <div>
-                                            <a href="{% url 'Workers:WorkerDetails' x.id %}" data-original-title="Message">
-                                                <span class="badge badge-primary"  style="padding: 5px; font-size: 14px"><i class="fas fa-hand-holding-usd"></i>تفاصيل العامل</span>
-                                            </a>
-                                        </div>
-                                    </li>
-
-                                    <li class="list-inline-item mr-1">
-                                        <div>
-{#                                            <a href="{% url 'Workers:PrintWorkerAll' x.id %}" target="_blank">#}
-                                            <a href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Workers:PrintWorkerAll' x.id %}">
-                                               <span class="badge badge-secondary" style="padding: 5px; font-size: 14px"> <i class="fas fa-print"></i> كشف حساب </span>
-                                            </a>
-                                        </div>
-                                    </li>
-                                </ul>
-                                
-
-                            </div>
-                        </div>
-                        {% comment %} footer {% endcomment %}
-                        <div class="card-footer bg-transparent border-top">
-                            <div class="contact-links d-flex justify-content-center font-size-20">
-                              {% if request.user.is_superuser %}
-                              {% if type == "list"  %}
-  
-                              <div class="mr-3">
-                                   <a href="{% url 'Workers:WorkerUpdate' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                       <span class="badge  badge-info"><i class='bx bx-edit' ></i>تعديل</span>
-                                  </a>
-                               </div>
-      
-                              <div class="">
-                                  <a href="{% url 'Workers:WorkerDelete' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                      <span class="badge  badge-danger"><i class='bx bxs-trash'  ></i>حذف مؤقت</span>
-                                  </a>
-                              </div>
-                          {% else %}
-                               <div class="mr-3">
-                                      <a href="{% url 'Workers:WorkerRestore' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                          <span class="badge badge-dark"><i class='bx bx-redo '></i> استرجاع
-                                          </span>
-                                      </a>
-                              </div>
-  
-                              <div class="">
-                                  <a href="{% url 'Workers:WorkerSuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                      <span class="badge badge-danger"><i class='bx bxs-trash '   ></i> حذف نهائي </span>
-                                       
-                                  </a>
-                              </div>
-                          {% endif %}
-                              {% endif %}
-                                
-                              </div>
-                        </div>
-                    </div>
-                </div>
                 {% endfor %}
                 </div>
 
@@ -204,45 +121,26 @@
                 {% endif %}
 
                 {% else %}
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            <h4 class="text-uppercase">البحث غير مطابق لأي بيانات</h4>
-                        </div>
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-search-alt"></i>
+                    <h5>البحث غير مطابق لأي بيانات</h5>
+                    <p>جرّب اسمًا آخر أو اعرض كل العمال.</p>
+                    <a class="pp-btn" href="{% url 'Workers:WorkerList' %}"><i class="bx bx-list-ul"></i> عرض كل العمال</a>
                 </div>
                 {% endif %}
 
                 {% else %}
 
-                <div class="row">
-
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            {% if type == "list" %}
-                            <h4 class="text-uppercase">لا توجد بيانات</h4>
-                            {% else %}
-                            <h4 class="text-uppercase">لا توجد بيانات محذوفة</h4>
-                            {% endif %}
-                            <div class="mt-3 text-center">
-                                
-                                {% if type == "list" %}
-                                    <a class="btn btn-primary waves-effect waves-light" href="{% url 'Workers:WorkerCreate' %}" data-toggle="modal" data-target="#action_modal">اضافة بيانات</a>
-                                {% endif %}
-                                    
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row d-flex justify-content-center">
-                    <div class="col-lg-12 d-flex justify-content-center ">
-                
-                        <img src="/static/assets/images/error-img.png" width="400px" height="188px" alt="" class="img-fluid" >
-                
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-user-plus"></i>
+                    {% if type == "list" %}
+                    <h5>لا توجد بيانات</h5>
+                    <p>لم تتم إضافة أي عامل بعد.</p>
+                    <a class="pp-btn primary" href="{% url 'Workers:WorkerCreate' %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-plus"></i> إضافة عامل</a>
+                    {% else %}
+                    <h5>لا توجد بيانات محذوفة</h5>
+                    <p>سلة المهملات فارغة.</p>
+                    {% endif %}
                 </div>
 
                 {% endif %}

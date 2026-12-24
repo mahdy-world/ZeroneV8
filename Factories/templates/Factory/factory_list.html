@@ -1,20 +1,17 @@
 {% extends "base.html" %}
 {% block title %}
-
 {% if type == "list" %}
 <title>قائمة المصانع </title>
 {% else %}
 <title>قائمة المصانع المحذوفة </title>
 {% endif %}
-
 {% endblock title %}
-
 {% block main %}
     <div class="main-content">
-
       <div class="page-content">
-          <div class="container-fluid">
-           
+          <div class="container-fluid pp-scope pp-tone-teal">
+            {% include "components/_people_style.html" %}
+
                 <div class="row">
                     <div class="col-12"> {% if messages %}
                         {% for message in messages %}
@@ -26,61 +23,17 @@
                             </button>
                         </div>
                         {% endfor %}
-
-            
                       {% endif %}
                     </div>
-                   
                 </div>
-              
+
                 <div class="row">
                     <div class="col-12">
                         <div class="page-title-box d-flex align-items-center justify-content-between">
-                            
-                            {% if type == "list" %}
-                                <h4 class="mb-0"> قائمة المصانع
-                                    <a class="badge badge-success" style="font-size:small;" href="{% url 'Factories:FactoryCreate' %}" data-toggle="modal" data-target="#action_modal">
-                                            <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Factories:FactoryList' %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-                                     
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Factories:FactoryTrachList' %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-                                     
-                                 </h4>
-                                
-                                {% else %}
-                                <h4 class="mb-0"> سلة مهملات المصانع
-                                    <a class="badge badge-success" style="font-size:small;" href="{% url 'Factories:FactoryCreate' %}" data-toggle="modal" data-target="#action_modal">
-                                            <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Factories:FactoryList' %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-                                     
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Factories:FactoryTrachList' %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-                                     
-                                 </h4>
-                            
-                            {% endif %}
-                            
-                             
-                            
-                                <span class="badge badge-dark font-size-15"> الاجمالي : {{count}} مصنع </span>
-                               
-
-                           
+                            <h4 class="mb-0">{% if type == "list" %}قائمة المصانع{% else %}سلة مهملات المصانع{% endif %}</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-
                                     {% if type == "list" %}
                                     <li class="breadcrumb-item active">قائمة المصانع</li>
                                     {% else %}
@@ -88,183 +41,74 @@
                                     {% endif %}
                                 </ol>
                             </div>
-
                         </div>
                     </div>
+                </div>
+
+                <div class="pp-toolbar">
+                    <a class="pp-btn primary" href="{% url 'Factories:FactoryCreate' %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-plus"></i> إضافة مصنع</a>
+                    {% if type == "list" %}
+                    <a class="pp-btn" href="{% url 'Factories:FactoryTrachList' %}"><i class="bx bx-trash"></i> سلة المهملات</a>
+                    {% else %}
+                    <a class="pp-btn" href="{% url 'Factories:FactoryList' %}"><i class="bx bx-list-ul"></i> قائمة المصانع</a>
+                    {% endif %}
+
+                    {% if object_list or search %}{% if type == "list" %}
+                    <form class="pp-search" method="get" action="{% url 'Core:FactorySearch' %}">
+                        <input type="text" value="{{search}}" list="mach" autocomplete="off" name="factory" placeholder="بحث بإسم المصنع ...">
+                        <button type="submit" aria-label="بحث"><i class="bx bx-search-alt"></i></button>
+                        <datalist id="mach">
+                            {% for fact in factorys %}
+                                <option value="{{ fact.name }}">{{ fact.name }}</option>
+                            {% endfor %}
+                        </datalist>
+                    </form>
+                    {% endif %}{% endif %}
+
+                    <span class="pp-count">الإجمالي: <b>{{count}}</b> مصنع</span>
                 </div>
 
                 {% if object_list or search %}
-                <div class="row">
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3">
-                        {% if type == "list" %}
-                        <form class="app-search d-none d-lg-block" method="get" action="{% url 'Core:FactorySearch' %}">
-                            <div class="position-relative" >
-
-                                <input type="text" style="background-color: white" value="{{search}}" list="mach" autocomplete="off" class="form-control" name="factory" placeholder="بحث ... بإسم المصنع">
-                                <span >
-                                    <button class="bx bx-search-alt btn btn-warning" type="submit">
-                                    </button>
-                                </span>
-                                <datalist id="mach" >
-                                    {% for fact in factorys %}
-                                        <option value="{{ fact.name }}">
-                                            {{ fact.name }}
-                                            </option>
-                                    {% endfor %}
-                                </datalist>
+                {% if object_list %}
+                <div class="pp-grid">
+                {% for x in object_list  %}
+                    <div class="pp-card">
+                        <div class="pp-top">
+                            <div class="pp-avatar"><i class="bx bxs-factory"></i></div>
+                            <div class="pp-id">
+                                <a class="pp-name" href="{% url 'Factories:FactoryDetails' x.id %}" title="{{x.name}}">{{x.name}}</a>
+                                {% if x.active == True %}<span class="pp-chip ok">يعمل</span>{% else %}<span class="pp-chip off">متوقف</span>{% endif %}
                             </div>
-                        </form>
+                            {% if forloop.counter <= 5 %}
+                            <div class="pp-rank">⭐{% if forloop.counter == 1 %}<br>🥇{% elif forloop.counter == 2 %}<br>🥈{% elif forloop.counter == 3 %}<br>🥉{% endif %}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="pp-stats">
+                            <div class="pp-stat"><small>نوع المكينة</small><b>{% if x.machine_type %}{{x.machine_type}}{% else %}-{% endif %}</b></div>
+                            <div class="pp-stat"><small>عدد المكينات</small><b>{% if x.machine_count %}{{x.machine_count}}{% else %}-{% endif %}</b></div>
+                            <div class="pp-stat"><small>بداية التعامل</small><b>{% if x.start_date %}{{x.start_date|date:'Y-m-d'}}{% else %}-{% endif %}</b></div>
+                            <div class="pp-stat"><small>سعر الساعة</small><b>{% if x.hour_price %}{{x.hour_price|floatformat:2}}{% else %}-{% endif %}</b></div>
+                        </div>
+
+                        <div class="pp-actions">
+                            <a class="pp-btn" href="{% url 'Factories:FactoryDetails' x.id %}"><i class="bx bx-area"></i> تفاصيل المصنع</a>
+                            <a class="pp-btn" href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Factories:PrintAll' x.id %}"><i class="bx bx-printer"></i> كشف حساب</a>
+                        </div>
+
+                        {% if request.user.is_superuser %}
+                        <div class="pp-admin">
+                          {% if type == "list" %}
+                            <a class="pp-mini edit" href="{% url 'Factories:FactoryUpdate' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-edit"></i> تعديل</a>
+                            <a class="pp-mini del" href="{% url 'Factories:FactoryDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف مؤقت</a>
+                          {% else %}
+                            <a class="pp-mini restore" href="{% url 'Factories:FactoryRestore' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-redo"></i> استرجاع</a>
+                            <a class="pp-mini del" href="{% url 'Factories:FactorySuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف نهائي</a>
+                          {% endif %}
+                        </div>
                         {% endif %}
                     </div>
-                </div>
-                {% if object_list %}
-                <div class="row">
-                {% for x in object_list  %}
-                <div class="col-xl-4 col-md-4 col-sm-6">
-                  <div class="card text-center">
-                      <div class="card-body">
-                          {% if forloop.counter == 1 or forloop.counter == 2 or forloop.counter == 3 or forloop.counter == 4 or forloop.counter == 5 %}
-                          <div class="product-ribbon" style="margin-right: 5px; margin-top: 5px">
-                            <span class="text-primary" style="font-weight: bolder">
-                                ⭐
-                                {% if forloop.counter == 1 %}
-                                <br>
-                                🥇
-                                {% elif forloop.counter == 2 %}
-                                <br>
-                                🥈
-                                {% elif forloop.counter == 3 %}
-                                <br>
-                                🥉
-                                {% endif %}
-                           </span>
-                          </div>
-                          {% endif %}
-
-                          <div class="avatar-sm mx-auto mb-4 mt-5">
-                              <span class="avatar-title rounded-circle bg-soft-primary text-primary font-size-16">
-                                <img src="/static/assets/images/vector/factory2.png" alt="" width="150px">
-
-                              </span>
-                          </div><br>
-                          <h3><a href="{% url 'Factories:FactoryDetails' x.id %}" class="text-dark"> {{x.name}}</a></h3>
-
-                            <div class=" d-flex justify-content-center">
-                                <div style="padding-left: 10px;">
-                                    {% if x.machine_type %}
-                                    <p class="text-muted "> نوع المكينة : <span class="badge badge-warning">{{x.machine_type}}</span>
-                                    </p>
-                                    {% else %}
-                                    <p class="text-muted "> نوع المكينة : -</span>
-                                    </p>
-                                    {% endif %}
-                                </div>
-                                
-                                <div>
-                                    {% if x.machine_count %}
-                                    <p class="text-muted "> عدد المكينات : <span class="badge badge-primary">{{x.machine_count}}</span>
-                                    </p>
-                                    {% else %}
-                                    <p class="text-muted "> عدد المكينات : -</span>
-                                    </p>
-                                    {% endif %}
-                                </div>
-
-                            </div>
-
-                            <div>
-                                <ul class="list-inline mb-0">
-                                    <li class="list-inline-item mr-1">
-                                        
-                                        {% if x.active == True %}
-                                        <span class="badge badge-success">يعمل</span>
-                                        {% else %}
-                                        <span class="badge badge-danger">متوقف</span>
-                                        {% endif %}
-                                            
-                                    
-                                    </li>
-                                    <li class="list-inline-item m" data-toggle="tooltip" data-placement="top" title="" data-original-title="Due Date">
-                                        <i class="bx bx-calendar "></i> {{x.start_date|date:'Y-m-d'}}
-                                    </li>
-                                    <li class="list-inline-item " data-toggle="tooltip" data-placement="top" title="" data-original-title="Comments">
-                                        
-                                        {% if x.hour_price %}
-                                        <i class='bx bxs-dollar-circle'></i> {{x.hour_price|floatformat:2}}
-                                            
-                                        {% endif %}
-                                            
-                                    </li>
-                                </ul>
-
-                            </div>
-
-                            <div style="margin-top: 5px;">
-                                <ul class="list-inline mb-0">
-                                    <li class="list-inline-item mr-1">
-                                        <div >
-                                            <a href="{% url 'Factories:FactoryDetails' x.id %}"  data-original-title="Message">
-                                                <span class="badge  badge-primary"  style="padding: 5px; font-size: 14px"><i class="bx bx-area"></i> تفاصيل المصنع</span>
-                                            </a>
-                                        </div>
-                                    </li>
-                                    <li class="list-inline-item mr-1">
-                                        <div>
-{#                                            <a  href="{% url 'Factories:PrintAll' x.id %}" target="_blank">#}
-                                            <a href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Factories:PrintAll' x.id %}">
-                                                <span class="badge  badge-secondary" style="padding: 5px; font-size: 14px"><i class="fas fa-print"></i> كشف حساب</span>
-                                            </a>
-                                        </div>
-                                    </li>
-
-                                </ul>
-
-
-                            </div>
-                        </div>
-                      <div class="card-footer bg-transparent border-top">
-                          <div class="contact-links d-flex justify-content-center font-size-20">
-                            {% if request.user.is_superuser %}
-                            {% if type == "list"  %}
-
-                            <div class="mr-3">
-                                 <a href="{% url 'Factories:FactoryUpdate' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                     <span class="badge  badge-info"><i class='bx bx-edit' ></i>تعديل</span>
-                                </a>
-                             </div>
-    
-                            <div class="">
-                                <a href="{% url 'Factories:FactoryDelete' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                    <span class="badge  badge-danger"><i class='bx bxs-trash'  ></i>حذف مؤقت</span>
-                                </a>
-                            </div>
-                        {% else %}
-                             <div class="mr-3">
-                                    <a href="{% url 'Factories:FactoryRestore' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                        <span class="badge badge-dark"><i class='bx bx-redo '></i> استرجاع
-                                        </span>
-                                    </a>
-                            </div>
-
-                            <div class="">
-                                <a href="{% url 'Factories:FactorySuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                    <span class="badge badge-danger"><i class='bx bxs-trash '   ></i> حذف نهائي </span>
-                                </a>
-                            </div>
-                        {% endif %}
-                        {% endif %}
-
-                            </div>
-                      </div>
-                  </div>
-                </div>
-
                 {% endfor %}
-
-
                 </div>
 
                 {% if is_paginated %}
@@ -272,45 +116,26 @@
                 {% endif %}
 
                 {% else %}
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            <h4 class="text-uppercase">البحث غير مطابق لأي بيانات</h4>
-                        </div>
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-search-alt"></i>
+                    <h5>البحث غير مطابق لأي بيانات</h5>
+                    <p>جرّب كلمة أخرى أو اعرض كل المصانع.</p>
+                    <a class="pp-btn" href="{% url 'Factories:FactoryList' %}"><i class="bx bx-list-ul"></i> عرض الكل</a>
                 </div>
                 {% endif %}
 
                 {% else %}
 
-                <div class="row">
-
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            {% if type == "list" %}
-                            <h4 class="text-uppercase">لا توجد بيانات</h4>
-                            {% else %}
-                            <h4 class="text-uppercase">لا توجد بيانات محذوفة</h4>
-                            {% endif %}
-                            <div class="mt-3 text-center">
-                                
-                                {% if type == "list" %}
-                                    <a class="btn btn-primary waves-effect waves-light" href="{% url 'Factories:FactoryCreate' %}" data-toggle="modal" data-target="#action_modal">اضافة بيانات</a>
-                                {% endif %}
-                                    
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row d-flex justify-content-center">
-                    <div class="col-lg-12 d-flex justify-content-center ">
-                
-                        <img src="/static/assets/images/error-img.png" width="400px" height="188px" alt="" class="img-fluid" >
-                
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-folder-open"></i>
+                    {% if type == "list" %}
+                    <h5>لا توجد بيانات</h5>
+                    <p>لم تتم إضافة أي بيانات بعد.</p>
+                    <a class="pp-btn primary" href="{% url 'Factories:FactoryCreate' %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-plus"></i> إضافة بيانات</a>
+                    {% else %}
+                    <h5>لا توجد بيانات محذوفة</h5>
+                    <p>سلة المهملات فارغة.</p>
+                    {% endif %}
                 </div>
 
                 {% endif %}
