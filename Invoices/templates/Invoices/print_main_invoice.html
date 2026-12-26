@@ -110,6 +110,8 @@
 </td>
 <td>الكمية
 </td>
+<td>عدد الشكاير
+</td>
 <td>الصنف
 </td>
 <td>م
@@ -141,8 +143,9 @@
 <td> {{ item.get_unit_display }}
 </td>
 <td>
-{#    {% profit_decimal item.quantity as num %} {{ num }}#}
     {{ item.quantity|floatformat:0 }}
+</td>
+<td> {{ item.sack_count|floatformat:0 }}
 </td>
 <td> {{ item.item.name }}
 </td>
@@ -152,8 +155,10 @@
 <tr>
     <td style="border: none"></td>
     <td style="border: none"></td>
-    <td colspan="2" style="border: 2px dashed green">{{ quantity|floatformat:0 }} قطعة </td>
-    <td style="border: 2px dashed green">{{ count_product|floatformat:0 }} صنف </td>
+    <td style="border: none"></td>
+    <td style="border: 1px dashed green">{{ quantity|floatformat:0 }} قطعة</td>
+    <td style="border: 1px dashed green">{{ sack_count|floatformat:0 }} شكاير</td>
+    <td style="border: 1px dashed green">{{ count_product|floatformat:0 }} صنف</td>
     <td style="border: none"></td>
 </tr>
 </tbody>

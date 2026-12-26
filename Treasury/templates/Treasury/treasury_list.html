@@ -7,13 +7,12 @@
 <title>قائمة الخزائن المحذوفة </title>
 {% endif %}
 {% endblock title %}
-
 {% block main %}
     <div class="main-content">
-
       <div class="page-content">
-          <div class="container-fluid">
-           
+          <div class="container-fluid pp-scope pp-tone-violet">
+            {% include "components/_people_style.html" %}
+
                 <div class="row">
                     <div class="col-12"> {% if messages %}
                         {% for message in messages %}
@@ -25,201 +24,85 @@
                             </button>
                         </div>
                         {% endfor %}
-
-            
                       {% endif %}
                     </div>
-                   
                 </div>
-              
+
                 <div class="row">
                     <div class="col-12">
                         <div class="page-title-box d-flex align-items-center justify-content-between">
-                            
-                            {% if type == "list" %}
-                                <h4 class="mb-0"> قائمة الخزائن
-                                    <a class="badge badge-success" style="font-size:small;" href="{% url 'Treasury:TreasuryCreate' %}" data-toggle="modal" data-target="#action_modal">
-                                            <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Treasury:TreasuryList'  %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-                                     
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Treasury:TreasuryTrachList' %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-                                     
-                                 </h4>
-                                
-                                {% else %}
-                                <h4 class="mb-0"> سلة مهملات الخزائن
-                                    <a class="badge badge-success" style="font-size:small;" href="{% url 'Treasury:TreasuryCreate' %}" data-toggle="modal" data-target="#action_modal">
-                                            <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Treasury:TreasuryList' %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-                                     
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Treasury:TreasuryTrachList' %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-                                     
-                                 </h4>
-                            
-                            {% endif %}
-                            
-                             
-                            
-                                <span class="badge badge-dark font-size-15"> الاجمالي : {{count}} خزنة </span>
-                               
-
-                           
+                            <h4 class="mb-0">{% if type == "list" %}قائمة الخزائن{% else %}سلة مهملات الخزائن{% endif %}</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-
-                                    {% if type == "list" %}
-                                    <li class="breadcrumb-item active">قائمة الخزائن</li>
-                                    {% else %}
-                                    <li class="breadcrumb-item active">قائمة الخزائن المحذوفة</li>
-                                    {% endif %}
+                                    {% if type == "list" %}<li class="breadcrumb-item active">قائمة الخزائن</li>{% else %}<li class="breadcrumb-item active">قائمة الخزائن المحذوفة</li>{% endif %}
                                 </ol>
                             </div>
-
                         </div>
                     </div>
+                </div>
+
+                <div class="pp-toolbar">
+                    <a class="pp-btn primary" href="{% url 'Treasury:TreasuryCreate' %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-plus"></i> إضافة خزنة</a>
+                    {% if type == "list" %}
+                    <a class="pp-btn" href="{% url 'Treasury:TreasuryTrachList' %}"><i class="bx bx-trash"></i> سلة المهملات</a>
+                    {% else %}
+                    <a class="pp-btn" href="{% url 'Treasury:TreasuryList' %}"><i class="bx bx-list-ul"></i> قائمة الخزائن</a>
+                    {% endif %}
+
+                    {% if object_list or treasury_serach_val %}{% if type == "list" %}
+                    <form class="pp-search" method="get" action="{% url 'Core:TreasurySearch' %}">
+                        <input type="text" value="{{treasury_serach_val}}" list="tre_list" autocomplete="off" name="treasury" placeholder="بحث بإسم الخزنة ...">
+                        <button type="submit" aria-label="بحث"><i class="bx bx-search-alt"></i></button>
+                        <datalist id="tre_list">
+                            {% for w in treasurys %}
+                                <option value="{{ w.name }}">{{ w.name }}</option>
+                            {% endfor %}
+                        </datalist>
+                    </form>
+                    {% endif %}{% endif %}
+
+                    <span class="pp-count">الإجمالي: <b>{{count}}</b> خزنة</span>
                 </div>
 
                 {% if object_list or treasury_serach_val %}
-                <div class="row">
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3"></div>
-                    <div class="col-lg-3">
-                        {% if type == "list" %}
-                        <form class="app-search d-none d-lg-block" method="get" action="{% url 'Core:TreasurySearch' %}">
-                            <div class="position-relative" >
-
-                                <input type="text" style="background-color: white" value="{{treasury_serach_val}}" list="tre_list" autocomplete="off" class="form-control" name="treasury" placeholder="بحث ... بإسم الخزنة">
-                                <span >
-                                    <button class="bx bx-search-alt btn btn-warning" type="submit">
-                                    </button>
-                                </span>
-                                <datalist id="tre_list" >
-                                    {% for w in treasurys %}
-                                        <option value="{{ w.name }}">
-                                            {{ w.name }}
-                                        </option>
-                                    {% endfor %}
-                                </datalist>
+                {% if object_list %}
+                <div class="pp-grid">
+                {% for x in object_list  %}
+                    <div class="pp-card">
+                        <div class="pp-top">
+                            <div class="pp-avatar"><i class="bx bxs-bank"></i></div>
+                            <div class="pp-id">
+                                <a class="pp-name" href="{% url 'Treasury:TreasuryDetails' x.id %}" title="{{x.name}}">{{x.name}}</a>
+                                <span class="pp-chip"><i class="bx bx-calendar"></i> {{x.date|date:'Y-m-d'}}</span>
                             </div>
-                        </form>
+                        </div>
+
+                        <div class="pp-bal vio"><span>الرصيد</span><span class="v">{{x.balance|floatformat:2|intcomma}}</span></div>
+
+                        <div class="pp-actions">
+                            <a class="pp-btn" href="{% url 'Treasury:TreasuryDetails' x.id %}"><i class="bx bx-area"></i> تفاصيل الخزنة</a>
+                            <a class="pp-btn" data-toggle="modal" data-target="#RepoModal" style="cursor: pointer"
+                               onclick="document.getElementById('RepoForm').action='{% url 'Treasury:TreasuryReport' x.id %}'"><i class="bx bx-printer"></i> تقرير تفصيلي</a>
+                        </div>
+
+                        {% if request.user.is_superuser %}
+                        <div class="pp-admin">
+                          {% if type == "list" %}
+                            <a class="pp-mini edit" href="{% url 'Treasury:TreasuryUpdate' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-edit"></i> تعديل</a>
+                            {% if x.balance == 0 %}
+                            <a class="pp-mini del" href="{% url 'Treasury:TreasuryDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف مؤقت</a>
+                            {% else %}
+                            <a class="pp-mini locked" href="#" title="لايمكن الحذف .. الخزنة تحتوي علي رصيد"><i class="bx bxs-trash"></i> حذف مؤقت</a>
+                            {% endif %}
+                          {% else %}
+                            <a class="pp-mini restore" href="{% url 'Treasury:TreasuryRestore' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-redo"></i> استرجاع</a>
+                            <a class="pp-mini del" href="{% url 'Treasury:TreasurySuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف نهائي</a>
+                          {% endif %}
+                        </div>
                         {% endif %}
                     </div>
-                </div>
-                {% if object_list %}
-                <div class="row">
-                {% for x in object_list  %}
-
-                <div class="col-md-6 col-xl-4">
-        
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <div class="avatar-sm mx-auto mb-5 mt-5">
-                              <span class="avatar-title rounded-circle bg-soft-primary text-primary font-size-16">
-                                <img src="/static/assets/images/vector/treasury1.png" alt="" style="width: 200px; height: 200px">
-
-                              </span>
-                            </div><br>
-                            <h3><a href="{% url 'Treasury:TreasuryDetails' x.id %}" class="text-dark">{{x.name}}</a></h3>
-                            <div class="d-flex justify-content-center" >
-                                <ul class="list-inline mb-0">
-                                    <li class="list-inline-item mr-1">
-                                            <span><i class="fas fa-calendar-alt"></i> {{x.date|date:'Y-m-d'}}</span>
-                                    </li>
-                                    <li class="list-inline-item mr-1">
-                                        <span class="font-size-16 card-title mt-0"><i class="fas fa-dollar-sign"></i> {{x.balance|floatformat:2|intcomma}}</span>
-                                    </li>
-                                    
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="card-footer bg-transparent">
-                            <div class="contact-links d-flex justify-content-center font-size-20">
-                                <div class="mr-3">
-                                   <a href="{% url 'Treasury:TreasuryDetails' x.id %}" data-original-title="Message">
-                                       <span class="badge badge-primary"><i class='bx bx-area' ></i>تفاصيل الخزنة</span>
-                                  </a>
-                                </div>
-
-                                <div class="mr-3">
-{#                                   <a href="{% url 'Treasury:TreasuryReport' x.id %}" target="_blank" data-placement="top" title="" data-original-title="Message">#}
-                                   <a data-toggle="modal" data-target="#RepoModal" style="cursor: pointer" data-placement="top" title="" data-original-title="Message"
-                                   onclick="document.getElementById('RepoForm').action='{% url 'Treasury:TreasuryReport' x.id %}'"
-                                   >
-                                       <span class="badge badge-secondary"><i class='fas fa-print' ></i> تقرير تفصيلي </span>
-                                   </a>
-                               </div>
-                            </div>
-                        </div>
-
-                        <div class="card-footer">
-                            <div class="contact-links d-flex justify-content-center font-size-20">
-                            {% if request.user.is_superuser %}
-                            {% if type == "list"  %}
-
-                                <div class="mr-3">
-                                     <a href="{% url 'Treasury:TreasuryUpdate' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                         <span class="badge  badge-info"><i class='bx bx-edit' ></i>تعديل</span>
-                                    </a>
-                                 </div>
-        
-                                <div class="">
-                                    <a
-                                        {% if x.balance == 0 %}
-                                        href="{% url 'Treasury:TreasuryDelete' x.id %}" data-toggle="modal" data-target="#action_modal"
-                                        {% else %}
-                                        href="#"
-                                        {% endif %}
-                                        data-placement="top" title="" data-original-title="Profile">
-                                        {% if x.balance == 0 %}
-                                        <span class="badge  badge-danger"><i class='bx bxs-trash'></i>حذف مؤقت</span>
-                                        {% else %}
-                                        <span class="badge badge-danger" style="text-decoration: line-through;" data-placement="top" title="لايمكن الحذف .. الخزنة تحتوي علي رصيد"><i class='bx bxs-trash' ></i>حذف مؤقت</span>
-                                        {% endif %}
-                                    </a>
-                                </div>
-                            {% else %}
-                                 <div class="mr-3">
-                                        <a href="{% url 'Treasury:TreasuryRestore' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                            <span class="badge badge-dark"><i class='bx bx-redo '></i> استرجاع
-                                            </span>
-                                        </a>
-                                </div>
-    
-                                <div class="">
-                                    <a href="{% url 'Treasury:TreasurySuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                        <span class="badge badge-danger"><i class='bx bxs-trash '   ></i> حذف نهائي </span>
-                                    </a>
-                                </div>
-                            {% endif %}
-                            {% endif %}
-
-                                </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                 
-               
-
                 {% endfor %}
-
-
                 </div>
 
                 {% if is_paginated %}
@@ -281,45 +164,26 @@
                 </div>
 
                 {% else %}
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            <h4 class="text-uppercase">البحث غير مطابق لأي بيانات</h4>
-                        </div>
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-search-alt"></i>
+                    <h5>البحث غير مطابق لأي بيانات</h5>
+                    <p>جرّب كلمة أخرى أو اعرض كل الخزائن.</p>
+                    <a class="pp-btn" href="{% url 'Treasury:TreasuryList' %}"><i class="bx bx-list-ul"></i> عرض الكل</a>
                 </div>
                 {% endif %}
 
                 {% else %}
 
-                <div class="row">
-
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            {% if type == "list" %}
-                            <h4 class="text-uppercase">لا توجد بيانات</h4>
-                            {% else %}
-                            <h4 class="text-uppercase">لا توجد بيانات محذوفة</h4>
-                            {% endif %}
-                            <div class="mt-3 text-center">
-                                
-                                {% if type == "list" %}
-                                    <a class="btn btn-primary waves-effect waves-light" href="{% url 'Treasury:TreasuryCreate' %}" data-toggle="modal" data-target="#action_modal">اضافة بيانات</a>
-                                {% endif %}
-                                    
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row d-flex justify-content-center">
-                    <div class="col-lg-12 d-flex justify-content-center ">
-                
-                        <img src="/static/assets/images/error-img.png" width="400px" height="188px" alt="" class="img-fluid" >
-                
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-folder-open"></i>
+                    {% if type == "list" %}
+                    <h5>لا توجد بيانات</h5>
+                    <p>لم تتم إضافة أي بيانات بعد.</p>
+                    <a class="pp-btn primary" href="{% url 'Treasury:TreasuryCreate' %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-plus"></i> إضافة بيانات</a>
+                    {% else %}
+                    <h5>لا توجد بيانات محذوفة</h5>
+                    <p>سلة المهملات فارغة.</p>
+                    {% endif %}
                 </div>
 
                 {% endif %}
@@ -327,7 +191,6 @@
           </div>
       </div>
   </div>
-
     <script>
         function submitRepoForm() {
             var form = document.getElementById('RepoForm');

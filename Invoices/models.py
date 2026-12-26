@@ -74,6 +74,7 @@ class InvoiceItem(models.Model):
     item = models.ForeignKey(Product, on_delete=models.PROTECT, null=True, verbose_name='الصنف')
     unit_price = models.FloatField(default=0.0, verbose_name='سعر البيع')
     quantity = models.FloatField(default=1.0, verbose_name='الكمية')
+    sack_count = models.FloatField(default=1.0, verbose_name='عدد الشكاير')
     unit = models.IntegerField(choices=UNIT_CHOICES, default=0, verbose_name='الوحدة')
     total_price = models.FloatField(default=0.0, verbose_name='إجمالي')
     deleted = models.BooleanField(default=False, verbose_name='حذف المنتج من الفاتورة')

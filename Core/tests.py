@@ -359,3 +359,165 @@ class ProductionListsTests(TestCase):
             r = c2.get(reverse(name))
             if r.status_code == 200:
                 self.assertNotIn(url, r.content.decode(), name)
+
+
+class TradersInvoicesTreasuriesListsTests(TestCase):
+    """Wool suppliers, the three invoice lists and the treasuries: new cards, same actions and rules."""
+
+    def setUp(self):
+        from Products.models import Product, ProductSellers
+        from Invoices.models import InvoiceItem
+        from Treasury.models import Treasury
+        from Wool.models import WoolSupplier
+        self.admin = User.objects.create_superuser('a', 'a@a.com', 'p')
+        self.ws = WoolSupplier.objects.create(name='تاجر خامات النور', phone='01011112222')
+        self.seller = ProductSellers.objects.create(name='تاجر الجملة', phone='0100', initial_balance_debit=0, initial_balance_type=1)
+        self.prod = Product.objects.create(name='منتج', quantity=0)
+        day = date.today()
+        self.open = Invoice.objects.create(date=day, invoice_type=1, seller=self.seller, customer='x', total=100,
+                                           comment='ملاحظة مهمة')
+        self.temp = Invoice.objects.create(date=day, invoice_type=1, seller=self.seller, customer='x', total=0, saved=True)
+        self.closed = Invoice.objects.create(date=day, invoice_type=1, seller=self.seller, customer='x', total=0,
+                                             saved=True, close=True)
+        item = InvoiceItem.objects.create(invoice=self.temp, item=self.prod, quantity=2, unit=1, date=day)
+        InvoiceItem.objects.filter(pk=item.pk).update(total_price=340)
+        self.ret = Invoice.objects.create(date=day, invoice_type=2, seller=self.seller, customer='x', total=0)
+        self.retail = Invoice.objects.create(date=day, invoice_type=3, customer='عميل قطاعي', total=0)
+        self.t_empty = Treasury.objects.create(name='خزنة فارغة', balance=0)
+        self.t_full = Treasury.objects.create(name='خزنة الرئيسية', balance=0)
+        Treasury.all_years.filter(pk=self.t_full.pk).update(balance=12500.5)
+        self.client.post(reverse('Auth:login'), {'username': 'a', 'password': 'p', 'year': str(date.today().year)})
+
+    def tearDown(self):
+        set_year(None)
+
+    def get(self, name, *args, **q):
+        r = self.client.get(reverse(name, args=args), q)
+        self.assertEqual(r.status_code, 200, name)
+        return r.content.decode()
+
+    # ---------------------------------------------------------------- wool suppliers
+    def test_wool_suppliers_list(self):
+        body = self.get('Wool:WoolSupplierList')
+        self.assertIn('pp-card', body)
+        for text in ('تاجر خامات النور', '01011112222', 'الكميات', 'الدفعات', 'كشف حساب'):
+            self.assertIn(text, body)
+        for url in (reverse('Wool:WoolSupplierQuantity', args=[self.ws.pk]),
+                    reverse('Wool:WoolSupplierPayment', args=[self.ws.pk]),
+                    reverse('Wool:PrintWoolSupplierAll', args=[self.ws.pk]),
+                    reverse('Wool:PrintWoolSupplierAll', args=[0]),
+                    reverse('Wool:WoolSupplierUpdate', args=[self.ws.pk]),
+                    reverse('Wool:WoolSupplierDelete', args=[self.ws.pk]),
+                    reverse('Wool:WoolSupplierCreate'), reverse('Wool:WoolSupplierTrashList'),
+                    reverse('Core:WoolSupplierSearch')):
+            self.assertIn(url, body)
+        # the per-supplier report modal, the general one and the script that opens the PDF
+        self.assertIn('id="RepoModal%d"' % self.ws.pk, body)
+        self.assertIn('id="RepoModal0"', body)
+        self.assertIn('function submitRepoForm', body)
+        self.assertIn('id="sp_wool_report%d"' % self.ws.pk, body)
+
+    def test_wool_suppliers_search_trash_empty(self):
+        from Wool.models import WoolSupplier
+        r = self.client.get(reverse('Core:WoolSupplierSearch'), {'wool_supplier': 'النور'})
+        self.assertEqual(card_names(r.content.decode()), ['تاجر خامات النور'])
+        WoolSupplier.all_years.filter(pk=self.ws.pk).update(deleted=True)
+        body = self.get('Wool:WoolSupplierTrashList')
+        self.assertIn('سلة مهملات تجار الخامات', body)
+        self.assertIn(reverse('Wool:WoolSupplierRestore', args=[self.ws.pk]), body)
+        self.assertIn(reverse('Wool:WoolSupplierSuperDelete', args=[self.ws.pk]), body)
+        WoolSupplier.all_years.all().delete()
+        self.assertIn('لم تتم إضافة أي بيانات بعد', self.get('Wool:WoolSupplierList'))
+
+    # ---------------------------------------------------------------- invoices
+    def test_sales_invoices_states_and_actions(self):
+        body = self.get('Invoices:InvoiceList', 1)
+        for text in ('فواتير المبيعات', 'تاجر الجملة', 'ملاحظة مهمة', '$340.00', '$0.00',
+                     'pp-chip open', 'pp-chip temp', 'pp-chip closed', 'مفتوحة', 'حفظ مؤقت', 'مغلقة'):
+            self.assertIn(text, body)
+        self.assertIn(reverse('Invoices:InvoiceDetail', args=[self.open.pk]), body)
+        # an open invoice can be edited; a saved one cannot, and the print / whatsapp buttons wait for the save
+        self.assertIn(reverse('Invoices:InvoiceUpdate', args=[self.open.pk]), body)
+        self.assertNotIn(reverse('Invoices:InvoiceUpdate', args=[self.temp.pk]), body)
+        self.assertIn('data-url="%s"' % reverse('Invoices:PrintInvoice', args=[self.temp.pk]), body)
+        self.assertNotIn('data-url="%s"' % reverse('Invoices:PrintInvoice', args=[self.open.pk]), body)
+        self.assertEqual(body.count('class="pp-btn disabled'), 2)           # print + whatsapp of the open invoice
+        self.assertEqual(body.count('send-invoice-whatsapp"'), 2)           # temp + closed invoices
+        self.assertIn('data-phone="0100"', body)
+        self.assertIn('data-type="1"', body)
+        # an invoice with products cannot be deleted
+        self.assertIn(reverse('Invoices:InvoiceDelete', args=[self.open.pk]), body)
+        self.assertNotIn(reverse('Invoices:InvoiceDelete', args=[self.temp.pk]), body)
+        # modals and scripts that were there before
+        self.assertIn('id="whatsappMethodModal"', body)
+        self.assertIn('function getWhatsappData', body)
+        self.assertNotIn('DeleteAllInv3"', body.split('</style>')[1].split('modal fade')[0])
+        # the three searches of a sales list: trader name and invoice number
+        self.assertIn(reverse('Core:SellerInvoiceSearch', args=[1]), body)
+        self.assertIn(reverse('Core:SpInvoiceSearch', args=[1]), body)
+        self.assertNotIn(reverse('Core:ClientInvoiceSearch', args=[1]), body)
+        self.assertIn(reverse('Invoices:InvoiceCreate', args=[1]), body)
+        self.assertIn(reverse('Invoices:InvoiceTrashList', args=[1]), body)
+
+    def test_returns_and_retail_lists(self):
+        body = self.get('Invoices:InvoiceList', 2)
+        self.assertIn('فواتير مرتجع المبيعات', body)
+        self.assertIn('pp-tone-rose', body)
+        self.assertEqual(card_names(body), ['فاتورة #%d' % self.ret.pk])
+        body = self.get('Invoices:InvoiceList', 3)
+        self.assertIn('فواتير القطاعي', body)
+        self.assertIn('عميل قطاعي', body)
+        self.assertIn(reverse('Core:ClientInvoiceSearch', args=[3]), body)
+        self.assertNotIn(reverse('Core:SellerInvoiceSearch', args=[3]), body)
+        self.assertIn('pp-btn dangerous', body)                                # delete-all button: superuser + retail only
+        self.assertIn('id="DeleteAllInv3"', body)
+        self.assertIn(reverse('Invoices:AllInvoiceDelete'), body)
+        self.assertNotIn('class="pp-btn wa send-invoice-whatsapp"', body)       # no whatsapp button on retail
+
+    def test_invoice_search_trash_and_permissions(self):
+        r = self.client.get(reverse('Core:SpInvoiceSearch', args=[1]), {'invoice': self.open.pk})
+        self.assertEqual(card_names(r.content.decode()), ['فاتورة #%d' % self.open.pk])
+        Invoice.all_years.filter(pk=self.open.pk).update(deleted=True)
+        body = self.get('Invoices:InvoiceTrashList', 1)
+        self.assertIn('سلة مهملات', body)
+        self.assertIn(reverse('Invoices:InvoiceRestore', args=[self.open.pk]), body)
+        self.assertIn(reverse('Invoices:InvoiceSuperDelete', args=[self.open.pk]), body)
+        User.objects.create_user('n', password='p')
+        c2 = self.client_class()
+        c2.post(reverse('Auth:login'), {'username': 'n', 'password': 'p', 'year': str(date.today().year)})
+        r = c2.get(reverse('Invoices:InvoiceList', args=[3]))
+        if r.status_code == 200:
+            self.assertNotIn('pp-btn dangerous', r.content.decode())            # the delete-all button is superuser-only
+            self.assertNotIn(reverse('Invoices:InvoiceUpdate', args=[self.retail.pk]), r.content.decode())
+
+    # ---------------------------------------------------------------- treasuries
+    def test_treasuries(self):
+        body = self.get('Treasury:TreasuryList')
+        for text in ('خزنة الرئيسية', '12,500.50', 'خزنة فارغة', 'pp-bal vio', 'الرصيد'):
+            self.assertIn(text, body)
+        for url in (reverse('Treasury:TreasuryDetails', args=[self.t_full.pk]),
+                    reverse('Treasury:TreasuryReport', args=[self.t_full.pk]),
+                    reverse('Treasury:TreasuryUpdate', args=[self.t_full.pk]),
+                    reverse('Treasury:TreasuryCreate'), reverse('Treasury:TreasuryTrachList'),
+                    reverse('Core:TreasurySearch')):
+            self.assertIn(url, body)
+        # only an empty treasury can be deleted
+        self.assertIn(reverse('Treasury:TreasuryDelete', args=[self.t_empty.pk]), body)
+        self.assertNotIn(reverse('Treasury:TreasuryDelete', args=[self.t_full.pk]), body)
+        self.assertEqual(body.count('pp-mini locked'), 1)
+        self.assertIn('id="RepoModal"', body)
+        self.assertIn('function submitRepoForm', body)
+        self.assertIn('name="from_date"', body)
+        self.assertIn('name="in_op"', body)
+
+    def test_treasuries_search_trash_empty(self):
+        from Treasury.models import Treasury
+        r = self.client.get(reverse('Core:TreasurySearch'), {'treasury': 'الرئيسية'})
+        self.assertEqual(card_names(r.content.decode()), ['خزنة الرئيسية'])
+        Treasury.all_years.filter(pk=self.t_empty.pk).update(deleted=True)
+        body = self.get('Treasury:TreasuryTrachList')
+        self.assertIn('سلة مهملات الخزائن', body)
+        self.assertIn(reverse('Treasury:TreasuryRestore', args=[self.t_empty.pk]), body)
+        self.assertIn(reverse('Treasury:TreasurySuperDelete', args=[self.t_empty.pk]), body)
+        Treasury.all_years.all().update(deleted=True)
+        self.assertIn('لم تتم إضافة أي بيانات بعد', self.get('Treasury:TreasuryList'))

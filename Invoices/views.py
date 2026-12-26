@@ -755,6 +755,7 @@ def AddProductInvoice(request, pk):
                 "item_id": item.id,
                 "item_name": str(item),
                 "unit_price": float(unit_price),
+                "sack_count": float(obj.sack_count or 0),
                 "quantity": float(qty),
                 "unit_value": unit,
                 "unit_label": obj.get_unit_display(),
@@ -939,6 +940,7 @@ class InvoiceProductsUpdate(LoginRequiredMixin, UpdateView):
                 "id": obj.id,
                 "item_name": str(item),
                 "unit_price": float(unit_price),
+                "sack_count": float(obj.sack_count or 0),
                 "quantity": float(qty),
                 "unit_label": obj.get_unit_display(),
                 "total_price": float(total_price),
@@ -1036,7 +1038,7 @@ def PrintInvoice(request, id):
     else:
         shop_setting = None
 
-    product = InvoiceItem.objects.filter(invoice=invoice).order_by('id')
+    product = invoice_items.order_by('id')
     count_product = product.count()
 
     quantity1 = product.filter(unit=1).aggregate(quantity=Sum('quantity')).get('quantity')
@@ -1050,6 +1052,7 @@ def PrintInvoice(request, id):
     else:
         quantity2 = 0.0
     quantity = quantity1 + (quantity2 * 12)
+    sack_count = invoice_items.aggregate(total=Sum('sack_count'))['total'] or 0
 
     telephone_icon = None
     gps_icon = None
@@ -1119,6 +1122,7 @@ def PrintInvoice(request, id):
         'shop_setting': shop_setting,
         'count_product': count_product,
         'quantity': quantity,
+        'sack_count': sack_count,
         'telephone_icon': telephone_icon,
         'gps_icon': gps_icon,
         'default_icon': default_icon,

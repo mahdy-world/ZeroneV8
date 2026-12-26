@@ -385,10 +385,11 @@ class InvoiceCloseForm(forms.ModelForm):
 class InvoiceProductsForm(forms.ModelForm):
     class Meta:
         model = InvoiceItem
-        fields = ['item', 'unit_price', 'quantity', 'unit', 'total_price']
+        fields = ['item', 'unit_price', 'quantity', 'sack_count', 'unit', 'total_price']
         widgets = {
             'item': forms.Select(attrs={'class': 'form-control', 'id': 'item'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'quantity'}),
+            'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'id': 'sack_count'}),
             'unit': forms.Select(attrs={'class': 'form-control', 'id': 'unit'}),
             'unit_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'unit_price'}),
             'total_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'total_price', 'readonly': 'readonly'}),
@@ -411,10 +412,11 @@ class InvoiceProductsForm(forms.ModelForm):
 class InvoiceProductsFormUpdate(forms.ModelForm):
     class Meta:
         model = InvoiceItem
-        fields = ['item', 'unit_price', 'quantity', 'unit', 'total_price']
+        fields = ['item', 'unit_price', 'quantity','sack_count', 'unit', 'total_price']
         widgets = {
             'item': forms.Select(attrs={'class': 'form-control', 'id': 'item', 'readonly': 'readonly'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'quantity'}),
+            'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'id': 'sack_count'}),
             'unit': forms.Select(attrs={'class': 'form-control', 'id': 'unit'}),
             'unit_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'unit_price'}),
             'total_price': forms.HiddenInput(attrs={'class': 'form-control', 'min': '1', 'id': 'total_price', 'readonly': 'readonly'}),

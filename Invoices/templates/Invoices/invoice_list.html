@@ -1,29 +1,20 @@
 {% extends "base.html" %}
 {% load mathfilters %}
 {% load invoice_tags %}
-
 {% block title %}
 <title>
-{% if type == 1 %}
-فواتير المبيعات
-{% elif type == 2 %}
-فواتير مرتجع المبيعات
-{% elif type == 3 %}
-فواتير القطاعي
-{% endif %}
+{% if type == 1 %}فواتير المبيعات{% elif type == 2 %}فواتير مرتجع المبيعات{% elif type == 3 %}فواتير القطاعي{% endif %}
 {% if message != "active" %}
 المحذوفة
 {% endif %}
 </title>
 {% endblock title %}
-
 {% block main %}
-
     <div class="main-content">
-
       <div class="page-content">
-          <div class="container-fluid">
-           
+          <div class="container-fluid pp-scope pp-tone-{% if type == 2 %}rose{% else %}blue{% endif %}">
+            {% include "components/_people_style.html" %}
+
                 <div class="row">
                     <div class="col-12"> {% if messages %}
                         {% for message in messages %}
@@ -35,371 +26,146 @@
                             </button>
                         </div>
                         {% endfor %}
-
-
                       {% endif %}
                     </div>
-                   
                 </div>
-              
+
                 <div class="row">
                     <div class="col-12">
                         <div class="page-title-box d-flex align-items-center justify-content-between">
-
-                                <h4 class="mb-0">
-                                    {% if message == "active" %}
-                                    {% if type == 1 %}
-                                    فواتير المبيعات
-                                    {% elif type == 2 %}
-                                    فواتير مرتجع المبيعات
-                                    {% elif type == 3 %}
-                                    فواتير القطاعي
-                                    {% endif %}
-                                    {% else %}
-                                    سلة مهملات
-                                    {% if type == 1 %}
-                                    فواتير المبيعات
-                                    {% elif type == 2 %}
-                                    فواتير مرتجع المبيعات
-                                    {% elif type == 3 %}
-                                    فواتير القطاعي
-                                    {% endif %}
-                                    {% endif %}
-
-                                    <a class="badge badge-success" style="font-size:small;" href="{% url 'Invoices:InvoiceCreate' type %}" data-toggle="modal" data-target="#sub_modal">
-                                        <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Invoices:InvoiceList' type %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Invoices:InvoiceTrashList' type %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-<!--
-{#                                    <a  class="badge badge-warning" style="font-size:small;" href="{% url 'Invoices:InvoiceReturn' %}">#}
-{#                                            <i class="fas fa-backward"></i>#}
-{#                                    </a>#}
--->
-                                </h4>
-
-                                <span class="badge badge-dark font-size-15"> الاجمالي : {{count}} فاتورة </span>
-
-
-                           
+                            <h4 class="mb-0">{% if message == "active" %}{% if type == 1 %}فواتير المبيعات{% elif type == 2 %}فواتير مرتجع المبيعات{% elif type == 3 %}فواتير القطاعي{% endif %}{% else %}سلة مهملات {% if type == 1 %}فواتير المبيعات{% elif type == 2 %}فواتير مرتجع المبيعات{% elif type == 3 %}فواتير القطاعي{% endif %}{% endif %}</h4>
                             <div class="page-title-right">
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-
-                                    {% if message == "active" %}
-                                    <li class="breadcrumb-item active">
-                                    {% if type == 1 %}
-                                    فواتير المبيعات
-                                    {% elif type == 2 %}
-                                    فواتير مرتجع المبيعات
-                                    {% elif type == 3 %}
-                                    فواتير القطاعي
-                                    {% endif %}
-                                    </li>
-                                    {% else %}
-                                    <li class="breadcrumb-item active">
-                                        {% if type == 1 %}
-                                        فواتير المبيعات
-                                        {% elif type == 2 %}
-                                        فواتير مرتجع المبيعات
-                                        {% elif type == 3 %}
-                                        فواتير القطاعي
-                                        {% endif %}
-                                        المحذوفة</li>
-                                    {% endif %}
+                                    <li class="breadcrumb-item active">{% if type == 1 %}فواتير المبيعات{% elif type == 2 %}فواتير مرتجع المبيعات{% elif type == 3 %}فواتير القطاعي{% endif %}{% if message != "active" %} المحذوفة{% endif %}</li>
                                 </ol>
                             </div>
-
                         </div>
                     </div>
                 </div>
 
-                {% if object_list or seller_invoice_search or client_invoice_search or invoice_serach %}
-                <div class="row">
-                    <div class="col-lg-3">
-                        {% if message == "active" %}
-                        {% if type == 1 or type == 2 %}
-                        <form class="app-search d-none d-lg-block" method="get" action="{% url 'Core:SellerInvoiceSearch' type %}">
-                            <div class="position-relative" >
+                <div class="pp-toolbar">
+                    <a class="pp-btn primary" href="{% url 'Invoices:InvoiceCreate' type %}" data-toggle="modal" data-target="#sub_modal"><i class="bx bx-plus"></i> إضافة فاتورة</a>
+                    {% if message == "active" %}
+                    <a class="pp-btn" href="{% url 'Invoices:InvoiceTrashList' type %}"><i class="bx bx-trash"></i> سلة المهملات</a>
+                    {% else %}
+                    <a class="pp-btn" href="{% url 'Invoices:InvoiceList' type %}"><i class="bx bx-list-ul"></i> قائمة الفواتير</a>
+                    {% endif %}
 
-                                <input type="text" style="background-color: white" value="{{seller_invoice_search}}" list="sel" autocomplete="off" class="form-control" name="seller_invoice" placeholder="بحث ... بإسم التاجر">
-                                <span >
-                                    <button class="bx bx-search-alt btn btn-warning" type="submit">
-                                    </button>
-                                </span>
-                                <datalist id="sel" >
-                                    {% for pro in allsellers %}
-                                        <option value="{{ pro.name }}">
-                                            {{ pro.name }}
-                                            </option>
-                                    {% endfor %}
-                                </datalist>
-                            </div>
-                        </form>
-                        {% endif %}
-                        {% if type == 3 %}
-                        <form class="app-search d-none d-lg-block" method="get" action="{% url 'Core:ClientInvoiceSearch' type %}">
-                            <div class="position-relative" >
+                    {% if object_list or seller_invoice_search or client_invoice_search or invoice_serach %}
+                    {% if message == "active" %}
+                    {% if type == 1 or type == 2 %}
+                    <form class="pp-search sm" method="get" action="{% url 'Core:SellerInvoiceSearch' type %}">
+                        <input type="text" value="{{seller_invoice_search}}" list="sel" autocomplete="off" name="seller_invoice" placeholder="بحث بإسم التاجر ...">
+                        <button type="submit" aria-label="بحث"><i class="bx bx-search-alt"></i></button>
+                        <datalist id="sel">
+                            {% for pro in allsellers %}
+                                <option value="{{ pro.name }}">{{ pro.name }}</option>
+                            {% endfor %}
+                        </datalist>
+                    </form>
+                    {% endif %}
+                    {% if type == 3 %}
+                    <form class="pp-search sm" method="get" action="{% url 'Core:ClientInvoiceSearch' type %}">
+                        <input type="text" value="{{client_invoice_search}}" autocomplete="off" name="client_invoice" placeholder="بحث بإسم العميل ...">
+                        <button type="submit" aria-label="بحث"><i class="bx bx-search-alt"></i></button>
+                    </form>
+                    {% endif %}
+                    <form class="pp-search sm num" method="get" action="{% url 'Core:SpInvoiceSearch' type %}">
+                        <input type="number" value="{{invoice_serach}}" autocomplete="off" name="invoice" placeholder="بحث برقم الفاتورة ...">
+                        <button type="submit" aria-label="بحث"><i class="bx bx-search-alt"></i></button>
+                    </form>
+                    {% endif %}
 
-                                <input type="text" style="background-color: white" value="{{client_invoice_search}}" autocomplete="off" class="form-control" name="client_invoice" placeholder="بحث ... بإسم العميل">
-                                <span >
-                                    <button class="bx bx-search-alt btn btn-warning" type="submit">
-                                    </button>
-                                </span>
-                            </div>
-                        </form>
-                        {% endif %}
-                        {% endif %}
-                    </div>
-                    <div class="col-lg-6">
-                        {% if request.user.is_superuser %}
-                        {% if type == 3 and object_list.count > 0 and message == "active" %}
-                            <div class="position-relative text-center" >
-                                <a class="bx bx-trash btn btn-danger" data-toggle="modal" data-target="#DeleteAllInv3">
-                                    حذف جميع فواتير القطاعي بشكل نهائي
-                                </a>
-                            </div>
-                        {% endif %}
-                        {% endif %}
-                    </div>
-                    <div class="col-lg-3">
-                        {% if message == "active" %}
-                        <form class="app-search d-none d-lg-block" method="get" action="{% url 'Core:SpInvoiceSearch' type %}">
-                            <div class="position-relative" >
+                    {% if request.user.is_superuser %}
+                    {% if type == 3 and object_list.count > 0 and message == "active" %}
+                    <a class="pp-btn dangerous" data-toggle="modal" data-target="#DeleteAllInv3" style="cursor: pointer"><i class="bx bx-trash"></i> حذف جميع فواتير القطاعي بشكل نهائي</a>
+                    {% endif %}
+                    {% endif %}
+                    {% endif %}
 
-                                <input type="number" style="background-color: white" value="{{invoice_serach}}" autocomplete="off" class="form-control" name="invoice" placeholder="بحث ... برقم الفاتورة">
-                                <span >
-                                    <button class="bx bx-search-alt btn btn-warning" type="submit">
-                                    </button>
-                                </span>
-                            </div>
-                        </form>
-                        {% endif %}
-                    </div>
-
+                    <span class="pp-count">الإجمالي: <b>{{count}}</b> فاتورة</span>
                 </div>
 
+                {% if object_list or seller_invoice_search or client_invoice_search or invoice_serach %}
                 {% if object_list %}
-                <div class="row">
+                <div class="pp-grid">
                 {% for x in object_list  %}
                 {% invoice_products x.id as has_products %}
                 {% invoice_products_val x.id as products_val %}
                 {% invoice_saved x.id as inv_saved %}
                 {% invoice_closed x.id as inv_closed %}
-                <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
-                    <div class="card mini-stats-wid">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-lg-6 col-lg-6 col-md-6">
-                                    <div class="text-lg-center">
-                                        <div class="avatar-sm mr-3 mx-lg-auto mb-4 float-left float-lg-none" style="margin-top: 12%;">
-                                            <span class="avatar-title rounded-circle bg-soft-primary text-primary font-size-16">
-                                                <img src="/static/assets/images/vector/printt.png" alt="" width="130px">
-                                            </span>
-                                        </div>
-                                        
-                                        
-                                    </div>
-                                </div>
-
-                                <div class="col-lg-6">
-                                    <div>
-                                        <a href="{% url 'Invoices:InvoiceDetail' x.id %}" class="d-block text-primary mb-2">
-                                            فاتورة
-                                            #{{ x.id }}
-                                            <br>
-                                            #
-                                            {% if x.seller %}
-                                            {{ x.seller.name }}
-                                            {% else %}
-                                            {{ x.customer }}
-                                            {% endif %}
-                                        </a>
-                                        
-                                        <ul class="list-inline mb-0">
-                                            <li class="list-inline-item mr-3">
-                                                <h5 class="font-size-14" data-toggle="tooltip" data-placement="top" title="" data-original-title="Amount"><i class="bx bx-money mr-1 text-primary"></i> $
-                                                    {% if products_val%}
-                                                    {{ products_val|floatformat:2 }}
-                                                    {% else %}
-                                                    0.00
-                                                    {% endif %}
-                                                </h5>
-                                            </li>
-                                            <br>
-                                            <li class="list-inline-item">
-                                                <h5 class="font-size-14" data-toggle="tooltip" data-placement="top" title="" data-original-title="Due Date"><i class="bx bx-calendar mr-1 text-primary"></i>{{x.date|date:'Y-m-d'}}</h5>
-                                            </li>
-                                        </ul>
-
-                                    </div>
-                                </div>
+                    <div class="pp-card">
+                        <div class="pp-top">
+                            <div class="pp-avatar"><i class="bx {% if type == 2 %}bx-undo{% elif type == 3 %}bx-shopping-bag{% else %}bx-receipt{% endif %}"></i></div>
+                            <div class="pp-id">
+                                <a class="pp-name" href="{% url 'Invoices:InvoiceDetail' x.id %}" title="فاتورة #{{ x.id }}">فاتورة #{{ x.id }}</a>
+                                <span class="pp-sub">{% if x.seller %}{{ x.seller.name }}{% else %}{{ x.customer }}{% endif %}</span>
                             </div>
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="card-footer bg-transparent ">
-                                            <div class="contact-links d-flex justify-content-center font-size-20">
-                                                <div class="mr-3">
-                                                    <a href="{% url 'Invoices:InvoiceDetail' x.id %}"  data-placement="top" title="" data-original-title="Message">
-                                                        <span class="badge badge-dark"><i class='bx bx-area'></i> تفاصيل</span>
-                                                   </a>
-                                                </div>
-                                                    {% if request.user.is_superuser %}
-                                                  {% if message == "active" %}
-
-                                                  <div class="mr-3">
-                                                           <a
-                                                               {% if x.saved %}
-                                                                href="#"
-                                                                {% else %}
-                                                               href="{% url 'Invoices:InvoiceUpdate' x.id %}" data-toggle="modal" data-target="#sub_modal"
-                                                                {% endif %}
-                                                           >
-                                                                {% if x.saved %}
-                                                               <span class="badge badge-info" style="text-decoration: line-through;" data-placement="top" title="لايمكن التعديل .. تم حفظ الفاتورة"><i class='bx bx-edit' ></i> تعديل</span>
-                                                                {% else %}
-                                                               <span class="badge badge-info"><i class='bx bx-edit' ></i> تعديل</span>
-                                                                {% endif %}
-                                                          </a>
-                                                       </div>
-
-                                                  <div class="">
-                                                          <a
-                                                          {% if has_products and type != 3 %}
-                                                          href="#"
-                                                          {% else %}
-                                                          href="{% url 'Invoices:InvoiceDelete' x.id %}" data-toggle="modal" data-target="#action_modal"
-                                                          {% endif %}
-                                                          >
-
-                                                          {% if has_products and type != 3 %}
-                                                            <span class="badge badge-danger" style="text-decoration: line-through;" data-placement="top" title="لايمكن الحذف .. الفانورة تحتوي علي منتجات"><i class='bx bxs-trash'  ></i> حذف مؤقت</span>
-                                                          {% else %}
-                                                            <span class="badge badge-danger"><i class='bx bxs-trash'  ></i> حذف مؤقت</span>
-                                                          {% endif %}
-
-                                                          </a>
-                                                      </div>
-                                                  {% else %}
-                                                       <div class="mr-3">
-                                                              <a href="{% url 'Invoices:InvoiceRestore' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                                                  <span class="badge badge-info"><i class='bx bx-redo '></i> استرجاع
-                                                                  </span>
-                                                              </a>
-                                                      </div>
-
-                                                      <div class="">
-                                                          <a href="{% url 'Invoices:InvoiceSuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                                              <span class="badge badge-danger"><i class='bx bxs-trash '   ></i> حذف نهائي </span>
-
-                                                          </a>
-                                                      </div>
-                                                  {% endif %}
-                                                  {% endif %}
-                                              </div>
-                                        </div>
-                                </div>
-                            </div>
-                            {% if x.saved %}
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="card-footer bg-transparent ">
-                                            <div class="contact-links d-flex justify-content-center font-size-20">
-                                                <div class="mr-3">
-{#                                                    <a href="{% url 'Invoices:PrintInvoice' x.id %}" target="_blank" data-placement="top" title="" data-original-title="Message">#}
-                                                    <a style="font-size: x-large" href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Invoices:PrintInvoice' x.id %}">
-                                                        <span class="badge badge-success"><i class='bx bx-printer'></i> طباعة </span>
-                                                    </a>
-                                                </div>
-
-                                                {% if type == 1 or type == 2 %}
-                                                <div class="mr-3">
-
-                                                    <a href="#"
-                                                       style="font-size: x-large; font-weight: bold"
-                                                       class="send-invoice-whatsapp"
-                                                       data-phone="{{ x.seller.phone }}"
-                                                       data-invoice="{{ x.id }}"
-                                                       data-seller="{{ x.seller.name }}"
-                                                       data-date="{{ x.date|date:'d-m-Y' }}"
-                                                       data-count="{{ x.invoiceitem_set.count|floatformat:0 }}"
-                                                       data-pieces="{{ x.total_pieces|default:0|floatformat:0 }}"
-                                                       data-total="{{ x.total|sub:x.discount|floatformat:2 }}"
-                                                       data-type="{{ x.invoice_type }}"
-                                                       data-shop-name="{{ shop_setting.name }}"
-                                                       data-shop-type="{{ shop_setting.type }}"
-                                                       data-shop-manage="{{ shop_setting.manage }}"
-                                                       data-url="{% url 'Invoices:ShareInvoice' x.share_token %}">
-
-                                                        <span class="badge badge-soft-success" style="font-weight: bold">
-                                                            <i class='bx bxl-whatsapp'></i>
-                                                            واتساب
-                                                        </span>
-
-                                                    </a>
-
-                                                </div>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                </div>
-                            </div>
+                            {% if inv_closed %}
+                            <span class="pp-chip closed" title="مغلقة &quot;تم الحفظ بشكل نهائي&quot;">مغلقة</span>
+                            {% elif inv_saved %}
+                            <span class="pp-chip temp" title="حفظ مؤقت &quot;يمكنك الارجاع&quot;">حفظ مؤقت</span>
                             {% else %}
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="card-footer bg-transparent ">
-                                            <div class="contact-links d-flex justify-content-center font-size-20">
-                                                <div class="mr-3" disabled>
-                                                    <a style="font-size: x-large; cursor: not-allowed" disabled>
-                                                        <span class="badge badge-success"><i class='bx bx-printer'></i> طباعة </span>
-                                                    </a>
-                                                </div>
-
-                                                {% if type == 1 or type == 2 %}
-                                                <div class="mr-3" disabled>
-                                                    <a style="font-size: x-large; font-weight: bold; cursor: not-allowed" disabled>
-                                                        <span class="badge badge-soft-success"><i class='bx bxl-whatsapp'></i> واتساب </span>
-                                                    </a>
-                                                </div>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                </div>
-                            </div>
+                            <span class="pp-chip open" title="مفتوحة &quot;غير محفوظة&quot;">مفتوحة</span>
                             {% endif %}
                         </div>
-                        <div class="px-4 py-3 border-top text-center">
-                            <ul class="list-inline mb-0">
-                                {% if inv_closed %}
-                                <div class="mini-stat-icon bg-success align-self-center">
-                                    <span class="badge badge-success font-size-16">مغلقة "تم الحفظ بشكل نهائي"</span>
-                                </div>
-                                {% elif inv_saved %}
-                                <div class="mini-stat-icon bg-info align-self-center">
-                                    <span class="badge badge-info font-size-16">حفظ مؤقت "يمكنك الارجاع"</span>
-                                </div>
-                                {% else %}
-                                <div class="mini-stat-icon bg-warning align-self-center">
-                                    <span class="badge badge-warning font-size-16">مفتوحة "غير محفوظة"</span>
-                                </div>
-                                {% endif %}
-                                <h5 class="badge badge-warning">
-                                    {% if x.comment %}
-                                    {{ x.comment }}
-                                    {% else %}
-                                    -----
-                                    {% endif %}
-                                </h5>
-                            </ul>
+
+                        <div class="pp-stats">
+                            <div class="pp-stat big"><small>الإجمالي</small><b>${% if products_val %}{{ products_val|floatformat:2 }}{% else %}0.00{% endif %}</b></div>
+                            <div class="pp-stat"><small>التاريخ</small><b>{{x.date|date:'Y-m-d'}}</b></div>
                         </div>
+
+                        {% if x.comment %}<div class="pp-note">{{ x.comment }}</div>{% endif %}
+
+                        <div class="pp-actions">
+                            <a class="pp-btn" href="{% url 'Invoices:InvoiceDetail' x.id %}"><i class="bx bx-area"></i> تفاصيل</a>
+                            {% if x.saved %}
+                            <a class="pp-btn" href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Invoices:PrintInvoice' x.id %}"><i class="bx bx-printer"></i> طباعة</a>
+                            {% if type == 1 or type == 2 %}
+                            <a href="#"
+                               class="pp-btn wa send-invoice-whatsapp"
+                               data-phone="{{ x.seller.phone }}"
+                               data-invoice="{{ x.id }}"
+                               data-seller="{{ x.seller.name }}"
+                               data-date="{{ x.date|date:'d-m-Y' }}"
+                               data-count="{{ x.invoiceitem_set.count|floatformat:0 }}"
+                               data-pieces="{{ x.total_pieces|default:0|floatformat:0 }}"
+                               data-total="{{ x.total|sub:x.discount|floatformat:2 }}"
+                               data-type="{{ x.invoice_type }}"
+                               data-shop-name="{{ shop_setting.name }}"
+                               data-shop-type="{{ shop_setting.type }}"
+                               data-shop-manage="{{ shop_setting.manage }}"
+                               data-url="{% url 'Invoices:ShareInvoice' x.share_token %}"><i class="bx bxl-whatsapp"></i> واتساب</a>
+                            {% endif %}
+                            {% else %}
+                            <span class="pp-btn disabled" title="الطباعة بعد حفظ الفاتورة"><i class="bx bx-printer"></i> طباعة</span>
+                            {% if type == 1 or type == 2 %}
+                            <span class="pp-btn disabled wa" title="الإرسال بعد حفظ الفاتورة"><i class="bx bxl-whatsapp"></i> واتساب</span>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+
+                        {% if request.user.is_superuser %}
+                        <div class="pp-admin">
+                          {% if message == "active" %}
+                            {% if x.saved %}
+                            <a class="pp-mini locked" href="#" title="لايمكن التعديل .. تم حفظ الفاتورة"><i class="bx bx-edit"></i> تعديل</a>
+                            {% else %}
+                            <a class="pp-mini edit" href="{% url 'Invoices:InvoiceUpdate' x.id %}" data-toggle="modal" data-target="#sub_modal"><i class="bx bx-edit"></i> تعديل</a>
+                            {% endif %}
+                            {% if has_products and type != 3 %}
+                            <a class="pp-mini locked" href="#" title="لايمكن الحذف .. الفانورة تحتوي علي منتجات"><i class="bx bxs-trash"></i> حذف مؤقت</a>
+                            {% else %}
+                            <a class="pp-mini del" href="{% url 'Invoices:InvoiceDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف مؤقت</a>
+                            {% endif %}
+                          {% else %}
+                            <a class="pp-mini restore" href="{% url 'Invoices:InvoiceRestore' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-redo"></i> استرجاع</a>
+                            <a class="pp-mini del" href="{% url 'Invoices:InvoiceSuperDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف نهائي</a>
+                          {% endif %}
+                        </div>
+                        {% endif %}
                     </div>
-                </div>
                 {% endfor %}
                 </div>
 
@@ -478,47 +244,26 @@
                 </div>
 
                 {% else %}
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            <h4 class="text-uppercase">البحث غير مطابق لأي بيانات</h4>
-                        </div>
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-search-alt"></i>
+                    <h5>البحث غير مطابق لأي بيانات</h5>
+                    <p>جرّب كلمة أخرى أو اعرض كل الفواتير.</p>
+                    <a class="pp-btn" href="{% url 'Invoices:InvoiceList' type %}"><i class="bx bx-list-ul"></i> عرض الكل</a>
                 </div>
                 {% endif %}
 
                 {% else %}
 
-                <div class="row">
-
-                    <div class="col-lg-12">
-                        <div class="text-center mb-5 mt-5">
-                            <h1 class="display-2 font-weight-medium">4<i class="bx bx-buoy bx-spin text-primary display-3"></i>4</h1>
-                            <h4 class="text-uppercase">
-                                {% if message == "active" %}
-                                لا توجد بيانات
-                                {% else %}
-                                لا توجد بيانات محذوفة
-                                {% endif %}
-                            </h4>
-                            <div class="mt-3 text-center">
-                                
-                                {% if message == "active" %}
-                                    <a class="btn btn-primary waves-effect waves-light" href="{% url 'Invoices:InvoiceCreate' type %}" data-toggle="modal" data-target="#sub_modal">اضافة بيانات</a>
-                                {% endif %}
-                                    
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row d-flex justify-content-center">
-                    <div class="col-lg-12 d-flex justify-content-center ">
-                
-                        <img src="/static/assets/images/error-img.png" width="400px" height="188px" alt="" class="img-fluid" >
-                
-                    </div>
+                <div class="pp-empty">
+                    <i class="bx bx-folder-open"></i>
+                    {% if message == "active" %}
+                    <h5>لا توجد بيانات</h5>
+                    <p>لم تتم إضافة أي بيانات بعد.</p>
+                    <a class="pp-btn primary" href="{% url 'Invoices:InvoiceCreate' type %}" data-toggle="modal" data-target="#sub_modal"><i class="bx bx-plus"></i> إضافة بيانات</a>
+                    {% else %}
+                    <h5>لا توجد بيانات محذوفة</h5>
+                    <p>سلة المهملات فارغة.</p>
+                    {% endif %}
                 </div>
 
                 {% endif %}
@@ -545,12 +290,10 @@
                     </div>
                   </div>
                 </div>
-
           </div>
       </div>
   </div>
 {% endblock main %}
-
 {% block js %}
 <script>
 
@@ -713,4 +456,3 @@ $('#openWhatsappDesktop').on('click', function () {
 
 </script>
 {% endblock js %}
-

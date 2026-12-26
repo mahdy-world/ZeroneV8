@@ -74,13 +74,55 @@ class WorkerDetails(LoginRequiredMixin, DetailView):
             val = 0
             for item in atta:
                 if item.hour_count == 1:
-                    hours = 6
+                    hours = 1
                 elif item.hour_count == 2:
-                    hours = 8
+                    hours = 2
                 elif item.hour_count == 3:
-                    hours = 12
+                    hours = 3
                 elif item.hour_count == 4:
+                    hours = 4
+                elif item.hour_count == 5:
+                    hours = 5
+                elif item.hour_count == 6:
+                    hours = 6
+                elif item.hour_count == 7:
+                    hours = 7
+                elif item.hour_count == 8:
+                    hours = 8
+                elif item.hour_count == 9:
+                    hours = 9
+                elif item.hour_count == 10:
+                    hours = 10
+                elif item.hour_count == 11:
+                    hours = 11
+                elif item.hour_count == 12:
+                    hours = 12
+                elif item.hour_count == 13:
+                    hours = 13
+                elif item.hour_count == 14:
+                    hours = 14
+                elif item.hour_count == 15:
+                    hours = 15
+                elif item.hour_count == 16:
+                    hours = 16
+                elif item.hour_count == 17:
+                    hours = 17
+                elif item.hour_count == 18:
                     hours = 18
+                elif item.hour_count == 19:
+                    hours = 19
+                elif item.hour_count == 20:
+                    hours = 20
+                elif item.hour_count == 21:
+                    hours = 21
+                elif item.hour_count == 22:
+                    hours = 22
+                elif item.hour_count == 23:
+                    hours = 23
+                elif item.hour_count == 24:
+                    hours = 24
+                elif item.hour_count == 25:
+                    hours = 0
                 else:
                     hours = 0
                 val = val + hours
@@ -371,13 +413,55 @@ class WorkerAttendance_div(LoginRequiredMixin, DetailView):
             val = 0
             for item in atta:
                 if item.hour_count == 1:
-                    hours = 6
+                    hours = 1
                 elif item.hour_count == 2:
-                    hours = 8
+                    hours = 2
                 elif item.hour_count == 3:
-                    hours = 12
+                    hours = 3
                 elif item.hour_count == 4:
+                    hours = 4
+                elif item.hour_count == 5:
+                    hours = 5
+                elif item.hour_count == 6:
+                    hours = 6
+                elif item.hour_count == 7:
+                    hours = 7
+                elif item.hour_count == 8:
+                    hours = 8
+                elif item.hour_count == 9:
+                    hours = 9
+                elif item.hour_count == 10:
+                    hours = 10
+                elif item.hour_count == 11:
+                    hours = 11
+                elif item.hour_count == 12:
+                    hours = 12
+                elif item.hour_count == 13:
+                    hours = 13
+                elif item.hour_count == 14:
+                    hours = 14
+                elif item.hour_count == 15:
+                    hours = 15
+                elif item.hour_count == 16:
+                    hours = 16
+                elif item.hour_count == 17:
+                    hours = 17
+                elif item.hour_count == 18:
                     hours = 18
+                elif item.hour_count == 19:
+                    hours = 19
+                elif item.hour_count == 20:
+                    hours = 20
+                elif item.hour_count == 21:
+                    hours = 21
+                elif item.hour_count == 22:
+                    hours = 22
+                elif item.hour_count == 23:
+                    hours = 23
+                elif item.hour_count == 24:
+                    hours = 24
+                elif item.hour_count == 25:
+                    hours = 0
                 else:
                     hours = 0
                 val = val + hours
@@ -480,13 +564,55 @@ class WorkerPayment_div(LoginRequiredMixin, DetailView):
             val = 0
             for item in atta:
                 if item.hour_count == 1:
-                    hours = 6
+                    hours = 1
                 elif item.hour_count == 2:
-                    hours = 8
+                    hours = 2
                 elif item.hour_count == 3:
-                    hours = 12
+                    hours = 3
                 elif item.hour_count == 4:
+                    hours = 4
+                elif item.hour_count == 5:
+                    hours = 5
+                elif item.hour_count == 6:
+                    hours = 6
+                elif item.hour_count == 7:
+                    hours = 7
+                elif item.hour_count == 8:
+                    hours = 8
+                elif item.hour_count == 9:
+                    hours = 9
+                elif item.hour_count == 10:
+                    hours = 10
+                elif item.hour_count == 11:
+                    hours = 11
+                elif item.hour_count == 12:
+                    hours = 12
+                elif item.hour_count == 13:
+                    hours = 13
+                elif item.hour_count == 14:
+                    hours = 14
+                elif item.hour_count == 15:
+                    hours = 15
+                elif item.hour_count == 16:
+                    hours = 16
+                elif item.hour_count == 17:
+                    hours = 17
+                elif item.hour_count == 18:
                     hours = 18
+                elif item.hour_count == 19:
+                    hours = 19
+                elif item.hour_count == 20:
+                    hours = 20
+                elif item.hour_count == 21:
+                    hours = 21
+                elif item.hour_count == 22:
+                    hours = 22
+                elif item.hour_count == 23:
+                    hours = 23
+                elif item.hour_count == 24:
+                    hours = 24
+                elif item.hour_count == 25:
+                    hours = 0
                 else:
                     hours = 0
                 val = val + hours
@@ -1089,13 +1215,55 @@ def PrintWorkerAttendance(request,pk):
         val = 0
         for item in atta:
             if item.hour_count == 1:
-                hours = 6
+                hours = 1
             elif item.hour_count == 2:
-                hours = 8
+                hours = 2
             elif item.hour_count == 3:
-                hours = 12
+                hours = 3
             elif item.hour_count == 4:
+                hours = 4
+            elif item.hour_count == 5:
+                hours = 5
+            elif item.hour_count == 6:
+                hours = 6
+            elif item.hour_count == 7:
+                hours = 7
+            elif item.hour_count == 8:
+                hours = 8
+            elif item.hour_count == 9:
+                hours = 9
+            elif item.hour_count == 10:
+                hours = 10
+            elif item.hour_count == 11:
+                hours = 11
+            elif item.hour_count == 12:
+                hours = 12
+            elif item.hour_count == 13:
+                hours = 13
+            elif item.hour_count == 14:
+                hours = 14
+            elif item.hour_count == 15:
+                hours = 15
+            elif item.hour_count == 16:
+                hours = 16
+            elif item.hour_count == 17:
+                hours = 17
+            elif item.hour_count == 18:
                 hours = 18
+            elif item.hour_count == 19:
+                hours = 19
+            elif item.hour_count == 20:
+                hours = 20
+            elif item.hour_count == 21:
+                hours = 21
+            elif item.hour_count == 22:
+                hours = 22
+            elif item.hour_count == 23:
+                hours = 23
+            elif item.hour_count == 24:
+                hours = 24
+            elif item.hour_count == 25:
+                hours = 0
             else:
                 hours = 0
             val = val + hours
@@ -1312,13 +1480,55 @@ def PrintWorkerAll(request, pk):
         val = 0
         for item in attendance:
             if item.hour_count == 1:
-                hours = 6
+                hours = 1
             elif item.hour_count == 2:
-                hours = 8
+                hours = 2
             elif item.hour_count == 3:
-                hours = 12
+                hours = 3
             elif item.hour_count == 4:
+                hours = 4
+            elif item.hour_count == 5:
+                hours = 5
+            elif item.hour_count == 6:
+                hours = 6
+            elif item.hour_count == 7:
+                hours = 7
+            elif item.hour_count == 8:
+                hours = 8
+            elif item.hour_count == 9:
+                hours = 9
+            elif item.hour_count == 10:
+                hours = 10
+            elif item.hour_count == 11:
+                hours = 11
+            elif item.hour_count == 12:
+                hours = 12
+            elif item.hour_count == 13:
+                hours = 13
+            elif item.hour_count == 14:
+                hours = 14
+            elif item.hour_count == 15:
+                hours = 15
+            elif item.hour_count == 16:
+                hours = 16
+            elif item.hour_count == 17:
+                hours = 17
+            elif item.hour_count == 18:
                 hours = 18
+            elif item.hour_count == 19:
+                hours = 19
+            elif item.hour_count == 20:
+                hours = 20
+            elif item.hour_count == 21:
+                hours = 21
+            elif item.hour_count == 22:
+                hours = 22
+            elif item.hour_count == 23:
+                hours = 23
+            elif item.hour_count == 24:
+                hours = 24
+            elif item.hour_count == 25:
+                hours = 0
             else:
                 hours = 0
             val = val + hours

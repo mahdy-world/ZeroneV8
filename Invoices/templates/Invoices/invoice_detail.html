@@ -260,10 +260,11 @@
                                                                 <form id="addProductForm" method="post" action="{{action_url}}">
                                                                 {% csrf_token %}
                                                                 <tr>
-                                                                    <th class="col-lg-3 col-xl-3 col-md-3">
+                                                                    <th class="col-lg-2 col-xl-3 col-md-3">
                                                                         {{form.item|as_crispy_field}}
                                                                     </th>
                                                                     <th class="col-lg-2 col-xl-2 col-md-2">{{form.unit_price|as_crispy_field}}</th>
+                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.sack_count|as_crispy_field}} </th>
                                                                     <th class="col-lg-2 col-xl-2 col-md-2">{{form.quantity|as_crispy_field}} </th>
                                                                     <th class="col-lg-2 col-xl-2 col-md-2">{{form.unit|as_crispy_field}} </th>
                                                                     <th class="col-lg-2 col-xl-2 col-md-2">{{form.total_price|as_crispy_field}} </th>
@@ -298,6 +299,7 @@
                                                                         <th>م</th>
                                                                         <th>الصنف</th>
                                                                         <th>سعر البيع</th>
+                                                                        <th>عدد الشكاير</th>
                                                                         <th>الكمية</th>
                                                                         <th>الوحدة</th>
                                                                         <th>الاجمالي</th>
@@ -315,6 +317,7 @@
                                                                             <td>{{forloop.counter}}</td>
                                                                             <td>{{x.item}}</td>
                                                                             <td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class='bx bx-dollar'></i> {{ x.unit_price|floatformat:2 }}</span></td>
+                                                                            <td>{{x.sack_count|floatformat:0}}</td>
                                                                             <td>{{x.quantity|floatformat:0}}</td>
                                                                             <td>{{x.get_unit_display}}</td>
                                                                             <td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class='bx bx-dollar'></i> {{ x.total_price|floatformat:2 }}</span></td>
@@ -768,6 +771,7 @@ $(document).ready(function(){
                                  '<td>' + response.count_product + '</td>' +
                                  '<td>' + response.item_name + '</td>' +
                                  '<td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> ' + parseFloat(response.unit_price).toFixed(2) + '</span></td>' +
+                                 '<td>' + (parseFloat(response.sack_count) || 0).toFixed(0) + '</td>' +
                                  '<td>' + parseFloat(response.quantity).toFixed(0) + '</td>' +
                                  '<td>' + response.unit_label + '</td>' +
                                  '<td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> ' + parseFloat(response.total_price).toFixed(2) + '</span></td>' +
@@ -793,6 +797,7 @@ $(document).ready(function(){
 
                     // تفريغ الحقول (إبقاء select / select2 جاهز)
                     $("#unit_price").val('0.0');
+                    $("#sack_count").val($("#sack_count").prop('defaultValue'));
                     $("#quantity").val('1.0');
                     $("#unit").val('1');
                     $("#total_price").val('0.0');
@@ -892,9 +897,10 @@ $(document).ready(function(){
                         if(row.length){
                             row.find("td:eq(1)").text(response.item_name);
                             row.find("td:eq(2)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.unit_price.toFixed(2) +'</span>');
-                            row.find("td:eq(3)").text(response.quantity.toFixed(0));
-                            row.find("td:eq(4)").text(response.unit_label);
-                            row.find("td:eq(5)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.total_price.toFixed(2) +'</span>');
+                            row.find("td:eq(3)").text((parseFloat(response.sack_count) || 0).toFixed(0));
+                            row.find("td:eq(4)").text(response.quantity.toFixed(0));
+                            row.find("td:eq(5)").text(response.unit_label);
+                            row.find("td:eq(6)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.total_price.toFixed(2) +'</span>');
                         }
 
                         $("#saveTempBtn").show();
