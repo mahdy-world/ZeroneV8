@@ -33,6 +33,58 @@
     margin-bottom: 10px;
 }
 </style>
+<style>
+/* ===== invoice page design ===== */
+.inv-scope{--ink:#27364b;--muted:#6f7e93;--line:#e4e9f1}
+.inv-tone-blue{--fg:#3d6fdc;--bg:#e8effd}
+.inv-tone-rose{--fg:#cf4c63;--bg:#fcebee}
+.inv-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.inv-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:#fbfcfe}
+.inv-head i{font-size:22px;color:var(--fg);background:var(--bg);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.inv-head h4{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.inv-head .agree{margin-right:auto}
+.inv-info{list-style:none;margin:0;padding:6px 18px 12px}
+.inv-info li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.inv-info li:last-child{border-bottom:0}
+.inv-info .ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;font-size:19px}
+.inv-info .lb{font-size:12px;color:var(--muted);display:block;line-height:1.3}
+.inv-info .vl{font-size:15px;font-weight:600;color:var(--ink);line-height:1.4;word-break:break-word}
+.inv-chip{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700}
+.inv-chip.open{color:#9a620c;background:#fcefd8}
+.inv-chip.temp{color:#2f5cc4;background:#e8effd}
+.inv-chip.closed{color:#1a7a60;background:#e3f5ee}
+.inv-chip small{display:block;font-weight:500;font-size:11px;opacity:.85}
+
+.inv-actions{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.inv-actions #unsaveTempBtn{display:flex;flex-direction:column;gap:8px}
+.inv-actions .btn,.inv-actions #unsaveTempBtn a{margin:0 !important;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;height:auto;text-align:center}
+
+.inv-addform{display:grid;grid-template-columns:minmax(180px,2.2fr) repeat(3,minmax(90px,1fr)) minmax(110px,1.2fr) auto;gap:10px;align-items:end;padding:16px 18px;background:#f6f8fc;border-bottom:1px solid var(--line)}
+.inv-addform .form-group{margin-bottom:0}
+.inv-addform label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.inv-addform .form-control{border-radius:10px;border-color:#dbe2ec;height:38px}
+.inv-addform .btn{border-radius:10px;height:38px;font-weight:700;padding:0 22px}
+.inv-notice{margin:12px 18px 0;border-radius:12px}
+
+.inv-table-wrap{padding:6px 10px 10px}
+.inv-table{margin:0}
+.inv-table thead th{background:#f2f5fa;color:var(--muted);font-size:12.5px;font-weight:700;border:0;padding:10px 8px;white-space:nowrap}
+.inv-table thead th:first-child{border-radius:0 10px 10px 0}
+.inv-table thead th:last-child{border-radius:10px 0 0 10px}
+.inv-table tbody td{border-top:1px solid #eef1f6;vertical-align:middle;padding:10px 8px;color:var(--ink)}
+.inv-table tbody tr:hover{background:#fafbfd}
+
+.inv-scope .mini-stats-wid{border:1px solid var(--line);border-radius:14px;box-shadow:none;margin-bottom:14px}
+.inv-scope .mini-stats-wid .card-body{padding:14px 16px}
+.inv-scope .mini-stats-wid p{font-size:12.5px;color:var(--muted) !important;margin-bottom:4px;font-weight:600}
+.inv-scope .mini-stats-wid h4{font-size:19px;font-weight:700;color:var(--ink)}
+.inv-scope .mini-stats-wid .mini-stat-icon{background:var(--bg) !important;color:var(--fg) !important}
+.inv-scope .mini-stats-wid .mini-stat-icon .avatar-title{background:transparent !important;color:var(--fg) !important}
+.inv-scope .mini-stats-wid .card-body.bg-warning{background:#fff4dc !important;border-radius:14px}
+.inv-scope .mini-stats-wid .card-body.bg-warning h4{color:#8a5a0b !important}
+.inv-scope .mini-stats-wid .card-body.bg-warning p{color:#a3731f !important}
+@media (max-width:991px){.inv-addform{grid-template-columns:1fr 1fr}.inv-addform .f-item{grid-column:1 / -1}.inv-addform .f-btn{grid-column:1 / -1}.inv-addform .btn{width:100%}}
+</style>
 {% endblock css %}
 
 {% block main %}
@@ -40,7 +92,7 @@
     <div class="main-content">
 
       <div class="page-content">
-          <div class="container-fluid">
+          <div class="container-fluid inv-scope inv-tone-{% if invoice.invoice_type == 2 %}rose{% else %}blue{% endif %}">
                 <div class="row">
                     <div class="col-12"> {% if messages %}
                         {% for message in messages %}
@@ -100,84 +152,36 @@
 
                 <div class="row">
                     <!-- معلومات الطلب -->
-                    <div class="col-lg-4 col-md-4">
-                        <div class="card">
-
-                            <div class="card-body ">
-                                <div class="bg-primary">
-                                                        <div class="row">
-                                                            <div class="col-lg-12">
-                                                                <div class=" p-3">
-                                                                        <h3 class="text-center font-weight-bold" style="color: white;">
-                                                                            <i class="fas fa-info"></i> معلومات الفاتورة
-                                                                        </h3>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="table-responsive">
-                                                        <table class="table table-nowrap mb-0">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <th scope="row"><i class='bx bx-bookmark-minus bx-sm' style='color:#556ee6'  ></i> رقم الفاتورة :</th>
-                                                                    <td>{{ invoice.id }}</td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <th scope="row"> <i class='bx bx-calendar bx-sm' style='color:#556ee6'  ></i>تاريخ الفاتورة : </th>
-                                                                    <td>{{ invoice.date|date:'Y-m-d' }}</td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <th scope="row"><i class='bx bx-user-pin bx-sm' style='color:#556ee6' ></i>
-                                                                        {% if invoice.seller %}
-                                                                        التاجر
-                                                                        {% else %}
-                                                                        العميل
-                                                                        {% endif %}
-                                                                        : </th>
-                                                                    <td>
-                                                                        {% if invoice.seller %}
-                                                                        {{ invoice.seller.name }}
-                                                                        {% else %}
-                                                                        {{ invoice.customer }}
-                                                                        {% endif %}
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <th scope="row"><i class='bx bx-note bx-sm' style='color:#556ee6'  ></i> ملاحظات :</th>
-                                                                    <td>
-                                                                        {% if invoice.comment %}
-                                                                        {{ invoice.comment }}
-                                                                        {% else %}
-                                                                        ----------
-                                                                        {% endif %}
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <th scope="row"><i class='bx bx-stats bx-sm' style='color:#556ee6' ></i>حالة الفاتورة : </th>
-                                                                    <td>
-                                                                    <span class="badge badge-warning" style="font-size: medium">
-                                                                        {% if invoice.saved and invoice.close %}
-                                                                        تم اغلاق الفاتورة
-                                                                        <br>
-                                                                        "حفظ نهائي"
-                                                                        {% elif invoice.saved and not invoice.close %}
-                                                                        حفظ مؤقت
-                                                                        <br>
-                                                                        "يمكنك الارجاع"
-                                                                        {% else %}
-                                                                        الفاتورة مفتوحة
-                                                                        {% endif %}
-                                                                    </span>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-
-                            </div>
+                <div class="col-lg-4 col-md-4">
+                    <div class="inv-card">
+                        <div class="inv-head">
+                            <i class="bx bx-info-circle"></i>
+                            <h4>معلومات الفاتورة</h4>
                         </div>
-
-                        <div id="unsaveTempBtn">
+                        <ul class="inv-info">
+                            <li><span class="ic"><i class="bx bx-bookmark-minus"></i></span>
+                                <div><span class="lb">رقم الفاتورة</span><span class="vl">{{ invoice.id }}</span></div></li>
+                            <li><span class="ic"><i class="bx bx-calendar"></i></span>
+                                <div><span class="lb">تاريخ الفاتورة</span><span class="vl">{{ invoice.date|date:'Y-m-d' }}</span></div></li>
+                            <li><span class="ic"><i class="bx bx-user-pin"></i></span>
+                                <div><span class="lb">{% if invoice.seller %}التاجر{% else %}العميل{% endif %}</span>
+                                    <span class="vl">{% if invoice.seller %}{{ invoice.seller.name }}{% else %}{{ invoice.customer }}{% endif %}</span></div></li>
+                            <li><span class="ic"><i class="bx bx-note"></i></span>
+                                <div><span class="lb">ملاحظات</span>
+                                    <span class="vl">{% if invoice.comment %}{{ invoice.comment }}{% else %}----------{% endif %}</span></div></li>
+                            <li><span class="ic"><i class="bx bx-stats"></i></span>
+                                <div><span class="lb">حالة الفاتورة</span>
+                                    {% if invoice.saved and invoice.close %}
+                                    <span class="inv-chip closed">تم اغلاق الفاتورة<small>"حفظ نهائي"</small></span>
+                                    {% elif invoice.saved and not invoice.close %}
+                                    <span class="inv-chip temp">حفظ مؤقت<small>"يمكنك الارجاع"</small></span>
+                                    {% else %}
+                                    <span class="inv-chip open">الفاتورة مفتوحة</span>
+                                    {% endif %}</div></li>
+                        </ul>
+                    </div>
+                    <div class="inv-actions">
+                    <div id="unsaveTempBtn">
                             {% if invoice.saved %}
                                 {% if not invoice.close %}
                                 {% if invoice.deleted == 0 %}
@@ -225,6 +229,7 @@
                             <i class="fa fa-save"></i> تأكيد - متابعة
                         </a>
                     </div>
+                    </div>
 
                     <div class="col-lg-8">
 
@@ -234,52 +239,29 @@
                                 <div class="tab-pane" id="processing" role="tabpanel">
                                         <div class="row">
                                             <div class="col-lg-12">
-                                                <div class="bg-primary">
-                                                    <div class="row">
-                                                        <div class="col-lg-12">
-                                                            <div class="text-primary p-3">
-                                                                    <h3 class="text-center font-weight-bold" style="color: white;">
-                                                                        <i class="fas fa-layer-group"></i>
-                                                                         أصناف الفاتورة
-                                                                    </h3>
-                                                            </div>
-                                                        </div>
+                                                <div class="inv-head">
+                                                        <i class="bx bx-layer"></i>
+                                                        <h4>أصناف الفاتورة</h4>
                                                     </div>
-                                                </div>
                                                     {% if invoice.seller.agreement %}
                                                         <div class="text-center">
-                                                        <h5 class="badge badge-warning" style="font-size: medium; margin-top: 3px">اتفاق مسبق: {{ invoice.seller.agreement }}</h5>
+                                                        <h5 class="badge badge-warning" style="font-size: medium; margin: 8px 0 0">اتفاق مسبق: {{ invoice.seller.agreement }}</h5>
                                                         </div>
                                                     {% endif %}
                                                     {% if invoice.deleted == 0 %}
                                                     {% if not invoice.saved %}
                                                     {% if not invoice.seller.deleted %}
-                                                    <div class="table-responsive" id="order_list">
-                                                        <table class="table table-nowrap mb-0">
-                                                            <thead>
-                                                                <form id="addProductForm" method="post" action="{{action_url}}">
-                                                                {% csrf_token %}
-                                                                <tr>
-                                                                    <th class="col-lg-2 col-xl-3 col-md-3">
-                                                                        {{form.item|as_crispy_field}}
-                                                                    </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.unit_price|as_crispy_field}}</th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.sack_count|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.quantity|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.unit|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.total_price|as_crispy_field}} </th>
-                                                                    {% if not invoice.saved %}
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">
-                                                                        <button style="width: 100%" type="submit" id="add_prod" class="btn btn-success">اضافة</button>
-                                                                    </th>
-                                                                    {% endif %}
-                                                                </tr>
-                                                                </form>
-                                                            </thead>
-                                                        </table>
-                                                    </div>
+                                                    <form id="addProductForm" method="post" action="{{action_url}}" class="inv-addform">
+                                                        {% csrf_token %}
+                                                        <div class="f f-item">{{form.item|as_crispy_field}}</div>
+                                                        <div class="f">{{form.unit_price|as_crispy_field}}</div>
+                                                        <div class="f">{{form.quantity|as_crispy_field}}</div>
+                                                        <div class="f">{{form.unit|as_crispy_field}}</div>
+                                                        <div class="f">{{form.total_price|as_crispy_field}}</div>
+                                                        <div class="f f-btn"><button type="submit" id="add_prod" class="btn btn-success"><i class="bx bx-plus"></i> اضافة</button></div>
+                                                    </form>
                                                     {% else %}
-                                                    <div class="alert alert-danger text-center mb-0">
+                                                    <div class="alert alert-danger text-center mb-0 inv-notice">
                                                         <p class="mb-0">
                                                             لايمكن اضافة منتجات لأن التاجر المرتبط بهذه الفاتورة تم حذفه بشكل مؤقت وموجود حاليا في سلة المهملات.
                                                         </p>
@@ -290,8 +272,8 @@
 
                                                     <div class="card-body">
                                                         <div class="text-center" id="ajax-messages"></div>
-                                                        <div class="table-responsive">
-                                                            <table class="table table-centered table-nowrap text-center" id="invoice_items_table"
+                                                        <div class="table-responsive inv-table-wrap">
+                                                            <table class="table table-centered table-nowrap text-center inv-table" id="invoice_items_table"
                                                                    data-update-url-template="{% url 'Invoices:InvoiceProductsUpdate' 0 invoice.id %}"
                                                                    data-delete-url-template="{% url 'Invoices:InvoiceProductsDelete' 0 invoice.id %}">
                                                                 <thead class="thead-light">
@@ -299,7 +281,6 @@
                                                                         <th>م</th>
                                                                         <th>الصنف</th>
                                                                         <th>سعر البيع</th>
-                                                                        <th>عدد الشكاير</th>
                                                                         <th>الكمية</th>
                                                                         <th>الوحدة</th>
                                                                         <th>الاجمالي</th>
@@ -317,7 +298,6 @@
                                                                             <td>{{forloop.counter}}</td>
                                                                             <td>{{x.item}}</td>
                                                                             <td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class='bx bx-dollar'></i> {{ x.unit_price|floatformat:2 }}</span></td>
-                                                                            <td>{{x.sack_count|floatformat:0}}</td>
                                                                             <td>{{x.quantity|floatformat:0}}</td>
                                                                             <td>{{x.get_unit_display}}</td>
                                                                             <td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class='bx bx-dollar'></i> {{ x.total_price|floatformat:2 }}</span></td>
@@ -645,12 +625,6 @@
                                     <br>
                                     عبر التطبيق
                                 </button>
-
-                                <div class="col-12 mt-2">
-                                <button type="button" class="btn btn-outline-primary btn-block" id="shareInvoiceFile">
-                                <i class='bx bx-share-alt'></i> مشاركة ملف PDF مباشرة
-                                </button>
-                                </div>
                             </div>
 
                         </div>
@@ -771,7 +745,6 @@ $(document).ready(function(){
                                  '<td>' + response.count_product + '</td>' +
                                  '<td>' + response.item_name + '</td>' +
                                  '<td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> ' + parseFloat(response.unit_price).toFixed(2) + '</span></td>' +
-                                 '<td>' + (parseFloat(response.sack_count) || 0).toFixed(0) + '</td>' +
                                  '<td>' + parseFloat(response.quantity).toFixed(0) + '</td>' +
                                  '<td>' + response.unit_label + '</td>' +
                                  '<td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> ' + parseFloat(response.total_price).toFixed(2) + '</span></td>' +
@@ -797,7 +770,6 @@ $(document).ready(function(){
 
                     // تفريغ الحقول (إبقاء select / select2 جاهز)
                     $("#unit_price").val('0.0');
-                    $("#sack_count").val($("#sack_count").prop('defaultValue'));
                     $("#quantity").val('1.0');
                     $("#unit").val('1');
                     $("#total_price").val('0.0');
@@ -897,10 +869,9 @@ $(document).ready(function(){
                         if(row.length){
                             row.find("td:eq(1)").text(response.item_name);
                             row.find("td:eq(2)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.unit_price.toFixed(2) +'</span>');
-                            row.find("td:eq(3)").text((parseFloat(response.sack_count) || 0).toFixed(0));
-                            row.find("td:eq(4)").text(response.quantity.toFixed(0));
-                            row.find("td:eq(5)").text(response.unit_label);
-                            row.find("td:eq(6)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.total_price.toFixed(2) +'</span>');
+                            row.find("td:eq(3)").text(response.quantity.toFixed(0));
+                            row.find("td:eq(4)").text(response.unit_label);
+                            row.find("td:eq(5)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.total_price.toFixed(2) +'</span>');
                         }
 
                         $("#saveTempBtn").show();
@@ -1123,7 +1094,12 @@ function getWhatsappData() {
         '\n' +
 
         'اجمالي الفاتورة: ' +
-        whatsappTotal;
+        whatsappTotal +
+        '\n' +
+
+        'رابط مراجعة الفاتورة: ' +
+        '\n' +
+        whatsappInvoiceUrl;
 
 
     return {
@@ -1134,65 +1110,37 @@ function getWhatsappData() {
 
 
 // WhatsApp Web
-function downloadInvoice() {
-    var a = document.createElement('a');
-    a.href = whatsappInvoiceUrl;
-    a.download = 'invoice-' + whatsappInvoiceId + '.pdf';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-}
-
-// WhatsApp Web
 $('#openWhatsappWeb').on('click', function () {
+
     var data = getWhatsappData();
+
+    var whatsappWebUrl =
+        'https://web.whatsapp.com/send?phone=' +
+        data.phone +
+        '&text=' +
+        encodeURIComponent(data.message);
+
     $('#whatsappMethodModal').modal('hide');
 
-    window.open('https://web.whatsapp.com/send?phone=' + data.phone +
-                '&text=' + encodeURIComponent(data.message), '_blank');
-    downloadInvoice();
+    window.open(whatsappWebUrl, '_blank');
 });
+
 
 // WhatsApp Desktop
 $('#openWhatsappDesktop').on('click', function () {
+
     var data = getWhatsappData();
+
+    var whatsappDesktopUrl =
+        'whatsapp://send?phone=' +
+        data.phone +
+        '&text=' +
+        encodeURIComponent(data.message);
+
     $('#whatsappMethodModal').modal('hide');
-    downloadInvoice();
 
-    setTimeout(function () {
-        window.location.href = 'whatsapp://send?phone=' + data.phone +
-                               '&text=' + encodeURIComponent(data.message);
-    }, 800);
+    window.location.href = whatsappDesktopUrl;
 });
 
-// تجهيز الملف أول ما المودال يفتح
-var invoiceFile = null;
-
-$('#whatsappMethodModal').on('show.bs.modal', function () {
-    invoiceFile = null;
-    $('#shareInvoiceFile').prop('disabled', true);
-
-    fetch(whatsappInvoiceUrl)
-        .then(function (res) {
-            if (!res.ok) throw new Error(res.status);
-            return res.blob();
-        })
-        .then(function (blob) {
-            invoiceFile = new File([blob], 'invoice-' + whatsappInvoiceId + '.pdf',
-                                   { type: 'application/pdf' });
-            $('#shareInvoiceFile').prop('disabled', false);
-        })
-        .catch(function (e) { console.error(e); });
-});
-
-// مشاركة الملف نفسه
-$('#shareInvoiceFile').on('click', function () {
-    if (navigator.canShare && navigator.canShare({ files: [invoiceFile] })) {
-        navigator.share({ files: [invoiceFile], text: getWhatsappData().message })
-            .catch(function (e) { console.error(e); });
-    } else {
-        downloadInvoice();
-    }
-});
 </script>
 {% endblock js %}

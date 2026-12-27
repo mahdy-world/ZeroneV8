@@ -755,7 +755,6 @@ def AddProductInvoice(request, pk):
                 "item_id": item.id,
                 "item_name": str(item),
                 "unit_price": float(unit_price),
-                "sack_count": float(obj.sack_count or 0),
                 "quantity": float(qty),
                 "unit_value": unit,
                 "unit_label": obj.get_unit_display(),
@@ -940,7 +939,6 @@ class InvoiceProductsUpdate(LoginRequiredMixin, UpdateView):
                 "id": obj.id,
                 "item_name": str(item),
                 "unit_price": float(unit_price),
-                "sack_count": float(obj.sack_count or 0),
                 "quantity": float(qty),
                 "unit_label": obj.get_unit_display(),
                 "total_price": float(total_price),
@@ -1038,7 +1036,7 @@ def PrintInvoice(request, id):
     else:
         shop_setting = None
 
-    product = invoice_items.order_by('id')
+    product = InvoiceItem.objects.filter(invoice=invoice).order_by('id')
     count_product = product.count()
 
     quantity1 = product.filter(unit=1).aggregate(quantity=Sum('quantity')).get('quantity')
@@ -1052,7 +1050,6 @@ def PrintInvoice(request, id):
     else:
         quantity2 = 0.0
     quantity = quantity1 + (quantity2 * 12)
-    sack_count = invoice_items.aggregate(total=Sum('sack_count'))['total'] or 0
 
     telephone_icon = None
     gps_icon = None
@@ -1122,7 +1119,6 @@ def PrintInvoice(request, id):
         'shop_setting': shop_setting,
         'count_product': count_product,
         'quantity': quantity,
-        'sack_count': sack_count,
         'telephone_icon': telephone_icon,
         'gps_icon': gps_icon,
         'default_icon': default_icon,
@@ -1132,8 +1128,7 @@ def PrintInvoice(request, id):
     html_string = render_to_string('Invoices/print_main_invoice.html', context)
     html = weasyprint.HTML(string=html_string, base_url=request.build_absolute_uri())
     # pdf = html.write_pdf(stylesheets=[weasyprint.CSS('static/assets/css/main_invoice_pdf.css')], presentational_hints=True)
-    css_path = os.path.join(settings.BASE_DIR, 'static', 'assets', 'css', 'main_invoice_pdf.css')
-    pdf = html.write_pdf(stylesheets=[weasyprint.CSS(css_path)], presentational_hints=True)
+    pdf = html.write_pdf(presentational_hints=True)    # the template carries its own styles
     response = HttpResponse(pdf, content_type='application/pdf')
     # modal
     response['Content-Disposition'] = 'inline; filename="treasury_report.pdf"'
@@ -1141,36 +1136,18 @@ def PrintInvoice(request, id):
     return response
 
 
-# def ShareInvoice(request, token):
-
-#     invoice = get_object_or_404(
-#         Invoice,
-#         share_token=token,
-#         saved=True
-#     )
-
-#     return PrintInvoice(
-#         request,
-#         invoice.id
-#     )
-
 def ShareInvoice(request, token):
-    invoice = get_object_or_404(Invoice, share_token=token, saved=True)
 
-    response = PrintInvoice(request, invoice.id)
-    if hasattr(response, "render"):
-        response.render()
+    invoice = get_object_or_404(
+        Invoice,
+        share_token=token,
+        saved=True
+    )
 
-    # لو PrintInvoice بيرجع HTML نحوّله PDF
-    if "text/html" in response.get("Content-Type", ""):
-        pdf = HTML(
-            string=response.content.decode("utf-8"),
-            base_url=request.build_absolute_uri("/"),
-        ).write_pdf()
-        response = HttpResponse(pdf, content_type="application/pdf")
-
-    response["Content-Disposition"] = f'inline; filename="invoice-{invoice.id}.pdf"'
-    return response
+    return PrintInvoice(
+        request,
+        invoice.id
+    )
 
 
 # def InvoiceReturn(request):

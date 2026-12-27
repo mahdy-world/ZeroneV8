@@ -521,3 +521,144 @@ class TradersInvoicesTreasuriesListsTests(TestCase):
         self.assertIn(reverse('Treasury:TreasurySuperDelete', args=[self.t_empty.pk]), body)
         Treasury.all_years.all().update(deleted=True)
         self.assertIn('لم تتم إضافة أي بيانات بعد', self.get('Treasury:TreasuryList'))
+
+
+class InvoiceDesignTests(TestCase):
+    """The redesigned invoice page and printed invoice keep their data, ids and rules."""
+
+    def setUp(self):
+        from Core.models import SystemInformation, SystemSettings
+        from Invoices.models import InvoiceItem
+        from Products.models import Product, ProductSellers
+        self.admin = User.objects.create_superuser('a', 'a@a.com', 'p')
+        self.info = SystemInformation.objects.create()
+        for field, value in (('name', 'مصنع زيرو'), ('type', 'ملابس جاهزة'), ('manage', 'م. أحمد'),
+                             ('phone', '01012345678'), ('address', 'المنصورة'), ('geo_site', 'https://example.com/m')):
+            if hasattr(self.info, field):
+                setattr(self.info, field, value)
+        self.info.save()
+        self.seller = ProductSellers.objects.create(name='تاجر الجملة', phone='0100', initial_balance_debit=0,
+                                                    initial_balance_type=1)
+        self.prod = Product.objects.create(name='تيشيرت قطن', quantity=0)
+        self.today = date.today()
+
+        def make(kind, **kw):
+            inv = Invoice.objects.create(date=self.today, invoice_type=kind, seller=self.seller, customer='x', total=0, **kw)
+            it = InvoiceItem.objects.create(invoice=inv, item=self.prod, quantity=10, unit=1, unit_price=45, date=self.today)
+            InvoiceItem.objects.filter(pk=it.pk).update(total_price=450)
+            Invoice.all_years.filter(pk=inv.pk).update(total=450)
+            return inv
+        self.open = make(1)
+        self.temp = make(1, saved=True)
+        self.closed = make(1, saved=True, close=True, discount=50, old_value=-200, overall=0, paid_value=100)
+        self.ret = make(2, saved=True)
+        self.retail = make(3, saved=True)
+        self.client.post(reverse('Auth:login'), {'username': 'a', 'password': 'p', 'year': str(self.today.year)})
+
+    def tearDown(self):
+        set_year(None)
+
+    def detail(self, inv):
+        r = self.client.get(reverse('Invoices:InvoiceDetail', args=[inv.pk]))
+        self.assertEqual(r.status_code, 200)
+        return r.content.decode()
+
+    # ------------------------------------------------------------ the page (add state)
+    def test_open_invoice_page_has_the_add_form_and_all_js_ids(self):
+        body = self.detail(self.open)
+        for marker in ('inv-info', 'inv-addform', 'id="addProductForm"', 'id="add_prod"', 'inv-table',
+                       'id="invoice_items_table"', 'id="count_product_display"', 'id="total_quantity_display"',
+                       'id="total_amount_display"', 'inv-chip open', 'الفاتورة مفتوحة', 'تيشيرت قطن',
+                       'id="unsaveTempBtn"', 'id="saveTempBtn"'):
+            self.assertIn(marker, body)
+        # the form posts to the same AJAX endpoint and carries the 5 crispy fields
+        self.assertIn('action="%s"' % reverse('Invoices:AddProductInvoice', args=[self.open.pk]), body)
+        for field in ('item', 'unit_price', 'quantity', 'unit', 'total_price'):
+            self.assertIn('id="%s"' % field, body)                           # the ids the page script relies on
+        self.assertIn('id="invoice_items_tbody"', body)
+        self.assertIn(reverse('Invoices:InvoiceSave', args=[self.open.pk]), body)   # "save temporarily"
+        self.assertIn('inv-tone-blue', body)
+
+    def test_status_chips_and_buttons_per_state(self):
+        body = self.detail(self.temp)
+        self.assertIn('inv-chip temp', body)
+        self.assertNotIn('id="addProductForm"', body)                       # saved: no add form
+        self.assertIn(reverse('Invoices:InvoiceClose', args=[self.temp.pk]), body)
+        self.assertIn(reverse('Invoices:InvoiceBack', args=[self.temp.pk]), body)
+        self.assertIn('data-url="%s"' % reverse('Invoices:PrintInvoice', args=[self.temp.pk]), body)
+        self.assertIn('send-invoice-whatsapp', body)
+        body = self.detail(self.closed)
+        self.assertIn('inv-chip closed', body)
+        self.assertNotIn(reverse('Invoices:InvoiceClose', args=[self.closed.pk]), body)
+        # closed invoice: discount, to-pay, old account, paid and current account cards
+        for text in ('قيمة الخصم', 'المطلوب للدفع', 'حساب قديم', 'قيمة مدفوعة', 'الحساب الحالي'):
+            self.assertIn(text, body)
+
+    def test_return_invoice_uses_the_rose_tone(self):
+        body = self.detail(self.ret)
+        self.assertIn('inv-tone-rose', body)
+        self.assertIn('فاتورة مرتجع مبيعات', body)
+        self.assertNotIn('قيمة مدفوعة', body)                                # paid-value card is sales-only
+        self.assertIn('inv-tone-blue', self.detail(self.retail))
+
+    def test_adding_an_item_by_ajax_still_works(self):
+        from Invoices.models import InvoiceItem
+        r = self.client.post(reverse('Invoices:AddProductInvoice', args=[self.open.pk]),
+                             {'item': self.prod.pk, 'unit_price': '12.5', 'quantity': '4', 'unit': '12',
+                              'total_price': '600'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertTrue(data['success'])
+        self.assertEqual(data['total_price'], 600.0)                         # 4 dozen * 12 * 12.5
+        self.assertEqual(data['count_product'], 2)
+        self.assertEqual(InvoiceItem.objects.filter(invoice=self.open).count(), 2)
+
+    # ------------------------------------------------------------ printing
+    def pdf(self, inv):
+        r = self.client.get(reverse('Invoices:PrintInvoice', args=[inv.pk]))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Content-Type'], 'application/pdf')
+        self.assertTrue(r.content.startswith(b'%PDF'))
+        return r.content
+
+    def test_all_three_invoice_types_print(self):
+        for inv in (self.open, self.temp, self.closed, self.ret, self.retail):
+            self.pdf(inv)
+
+    def test_print_html_conditions(self):
+        from django.template.loader import render_to_string
+        base = {'date': __import__('datetime').datetime.now(), 'user': 'a', 'shop_setting': self.info,
+                'count_product': 1, 'quantity': 10, 'inv_desc': 10, 'invoice_items': self.closed.invoiceitem_set.all(),
+                'settings_info': None}
+        sales = render_to_string('Invoices/print_main_invoice.html', dict(base, invoice=self.closed))
+        for text in ('فاتورة مبيعات', 'المطلوب من التاجر', 'تاجر الجملة', 'اجمالي الفاتورة', 'قيمة الخصم', '(%10.00)',
+                     'صافي الفاتورة', 'حساب قديم للتاجر', 'اجمالي الحساب', 'قيمة مدفوعة', 'الحساب الحالي',
+                     'بعد الخصم', 'توقيع المستلم', 'مصنع زيرو'):
+            self.assertIn(text, sales)
+        returns = render_to_string('Invoices/print_main_invoice.html', dict(base, invoice=self.ret))
+        self.assertIn('فاتورة مرتجع مبيعات', returns)
+        self.assertNotIn('اجمالي الحساب', returns)                           # sales only
+        self.assertNotIn('قيمة مدفوعة', returns)
+        retail = render_to_string('Invoices/print_main_invoice.html', dict(base, invoice=self.retail))
+        self.assertIn('المطلوب من التاجر', retail)                            # this retail test invoice has a seller
+        self.assertNotIn('حساب قديم', retail)                                 # no account lines on retail
+        self.assertNotIn('بعد الخصم', retail)
+
+    def test_print_works_without_shop_info_and_over_many_pages(self):
+        from Core.models import SystemInformation
+        from Invoices.models import InvoiceItem
+        import re
+        for i in range(70):
+            InvoiceItem.objects.create(invoice=self.open, item=self.prod, quantity=1, unit=1, unit_price=10,
+                                       total_price=10, date=self.today)
+        self.pdf(self.open)
+        import weasyprint
+        from django.template.loader import render_to_string
+        html = render_to_string('Invoices/print_main_invoice.html', {
+            'date': __import__('datetime').datetime.now(), 'user': 'a', 'shop_setting': self.info, 'count_product': 71,
+            'quantity': 80, 'inv_desc': 0, 'settings_info': None, 'invoice': self.open,
+            'invoice_items': self.open.invoiceitem_set.all()})
+        pages = weasyprint.HTML(string=html).render().pages
+        self.assertGreater(len(pages), 1)                                    # long invoices flow onto more pages
+        SystemInformation.objects.all().delete()                              # no shop settings at all
+        self.pdf(self.temp)

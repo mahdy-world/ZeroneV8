@@ -1,320 +1,178 @@
-{% load static %}{% load invoice_tags %} {% load mathfilters %}<!DOCTYPE html>
-<html lang="ar">
-
+{% load static %}{% load invoice_tags %}{% load mathfilters %}{% load humanize %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>طباعة فاتورة مبيعات
-</title>
+<title>{% if invoice.invoice_type == 2 %}طباعة فاتورة مرتجع مبيعات{% else %}طباعة فاتورة مبيعات{% endif %}</title>
 <style>
 @page {
-    font-size: 20px;
-    font-family: 'Amiri', "Times New Roman", serif;
-    @bottom-right {
-        content: counter(page) ' / ' counter(pages);
-    } @bottom-left {
-        content: "{{ user }} {{ date|date:'d-m-Y h:i a' }}";
-    }
+    size: A4;
+    margin: 1.2cm 1.4cm 1.7cm 1.4cm;
+    @bottom-right { content: counter(page) " / " counter(pages); font-size: 9pt; color: #6b7686; }
+    @bottom-center { content: "♥ شكراً لتعاملكم معنا!"; font-size: 10.5pt; color: #27364b; }
+    @bottom-left { content: "{{ user }}  {{ date|date:'d-m-Y h:i a' }}"; font-size: 9pt; color: #6b7686; }
 }
+html { direction: rtl; font-family: 'Cairo', sans-serif; font-size: 12pt; color: #1f2d3d; line-height: 1.5; }
+body { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+.num { white-space: nowrap; }
+
+/* ---------- header ---------- */
+.head { width: 100%; border-bottom: 2.5px solid #1e347b; padding-bottom: 10px; margin-bottom: 12px; }
+.head td { vertical-align: middle; padding: 0; }
+.head .shop { width: 38%; }
+.head .shop .name { font-size: 25pt; font-weight: bold; color: #1e347b; line-height: 1.2; }
+.head .shop .type { font-size: 13pt; color: #b5493b; font-weight: bold; }
+.head .shop .addr { font-size: 11pt; color: #44536a; margin-top: 4px; }
+.head .shop .addr img { width: 14px; height: 14px; vertical-align: -2px; margin-left: 4px; }
+.head .badge { width: 28%; text-align: center; }
+.head .badge .box { display: inline-block; border: 2px solid #1e347b; border-radius: 12px; padding: 6px 22px; background: #f3f6fd; }
+.head .badge .title { font-size: 15pt; font-weight: bold; color: #1e347b; }
+.head .badge .no { font-size: 12pt; color: #44536a; }
+.head .badge .no b { color: #b5493b; font-size: 14pt; }
+.head .contact { width: 34%; text-align: left; font-size: 11pt; color: #44536a; }
+.head .contact .manage { color: #b5493b; font-weight: bold; font-size: 12pt; }
+.head .contact img.icon { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.head .contact img.qr { width: 62px; height: 62px; margin-top: 4px; }
+
+/* ---------- invoice info ---------- */
+.info { width: 100%; margin: 4px 0 12px; }
+.info td { padding: 6px 12px; background: #f4f6fa; font-size: 13pt; }
+.info td.date { width: 30%; border-radius: 0 8px 8px 0; }
+.info td.party { border-radius: 8px 0 0 8px; }
+.info b { color: #1e347b; }
+
+/* ---------- items ---------- */
+table.items { margin-top: 4px; }
+table.items th { background: #1e347b; color: #fff; font-size: 11.5pt; font-weight: bold; padding: 7px 6px; text-align: center; border: 1px solid #1e347b; }
+table.items th:first-child { border-radius: 0 8px 0 0; }
+table.items th:last-child { border-radius: 8px 0 0 0; }
+table.items td { padding: 6px 6px; text-align: center; border: 1px solid #d9dfea; font-size: 12pt; }
+table.items td.name { text-align: right; font-weight: bold; }
+table.items tbody tr:nth-child(even) td { background: #f7f9fd; }
+table.items tr { page-break-inside: avoid; }
+table.items thead { display: table-header-group; }
+.after { display: block; font-size: 9pt; color: #6b7686; font-weight: normal; }
+.counts { margin: 8px 0 12px; font-size: 12pt; }
+.counts span { display: inline-block; border: 1.5px dashed #1a7a60; border-radius: 8px; padding: 3px 14px; margin-left: 8px; color: #14213d; font-weight: bold; }
+
+/* ---------- totals ---------- */
+.keep { page-break-inside: avoid; }
+table.totals { width: 9.6cm; margin-right: auto; margin-left: 0; }
+table.totals td { padding: 5px 10px; border-bottom: 1px solid #e3e8f1; font-size: 12.5pt; }
+table.totals td.lbl { color: #44536a; }
+table.totals td.val { text-align: left; font-weight: bold; white-space: nowrap; }
+table.totals tr.strong td { border-top: 2px solid #1e347b; border-bottom: 0; font-size: 13.5pt; }
+table.totals tr.final td { background: #1e347b; color: #fff; font-size: 14pt; padding: 8px 10px; border: 0; }
+table.totals tr.final td.lbl { color: #fff; border-radius: 0 8px 8px 0; }
+table.totals tr.final td.val { border-radius: 8px 0 0 8px; }
+
+.policy { border: 1px dashed #55627a; border-radius: 8px; padding: 6px; text-align: center; font-size: 12pt; margin-top: 22px; }
+.sign { width: 100%; margin-top: 34px; }
+.sign td { width: 50%; text-align: center; padding-top: 6px; font-size: 11pt; color: #44536a; }
+.sign td span { display: inline-block; width: 70%; border-top: 1px solid #8a94a6; padding-top: 4px; }
 </style>
 </head>
-
 <body>
 
-<div style="margin-top: -100px">
-    <table class="headname">
-        <tr>
-            <td style="border: none; padding-top: 25px">
-                <h2 style="margin-top: 60px; margin-left:-70px; color: indianred"> إدارة: {{ shop_setting.manage }} </h2>
-                <h3 style="margin-top: -20px; margin-left:-60px; color: #1e347b">{{ shop_setting.phone }}
-                    <img src="{{ telephone_icon }}" style="margin-left: 5px" width="15px" height="15px">
-{#                    <img src="{% static 'assets/images/telephone-call.png' %}" style="margin-left: 5px" width="15px" height="15px">#}
-                </h3>
-                {% if shop_setting.phone2 %}
-                <h3 style="margin-top: -20px; margin-left:-60px; color: #1e347b">{{ shop_setting.phone2 }}
-                    <img src="{{ telephone_icon }}" style="margin-left: 5px" width="15px" height="15px">
-{#                    <img src="{% static 'assets/images/telephone-call.png' %}" style="margin-left: 5px" width="15px" height="15px">#}
-                </h3>
-                {% endif %}
-            </td>
-            <td style="border: none; padding-top: 25px">
-                <h2 style="border: 2px solid green; border-radius: 10px; padding: 5px; background-color: white; margin-top: 65px;">
-                {% if invoice.invoice_type == 1 or invoice.invoice_type == 3 %}
-                فاتورة مبيعات
-                {% elif invoice.invoice_type == 2 %}
-                فاتورة مرتجع مبيعات
-                {% endif %}
-                <br>
-                No: <span style="color: green">{{ invoice.id }}</span>
-                </h2>
-            </td>
-            <td style="border: none; padding-top: 25px">
-                <h2 style="margin-right:-70px; color: darkred" id="shop_name">{{ shop_setting.name }}</h2>
-                <h2 style="margin-top: -5px; margin-right:-70px; color: indianred">{{ shop_setting.type }}</h2>
-                <h2 style="margin-top: -30px; margin-right:-70px">
-                    <span style="color: #1e347b">ـــــــــــــ</span>
-                    <span style="margin-left: -7px; color: indianred">ـــــــــــــ</span>
-                </h2>
-                <h3 style="margin-top: -25px; margin-right:-70px; color: #1e347b">{{ shop_setting.address }}
-                    <img src="{{ gps_icon }}" style="margin-left: 5px; margin-bottom: -2px" width="22px" height="22px">
-{#                    <img src="{% static 'assets/images/gps.png' %}" style="margin-left: 5px; margin-bottom: -2px" width="22px" height="22px"> #}
-                </h3>
-            </td>
-        </tr>
-    </table>
-</div>
-<div style="width: 100%; height: 20px; border-bottom: 2px solid black; text-align: center; margin-top: -15px">
-  <span style="font-size: 40px; margin-right: 100%">
-    <img style = "width: 65px; height: 65px; margin-top: -12px" src = "data:image/png;base64,{% qrcode shop_setting.geo_site %}">
-  </span>
-</div>
-<br>
-<div>
-<div style="text-align: right; margin-right: -50px; margin-bottom: 20px; font-size: 20px">
-    <span>
-    تحريرا في/
-        {{ invoice.date|date:'d-m-Y' }}
-    </span>
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <span>
-        المطلوب من
-        {% if invoice.seller %}
-        التاجر
-        {% else %}
-        العميل
-        {% endif %}
-        /
-        {% if invoice.seller %}
-        {{ invoice.seller.name }}
-        {% else %}
-        {{ invoice.customer }}
-        {% endif %}
-    </span>
-</div>
-
-<table class="prods">
-<thead>
-<tr style="background-color: white; color: black">
-<td>
-    الإجمالي
-    {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
-    || بعد الخصم
-    {% endif %}
-</td>
-<td>
-    سعر الوحدة
-    {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
-    || بعد الخصم
-    {% endif %}
-</td>
-<td>الوحدة
-</td>
-<td>الكمية
-</td>
-<td>عدد الشكاير
-</td>
-<td>الصنف
-</td>
-<td>م
-</td>
-</tr> </thead> <tbody> {% for item in invoice_items %}
-<tr>
-<td>
-{#    {% profit_decimal item.total_price as num %} {{ num }}#}
-    {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
-      {% with discount_factor=100|sub:inv_desc|default:0 %}
-        {{ item.total_price|mul:discount_factor|div:100|floatformat:2 }}
-      {% endwith %}
-    ||
-    {% endif %}
-    {{ item.total_price|floatformat:2 }}
-</td>
-<td>
-{#    {% profit_decimal item.unit_price as num %} {{ num|mul:item.unit }}#}
-    {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
-    {% with item_unit_price=item.unit_price|mul:item.unit %}
-        {% with discount_factor=100|sub:inv_desc|default:0 %}
-          {{ item_unit_price|mul:discount_factor|div:100|floatformat:2 }}
-        {% endwith %}
-    {% endwith %}
-    ||
-    {% endif %}
-    {{ item.unit_price|mul:item.unit|floatformat:2 }}
-</td>
-<td> {{ item.get_unit_display }}
-</td>
-<td>
-    {{ item.quantity|floatformat:0 }}
-</td>
-<td> {{ item.sack_count|floatformat:0 }}
-</td>
-<td> {{ item.item.name }}
-</td>
-<td> {{ forloop.counter }}
-</td>
-</tr> {% endfor %}
-<tr>
-    <td style="border: none"></td>
-    <td style="border: none"></td>
-    <td style="border: none"></td>
-    <td style="border: 1px dashed green">{{ quantity|floatformat:0 }} قطعة</td>
-    <td style="border: 1px dashed green">{{ sack_count|floatformat:0 }} شكاير</td>
-    <td style="border: 1px dashed green">{{ count_product|floatformat:0 }} صنف</td>
-    <td style="border: none"></td>
-</tr>
-</tbody>
+<table class="head">
+    <tr>
+        <td class="shop">
+            <div class="name">{{ shop_setting.name }}</div>
+            <div class="type">{{ shop_setting.type }}</div>
+            <div class="addr">{% if gps_icon %}<img src="{{ gps_icon }}" alt="">{% endif %}{{ shop_setting.address }}</div>
+        </td>
+        <td class="badge">
+            <div class="box">
+                <div class="title">{% if invoice.invoice_type == 1 or invoice.invoice_type == 3 %}فاتورة مبيعات{% elif invoice.invoice_type == 2 %}فاتورة مرتجع مبيعات{% endif %}</div>
+                <div class="no">No: <b>{{ invoice.id }}</b></div>
+            </div>
+        </td>
+        <td class="contact">
+            <div class="manage">إدارة: {{ shop_setting.manage }}</div>
+            <div>{{ shop_setting.phone }}{% if telephone_icon %}<img class="icon" src="{{ telephone_icon }}" alt="">{% endif %}</div>
+            {% if shop_setting.phone2 %}<div>{{ shop_setting.phone2 }}{% if telephone_icon %}<img class="icon" src="{{ telephone_icon }}" alt="">{% endif %}</div>{% endif %}
+            {% if shop_setting.geo_site %}<img class="qr" src="data:image/png;base64,{% qrcode shop_setting.geo_site %}" alt="">{% endif %}
+        </td>
+    </tr>
 </table>
 
-<br>
-<table class="prods">
-<tr style="background-color:transparent">
-<td style="background-color:white; color: black; border: none">
-{#    {% profit_decimal invoice.total as num %} {{ num }}#}
-    {{ invoice.total|floatformat:2 }}
-    &nbsp;&nbsp;&nbsp;
-</td>
-<td style="background-color:white; color: black; border: none">
-    اجمالي الفاتورة
-</td>
-</tr>
+<table class="info">
+    <tr>
+        <td class="date">تحريرا في / <b>{{ invoice.date|date:'d-m-Y' }}</b></td>
+        <td class="party">المطلوب من {% if invoice.seller %}التاجر{% else %}العميل{% endif %} / <b>{% if invoice.seller %}{{ invoice.seller.name }}{% else %}{{ invoice.customer }}{% endif %}</b></td>
+    </tr>
+</table>
 
-<tr style="background-color:transparent">
-<td style="background-color:white; color: black; border: none">
-{#    {% profit_decimal invoice.discount as num %} {{ num }}#}
+<table class="items">
+    <thead>
+        <tr>
+            <th style="width: 6%">م</th>
+            <th>الصنف</th>
+            <th style="width: 11%">عدد الشكاير</th>
+            <th style="width: 11%">الكمية</th>
+            <th style="width: 11%">الوحدة</th>
+            <th style="width: 17%">سعر الوحدة</th>
+            <th style="width: 18%">الإجمالي</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in invoice_items %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td class="name">{{ item.item.name }}</td>
+            <td>{{ item.sack_count|floatformat:0 }}</td>
+            <td>{{ item.quantity|floatformat:0 }}</td>
+            <td>{{ item.get_unit_display }}</td>
+            <td class="num">
+                {{ item.unit_price|mul:item.unit|floatformat:2|intcomma }}
+                {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
+                {% with item_unit_price=item.unit_price|mul:item.unit %}{% with discount_factor=100|sub:inv_desc|default:0 %}
+                <span class="after">بعد الخصم: {{ item_unit_price|mul:discount_factor|div:100|floatformat:2|intcomma }}</span>
+                {% endwith %}{% endwith %}
+                {% endif %}
+            </td>
+            <td class="num">
+                <b>{{ item.total_price|floatformat:2|intcomma }}</b>
+                {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
+                {% with discount_factor=100|sub:inv_desc|default:0 %}
+                <span class="after">بعد الخصم: {{ item.total_price|mul:discount_factor|div:100|floatformat:2|intcomma }}</span>
+                {% endwith %}
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<div class="counts">
+    <span>{{ count_product|floatformat:0 }} صنف</span>
+    <span>{{ quantity|floatformat:0 }} قطعة</span>
+</div>
+
+<div class="keep">
+<table class="totals">
+    <tr><td class="lbl">اجمالي الفاتورة</td><td class="val">{{ invoice.total|floatformat:2|intcomma }}</td></tr>
+    <tr><td class="lbl">قيمة الخصم {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}(%{{ inv_desc|floatformat:2 }}){% endif %}</td>
+        <td class="val">{{ invoice.discount|floatformat:2|intcomma }} －</td></tr>
+    <tr class="strong"><td class="lbl">صافي الفاتورة</td><td class="val">{{ invoice.total|sub:invoice.discount|floatformat:2|intcomma }}</td></tr>
     {% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
-    (%{{ inv_desc|floatformat:2 }})
+    <tr><td class="lbl">حساب قديم {% if invoice.old_value < 0 %}للتاجر{% elif invoice.old_value > 0 %}علي التاجر{% endif %}</td>
+        <td class="val">{% if invoice.old_value < 0 %}{{ invoice.old_value|mul:-1|floatformat:2|intcomma }} －{% elif invoice.old_value > 0 %}{{ invoice.old_value|floatformat:2|intcomma }} ＋{% else %}{{ invoice.old_value|floatformat:2|intcomma }} ＋{% endif %}</td></tr>
+    {% if invoice.invoice_type == 1 %}
+    <tr class="strong"><td class="lbl">اجمالي الحساب</td><td class="val">{{ invoice.total|sub:invoice.discount|add:invoice.old_value|floatformat:2|intcomma }}</td></tr>
+    <tr><td class="lbl">قيمة مدفوعة</td><td class="val">{{ invoice.paid_value|floatformat:2|intcomma }} －</td></tr>
     {% endif %}
-    {{ invoice.discount|floatformat:2 }}
-    －
-</td>
-<td style="background-color:white; color: black; border: none">
-    قيمة الخصم
-</td>
-</tr>
-
-<tr style="background-color:transparent">
-<td style="background-color:white; color: black; border-left: none; border-bottom: none; border-right: none">
-{#    {% profit_decimal invoice.total|sub:invoice.discount as num %} {{ num }}#}
-    {{ invoice.total|sub:invoice.discount|floatformat:2 }}
-    &nbsp;&nbsp;&nbsp;
-</td>
-<td style="background-color:white; color: black; border-left: none; border-bottom: none; border-right: none">
-    صافي الفاتورة
-</td>
-</tr>
-
-{% if invoice.invoice_type == 1 or invoice.invoice_type == 2 %}
-<tr style="background-color:transparent">
-<td style="background-color:white; color: black; border: none">
-{#    {% profit_decimal invoice.old_value as num %}#}
-    {% if invoice.old_value < 0 %}
-{#    {{ num|mul:-1 }}#}
-    {{ invoice.old_value|mul:-1|floatformat:2 }}
-        －
-    {% elif invoice.old_value > 0 %}
-{#    {{ num }}#}
-    {{ invoice.old_value|floatformat:2 }}
-        ＋
-    {% else %}
-{#    {{ num }}#}
-    {{ invoice.old_value|floatformat:2 }}
-        ＋
+    <tr class="final"><td class="lbl">الحساب الحالي</td>
+        <td class="val">{% if invoice.overall < 0 %}{{ invoice.overall|mul:-1|floatformat:2|intcomma }} للتاجر{% elif invoice.overall > 0 %}{{ invoice.overall|floatformat:2|intcomma }} علي التاجر{% else %}{{ invoice.overall|floatformat:2|intcomma }}{% endif %}</td></tr>
     {% endif %}
-</td>
-<td style="background-color:white; color: black; border: none">
-    حساب قديم
-{#    {% profit_decimal invoice.old_value as num %}#}
-    {% if invoice.old_value < 0 %}
-    للتاجر
-    {% elif invoice.old_value > 0 %}
-    علي التاجر
-    {% else %}
-    {% endif %}
-</td>
-</tr>
-
-{% if invoice.invoice_type == 1 %}
-<tr style="background-color:transparent">
-<td style="background-color:white; color: black; border-left: none; border-bottom: none; border-right: none">
-{#    {% profit_decimal invoice.total|sub:invoice.discount|add:invoice.old_value as num %} {{ num }}#}
-    {{ invoice.total|sub:invoice.discount|add:invoice.old_value|floatformat:2 }}
-    &nbsp;&nbsp;&nbsp;
-</td>
-<td style="background-color:white; color: black; border-left: none; border-bottom: none; border-right: none">
-    اجمالي الحساب
-</td>
-</tr>
-
-{#<tr style="background-color:transparent">#}
-{#<td style="background-color:white; color: black; border: none">#}
-{#    {% profit_decimal invoice.return_value as num %} {{ num }}#}
-{#    {{ invoice.return_value|floatformat:2 }}#}
-{#    －#}
-{#</td>#}
-{#<td style="background-color:white; color: black; border: none">#}
-{#    قيمة مرتجع#}
-{#</td>#}
-{#</tr>#}
-
-<tr style="background-color:transparent">
-<td style="background-color:white; color: black; border: none">
-{#    {% profit_decimal invoice.paid_value as num %} {{ num }}#}
-    {{ invoice.paid_value|floatformat:2 }}
-    －
-</td>
-<td style="background-color:white; color: black; border: none">
-    قيمة مدفوعة
-</td>
-</tr>
-{% endif %}
-
-<tr style="background-color:transparent">
-<td style="background-color:white; padding: 10px; color: black; border-left: none; border-bottom: none; border-right: none">
-    <span style="background-color: green; padding: 5px; color: white">
-{#        {% profit_decimal invoice.overall as num %}#}
-        {% if invoice.overall < 0 %}
-{#        {{ num|mul:-1 }} للتاجر#}
-        {{ invoice.overall|mul:-1|floatformat:2 }} للتاجر
-        {% elif invoice.overall > 0 %}
-{#        {{ num }} علي التاجر#}
-        {{ invoice.overall|floatformat:2 }} علي التاجر
-        {% else %}
-{#        {{ num }}#}
-        {{ invoice.overall|floatformat:2 }}
-        {% endif %}
-    </span>
-    &nbsp;&nbsp;&nbsp;
-</td>
-<td style="background-color:white; padding: 10px; color: black; border-left: none; border-bottom: none; border-right: none">
-    الحساب الحالي
-</td>
-</tr>
-{% endif %}
-
 </table>
 
 {% if invoice.invoice_type == 1 or invoice.invoice_type == 3 %}
 {% if settings_info and settings_info.invoice_max_days_bool %}
-<div style="
-    border: 1px dashed black;
-    padding: 5px;
-    text-align: center;
-    font-size: 18px;
-    margin-top: 50px;
-    page-break-inside: avoid;
-">
+<div class="policy">
     {% if settings_info.invoice_max_days > 0 %}
     الإستبدال والإسترجاع خلال فترة
-    {% if settings_info.invoice_max_days == 1 %}
-    يوم واحد فقط
-    {% elif settings_info.invoice_max_days == 2 %}
-    يومين
-    {% elif settings_info.invoice_max_days >= 3 and settings_info.invoice_max_days <= 10 %}
-    {{ settings_info.invoice_max_days }}
-    أيام
-    {% else %}
-    {{ settings_info.invoice_max_days }}
-    يوم
-    {% endif %}
+    {% if settings_info.invoice_max_days == 1 %}يوم واحد فقط{% elif settings_info.invoice_max_days == 2 %}يومين{% elif settings_info.invoice_max_days >= 3 and settings_info.invoice_max_days <= 10 %}{{ settings_info.invoice_max_days }} أيام{% else %}{{ settings_info.invoice_max_days }} يوم{% endif %}
     من تاريخ الفاتورة.
     {% else %}
     لايوجد إستبدال أو إسترجاع للفاتورة.
@@ -323,6 +181,10 @@
 {% endif %}
 {% endif %}
 
+<table class="sign">
+    <tr><td><span>توقيع المستلم</span></td><td><span>توقيع المسئول</span></td></tr>
+</table>
 </div>
+
 </body>
 </html>
