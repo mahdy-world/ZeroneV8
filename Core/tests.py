@@ -604,13 +604,15 @@ class InvoiceDesignTests(TestCase):
     def test_adding_an_item_by_ajax_still_works(self):
         from Invoices.models import InvoiceItem
         r = self.client.post(reverse('Invoices:AddProductInvoice', args=[self.open.pk]),
-                             {'item': self.prod.pk, 'unit_price': '12.5', 'quantity': '4', 'unit': '12',
-                              'total_price': '600'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+                             {'item': self.prod.pk, 'unit_price': '12.5', 'quantity': '4', 'sack_count': '2.5',
+                              'unit': '12', 'total_price': '600'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertEqual(r.status_code, 200)
         data = r.json()
         self.assertTrue(data['success'])
         self.assertEqual(data['total_price'], 600.0)                         # 4 dozen * 12 * 12.5
         self.assertEqual(data['count_product'], 2)
+        self.assertEqual(data['sack_count'], 2.5)
+        self.assertEqual(data['total_sacks'], 3.5)                           # the existing line (default 1) + 2.5
         self.assertEqual(InvoiceItem.objects.filter(invoice=self.open).count(), 2)
 
     # ------------------------------------------------------------ printing
@@ -662,3 +664,92 @@ class InvoiceDesignTests(TestCase):
         self.assertGreater(len(pages), 1)                                    # long invoices flow onto more pages
         SystemInformation.objects.all().delete()                              # no shop settings at all
         self.pdf(self.temp)
+
+
+class SackCountTests(TestCase):
+    """InvoiceItem.sack_count (عدد الشكاير): entered, edited, summed, shown and printed."""
+
+    def setUp(self):
+        from Core.models import SystemInformation
+        from Invoices.models import InvoiceItem
+        from Products.models import Product, ProductSellers
+        self.admin = User.objects.create_superuser('a', 'a@a.com', 'p')
+        self.info = SystemInformation.objects.create()
+        self.seller = ProductSellers.objects.create(name='تاجر', phone='0100', initial_balance_debit=0, initial_balance_type=1)
+        self.prod = Product.objects.create(name='تيشيرت', quantity=0)
+        self.today = date.today()
+        self.inv = Invoice.objects.create(date=self.today, invoice_type=1, seller=self.seller, customer='x', total=0)
+        self.line = InvoiceItem.objects.create(invoice=self.inv, item=self.prod, quantity=10, unit=1, unit_price=45,
+                                               sack_count=4, date=self.today)
+        InvoiceItem.objects.filter(pk=self.line.pk).update(total_price=450)
+        self.client.post(reverse('Auth:login'), {'username': 'a', 'password': 'p', 'year': str(self.today.year)})
+
+    def tearDown(self):
+        set_year(None)
+
+    def post_item(self, sacks, **kw):
+        data = {'item': self.prod.pk, 'unit_price': '10', 'quantity': '2', 'unit': '1', 'total_price': '20'}
+        if sacks is not None:
+            data['sack_count'] = sacks
+        data.update(kw)
+        return self.client.post(reverse('Invoices:AddProductInvoice', args=[self.inv.pk]), data,
+                                HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+
+    def test_model_default_is_one_sack(self):
+        from Invoices.models import InvoiceItem
+        item = InvoiceItem.objects.create(invoice=self.inv, item=self.prod, quantity=1, unit=1, date=self.today)
+        self.assertEqual(item.sack_count, 1.0)
+
+    def test_add_sums_the_sacks_and_accepts_fractions(self):
+        r = self.post_item('1.5')
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertEqual((data['sack_count'], data['total_sacks']), (1.5, 5.5))    # 4 + 1.5
+        # the field is required by the form (the page always sends it) and cannot be negative
+        self.assertEqual(self.post_item(None).status_code, 400)
+        self.assertEqual(self.post_item('-1').status_code, 400)
+
+    def test_edit_form_and_update_recalculate_the_sacks(self):
+        from Invoices.models import InvoiceItem
+        url = reverse('Invoices:InvoiceProductsUpdate', args=[self.line.pk, self.inv.pk])
+        page = self.client.get(url)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('name="sack_count"', page.content.decode())
+        r = self.client.post(url, {'item': self.prod.pk, 'unit_price': '45', 'quantity': '10', 'sack_count': '7',
+                                   'unit': '1', 'total_price': '450'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertEqual((data['sack_count'], data['total_sacks']), (7.0, 7.0))
+        self.assertEqual(InvoiceItem.objects.get(pk=self.line.pk).sack_count, 7.0)
+
+    def test_delete_returns_the_remaining_sacks(self):
+        from Invoices.models import InvoiceItem
+        self.post_item('2')
+        second = InvoiceItem.objects.exclude(pk=self.line.pk).get()
+        r = self.client.post(reverse('Invoices:InvoiceProductsDelete', args=[second.pk, self.inv.pk]),
+                             HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json().get('total_sacks'), 4.0)
+
+    def test_invoice_page_shows_the_column_field_and_card(self):
+        body = self.client.get(reverse('Invoices:InvoiceDetail', args=[self.inv.pk])).content.decode()
+        for marker in ('id="sack_count"', 'عدد الشكاير', 'اجمالي الشكاير', 'id="total_sacks_display"',
+                       '4 شكارة', 'fmtSack(response.sack_count)'):
+            self.assertIn(marker, body)
+        # saved invoices still show the numbers (no add form)
+        Invoice.all_years.filter(pk=self.inv.pk).update(saved=True)
+        body = self.client.get(reverse('Invoices:InvoiceDetail', args=[self.inv.pk])).content.decode()
+        self.assertNotIn('id="addProductForm"', body)
+        self.assertIn('4 شكارة', body)
+
+    def test_printed_invoice_has_the_sacks_column_and_total(self):
+        from django.template.loader import render_to_string
+        html = render_to_string('Invoices/print_main_invoice.html', {
+            'date': __import__('datetime').datetime.now(), 'user': 'a', 'shop_setting': self.info, 'count_product': 1,
+            'quantity': 10, 'total_sacks': 4.0, 'inv_desc': 0, 'settings_info': None, 'invoice': self.inv,
+            'invoice_items': self.inv.invoiceitem_set.all()})
+        self.assertIn('الشكاير', html)
+        self.assertIn('4 شكارة', html)
+        r = self.client.get(reverse('Invoices:PrintInvoice', args=[self.inv.pk]))
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.content.startswith(b'%PDF'))

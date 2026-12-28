@@ -662,6 +662,7 @@ def InvoiceDetail(request, pk):
     #     invoice.save()
     product = InvoiceItem.objects.filter(invoice=invoice).order_by('id')
     count_product = product.count()
+    total_sacks = float(product.aggregate(s=Sum('sack_count')).get('s') or 0.0)
 
     total = product.aggregate(total=Sum('total_price')).get('total')
     quantity1 = product.filter(unit=1).aggregate(quantity=Sum('quantity')).get('quantity')
@@ -709,6 +710,7 @@ def InvoiceDetail(request, pk):
         'action_url': action_url,
         'product': product,
         'count_product': count_product,
+        'total_sacks': total_sacks,
         'total': total,
         'qu': quantity,
         'date': datetime.now().date(),
@@ -748,6 +750,7 @@ def AddProductInvoice(request, pk):
             invoice.save(update_fields=['total'])
 
             count_product = items.count()
+            total_sacks = float(items.aggregate(s=Sum('sack_count'))['s'] or 0.0)
 
             data = {
                 "success": True,
@@ -758,10 +761,12 @@ def AddProductInvoice(request, pk):
                 "quantity": float(qty),
                 "unit_value": unit,
                 "unit_label": obj.get_unit_display(),
+                "sack_count": float(obj.sack_count),
                 "total_price": float(total_price),
                 "count_product": count_product,
                 "total_amount": float(total),
                 "total_quantity": float(total_quantity),
+                "total_sacks": total_sacks,
             }
             return JsonResponse(data)
 
@@ -929,6 +934,7 @@ class InvoiceProductsUpdate(LoginRequiredMixin, UpdateView):
         quantity2 = items.filter(unit=12).aggregate(quantity=Sum('quantity'))['quantity'] or 0.0
         total_quantity = float(quantity1) + float(quantity2) * 12.0
         count_product = items.count()
+        total_sacks = float(items.aggregate(s=Sum('sack_count'))['s'] or 0.0)
 
         invoice.total = total
         invoice.save(update_fields=['total'])
@@ -941,10 +947,12 @@ class InvoiceProductsUpdate(LoginRequiredMixin, UpdateView):
                 "unit_price": float(unit_price),
                 "quantity": float(qty),
                 "unit_label": obj.get_unit_display(),
+                "sack_count": float(obj.sack_count),
                 "total_price": float(total_price),
                 "count_product": count_product,
                 "total_amount": float(total),
                 "total_quantity": float(total_quantity),
+                "total_sacks": total_sacks,
             }
             return JsonResponse(data)
 
@@ -1010,6 +1018,7 @@ class InvoiceProductsDelete(LoginRequiredMixin, UpdateView):
         q2 = items.filter(unit=12).aggregate(quantity=Sum('quantity'))['quantity'] or 0.0
         total_quantity = q1 + (q2 * 12)
         count_product = items.count()
+        total_sacks = float(items.aggregate(s=Sum('sack_count'))['s'] or 0.0)
 
         if self.request.headers.get("x-requested-with") == "XMLHttpRequest":
             return JsonResponse({
@@ -1018,6 +1027,7 @@ class InvoiceProductsDelete(LoginRequiredMixin, UpdateView):
                 "id": self.kwargs['pk'],
                 "count_product": count_product,
                 "total_quantity": float(total_quantity),
+                "total_sacks": total_sacks,
                 "total_amount": float(total),
                 "item_id": item_id,
                 "item_name": item_name,
@@ -1038,6 +1048,7 @@ def PrintInvoice(request, id):
 
     product = InvoiceItem.objects.filter(invoice=invoice).order_by('id')
     count_product = product.count()
+    total_sacks = float(product.aggregate(s=Sum('sack_count')).get('s') or 0.0)
 
     quantity1 = product.filter(unit=1).aggregate(quantity=Sum('quantity')).get('quantity')
     if quantity1:
@@ -1118,6 +1129,7 @@ def PrintInvoice(request, id):
         'invoice_items': invoice_items,
         'shop_setting': shop_setting,
         'count_product': count_product,
+        'total_sacks': total_sacks,
         'quantity': quantity,
         'telephone_icon': telephone_icon,
         'gps_icon': gps_icon,

@@ -59,7 +59,7 @@
 .inv-actions #unsaveTempBtn{display:flex;flex-direction:column;gap:8px}
 .inv-actions .btn,.inv-actions #unsaveTempBtn a{margin:0 !important;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;height:auto;text-align:center}
 
-.inv-addform{display:grid;grid-template-columns:minmax(180px,2.2fr) repeat(3,minmax(90px,1fr)) minmax(110px,1.2fr) auto;gap:10px;align-items:end;padding:16px 18px;background:#f6f8fc;border-bottom:1px solid var(--line)}
+.inv-addform{display:grid;grid-template-columns:minmax(180px,2.2fr) repeat(4,minmax(86px,1fr)) minmax(110px,1.2fr) auto;gap:10px;align-items:end;padding:16px 18px;background:#f6f8fc;border-bottom:1px solid var(--line)}
 .inv-addform .form-group{margin-bottom:0}
 .inv-addform label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
 .inv-addform .form-control{border-radius:10px;border-color:#dbe2ec;height:38px}
@@ -256,6 +256,7 @@
                                                         <div class="f f-item">{{form.item|as_crispy_field}}</div>
                                                         <div class="f">{{form.unit_price|as_crispy_field}}</div>
                                                         <div class="f">{{form.quantity|as_crispy_field}}</div>
+                                                        <div class="f">{{form.sack_count|as_crispy_field}}</div>
                                                         <div class="f">{{form.unit|as_crispy_field}}</div>
                                                         <div class="f">{{form.total_price|as_crispy_field}}</div>
                                                         <div class="f f-btn"><button type="submit" id="add_prod" class="btn btn-success"><i class="bx bx-plus"></i> اضافة</button></div>
@@ -282,6 +283,7 @@
                                                                         <th>الصنف</th>
                                                                         <th>سعر البيع</th>
                                                                         <th>الكمية</th>
+                                                    <th>عدد الشكاير</th>
                                                                         <th>الوحدة</th>
                                                                         <th>الاجمالي</th>
                                                                         {% if request.user.is_superuser %}
@@ -299,6 +301,7 @@
                                                                             <td>{{x.item}}</td>
                                                                             <td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class='bx bx-dollar'></i> {{ x.unit_price|floatformat:2 }}</span></td>
                                                                             <td>{{x.quantity|floatformat:0}}</td>
+                                                        <td>{{x.sack_count|floatformat:"-2"}}</td>
                                                                             <td>{{x.get_unit_display}}</td>
                                                                             <td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class='bx bx-dollar'></i> {{ x.total_price|floatformat:2 }}</span></td>
                                                                             {% if request.user.is_superuser and not invoice.saved %}
@@ -326,7 +329,7 @@
                         <!-- اجمالي  -->
                         <div class="row">
                             <!-- القطع -->
-                                <div class="col-lg-4 col-md-4">
+                                <div class="col-lg-3 col-md-6">
                                        <div class="card mini-stats-wid">
                                            <div class="card-body">
                                                <div class="media">
@@ -345,7 +348,7 @@
                                        </div>
                                    </div>
                                 <!-- الكمية -->
-                               <div class="col-lg-4 col-md-4">
+                               <div class="col-lg-3 col-md-6">
                                                <div class="card mini-stats-wid">
                                                    <div class="card-body">
                                                        <div class="media">
@@ -371,7 +374,7 @@
                                                </div>
                                </div>
                                <!-- المبلغ -->
-                               <div class="col-lg-4 col-md-4">
+                               <div class="col-lg-3 col-md-6">
                                                <div class="card mini-stats-wid">
                                                    <div class="card-body">
                                                        <div class="media">
@@ -396,6 +399,25 @@
                                                    </div>
                                                </div>
                                </div>
+                               <!-- الشكاير -->
+                               <div class="col-lg-3 col-md-6">
+                                               <div class="card mini-stats-wid">
+                                                   <div class="card-body">
+                                                       <div class="media">
+                                                           <div class="media-body">
+                                                               <p class="text-muted font-weight-bold ">اجمالي الشكاير </p>
+                                                               <h4 class="mb-0" id="total_sacks_display">{{ total_sacks|floatformat:"-2" }} شكارة</h4>
+                                                           </div>
+                                                           <div class="mini-stat-icon avatar-sm rounded-circle bg-primary align-self-center">
+                                                               <span class="avatar-title">
+                                                                   <i class='bx bx-package bx-sm'></i>
+                                                               </span>
+                                                           </div>
+                                                       </div>
+                                                   </div>
+                                               </div>
+                               </div>
+
                        </div>
 
                         {% if invoice.saved %}
@@ -701,6 +723,13 @@ $(document).ready(function(){
     var can_edit = {{ request.user.is_superuser|yesno:"true,false" }};
     var invoice_saved = {{ invoice.saved|yesno:"true,false" }};
 
+    function fmtSack(v){ v = parseFloat(v) || 0; return String(Math.round(v * 100) / 100); }
+    function showTotals(response){
+        $("#count_product_display").text(response.count_product + " صنف");
+        $("#total_quantity_display").text((parseFloat(response.total_quantity) || 0).toFixed(0) + " قطعة");
+        $("#total_sacks_display").text(fmtSack(response.total_sacks) + " شكارة");
+        $("#total_amount_display").text((parseFloat(response.total_amount) || 0).toFixed(2) + " جنية");
+    }
     function showMessage(msg, type="success"){
         var html = '<div class="alert alert-'+ type +' alert-dismissible fade show" role="alert">'
                  + msg
@@ -746,6 +775,7 @@ $(document).ready(function(){
                                  '<td>' + response.item_name + '</td>' +
                                  '<td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> ' + parseFloat(response.unit_price).toFixed(2) + '</span></td>' +
                                  '<td>' + parseFloat(response.quantity).toFixed(0) + '</td>' +
+                                 '<td>' + fmtSack(response.sack_count) + '</td>' +
                                  '<td>' + response.unit_label + '</td>' +
                                  '<td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> ' + parseFloat(response.total_price).toFixed(2) + '</span></td>' +
                                  actionTd +
@@ -756,9 +786,7 @@ $(document).ready(function(){
                     $("#add_prod").prop('disabled', false);
 
                     // تحديث الإحصاءات بدقة
-                    $("#count_product_display").text(response.count_product + " صنف");
-                    $("#total_quantity_display").text((parseFloat(response.total_quantity) || 0).toFixed(0) + " قطعة");
-                    $("#total_amount_display").text((parseFloat(response.total_amount) || 0).toFixed(2) + " جنية");
+                    showTotals(response);
 
                     // ازالة الصنف من select2 (القائمة)
                     $("#item").find("option[value='" + response.item_id + "']").remove();
@@ -771,6 +799,7 @@ $(document).ready(function(){
                     // تفريغ الحقول (إبقاء select / select2 جاهز)
                     $("#unit_price").val('0.0');
                     $("#quantity").val('1.0');
+                    $("#sack_count").val('1.0');
                     $("#unit").val('1');
                     $("#total_price").val('0.0');
 
@@ -870,8 +899,9 @@ $(document).ready(function(){
                             row.find("td:eq(1)").text(response.item_name);
                             row.find("td:eq(2)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.unit_price.toFixed(2) +'</span>');
                             row.find("td:eq(3)").text(response.quantity.toFixed(0));
-                            row.find("td:eq(4)").text(response.unit_label);
-                            row.find("td:eq(5)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.total_price.toFixed(2) +'</span>');
+                            row.find("td:eq(4)").text(fmtSack(response.sack_count));
+                            row.find("td:eq(5)").text(response.unit_label);
+                            row.find("td:eq(6)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.total_price.toFixed(2) +'</span>');
                         }
 
                         $("#saveTempBtn").show();
@@ -881,9 +911,7 @@ $(document).ready(function(){
                     }
 
                     // ✅ تحديث المجاميع في الحالتين
-                    $("#count_product_display").text(response.count_product + " صنف");
-                    $("#total_quantity_display").text((parseFloat(response.total_quantity) || 0).toFixed(0) + " قطعة");
-                    $("#total_amount_display").text((parseFloat(response.total_amount) || 0).toFixed(2) + " جنية");
+                    showTotals(response);
 
                     // ✅ اغلاق المودال
                     $("#action_modal").modal("hide");

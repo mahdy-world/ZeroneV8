@@ -382,14 +382,23 @@ class InvoiceCloseForm(forms.ModelForm):
         }
 
 
-class InvoiceProductsForm(forms.ModelForm):
+class SackCountMixin:
+    """Server-side rule for عدد الشكاير: a number, never negative."""
+    def clean_sack_count(self):
+        value = self.cleaned_data.get('sack_count')
+        if value is not None and value < 0:
+            raise forms.ValidationError('عدد الشكاير لا يمكن أن يكون سالبًا')
+        return value
+
+
+class InvoiceProductsForm(SackCountMixin, forms.ModelForm):
     class Meta:
         model = InvoiceItem
         fields = ['item', 'unit_price', 'quantity', 'sack_count', 'unit', 'total_price']
         widgets = {
             'item': forms.Select(attrs={'class': 'form-control', 'id': 'item'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'quantity'}),
-            'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'id': 'sack_count'}),
+            'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': 'any', 'id': 'sack_count'}),
             'unit': forms.Select(attrs={'class': 'form-control', 'id': 'unit'}),
             'unit_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'unit_price'}),
             'total_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'total_price', 'readonly': 'readonly'}),
@@ -409,14 +418,14 @@ class InvoiceProductsForm(forms.ModelForm):
 #         }
 
 
-class InvoiceProductsFormUpdate(forms.ModelForm):
+class InvoiceProductsFormUpdate(SackCountMixin, forms.ModelForm):
     class Meta:
         model = InvoiceItem
-        fields = ['item', 'unit_price', 'quantity','sack_count', 'unit', 'total_price']
+        fields = ['item', 'unit_price', 'quantity', 'sack_count', 'unit', 'total_price']
         widgets = {
             'item': forms.Select(attrs={'class': 'form-control', 'id': 'item', 'readonly': 'readonly'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'quantity'}),
-            'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'id': 'sack_count'}),
+            'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': 'any', 'id': 'sack_count'}),
             'unit': forms.Select(attrs={'class': 'form-control', 'id': 'unit'}),
             'unit_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'unit_price'}),
             'total_price': forms.HiddenInput(attrs={'class': 'form-control', 'min': '1', 'id': 'total_price', 'readonly': 'readonly'}),

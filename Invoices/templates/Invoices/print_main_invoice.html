@@ -11,7 +11,7 @@
     @bottom-center { content: "♥ شكراً لتعاملكم معنا!"; font-size: 10.5pt; color: #27364b; }
     @bottom-left { content: "{{ user }}  {{ date|date:'d-m-Y h:i a' }}"; font-size: 9pt; color: #6b7686; }
 }
-html { direction: rtl; font-family: 'Cairo', sans-serif; font-size: 12pt; color: #1f2d3d; line-height: 1.5; }
+html { direction: rtl; font-family: 'Amiri', 'Cairo', 'Times New Roman', serif; font-size: 12pt; color: #1f2d3d; line-height: 1.5; }
 body { margin: 0; }
 table { border-collapse: collapse; width: 100%; }
 .num { white-space: nowrap; }
@@ -106,13 +106,13 @@ table.totals tr.final td.val { border-radius: 8px 0 0 8px; }
 <table class="items">
     <thead>
         <tr>
-            <th style="width: 6%">م</th>
+            <th style="width: 5%">م</th>
             <th>الصنف</th>
-            <th style="width: 11%">عدد الشكاير</th>
-            <th style="width: 11%">الكمية</th>
-            <th style="width: 11%">الوحدة</th>
-            <th style="width: 17%">سعر الوحدة</th>
-            <th style="width: 18%">الإجمالي</th>
+            <th style="width: 9%">الكمية</th>
+            <th style="width: 9%">الشكاير</th>
+            <th style="width: 9%">الوحدة</th>
+            <th style="width: 16%">سعر الوحدة</th>
+            <th style="width: 17%">الإجمالي</th>
         </tr>
     </thead>
     <tbody>
@@ -120,8 +120,8 @@ table.totals tr.final td.val { border-radius: 8px 0 0 8px; }
         <tr>
             <td>{{ forloop.counter }}</td>
             <td class="name">{{ item.item.name }}</td>
-            <td>{{ item.sack_count|floatformat:0 }}</td>
             <td>{{ item.quantity|floatformat:0 }}</td>
+            <td>{{ item.sack_count|floatformat:"-2" }}</td>
             <td>{{ item.get_unit_display }}</td>
             <td class="num">
                 {{ item.unit_price|mul:item.unit|floatformat:2|intcomma }}
@@ -147,6 +147,7 @@ table.totals tr.final td.val { border-radius: 8px 0 0 8px; }
 <div class="counts">
     <span>{{ count_product|floatformat:0 }} صنف</span>
     <span>{{ quantity|floatformat:0 }} قطعة</span>
+    <span>{{ total_sacks|floatformat:"-2" }} شكارة</span>
 </div>
 
 <div class="keep">
