@@ -28,7 +28,7 @@
                             {{x.date|date:'Y-m-d'}}</span
                           >
                         </td>
-                        <td>{{x.product}}</td>
+                        <td>{{x.product}}{% if x.color %} - {{x.color.color_name}}{% endif %}</td>
                         <td>{{x.item_count|floatformat:0}}</td>
                         <td>{{x.item_price|floatformat:2}}</td>
                         <td>{{x.total_price|floatformat:2}}</td>

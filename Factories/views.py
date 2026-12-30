@@ -7,10 +7,15 @@ from django.http import HttpResponse, JsonResponse, HttpResponseBadRequest, Http
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.views.generic import *
-from Core.models import SystemInformation
+from Core.models import SystemInformation, Color
 from Treasury.models import Treasury
 from .forms import *
+from .services import return_options, supplier_account
+from ExternalPurchases.services import cheques_for_payments
+from Products import stock
 from django.contrib import messages
 import weasyprint
 from django.template.loader import render_to_string
@@ -1470,44 +1475,43 @@ def FactoryInsideDelete(request):
         return JsonResponse(response)
 
 
+@login_required(login_url='/auth/login/')
 def FactoryReturnedCreate(request):
-    if request.is_ajax():
-        factory_id = request.POST.get('id')
-        factory = Factory.objects.get(id=factory_id)
+    if not request.is_ajax() or request.method != 'POST':
+        return HttpResponseBadRequest()
+    factory = get_object_or_404(Factory, id=request.POST.get('id'))
+    if factory.deleted:
+        return JsonResponse({'msg': 0, 'error': 'المصنع موجود في سلة المهملات'})
 
-        date = request.POST.get('date')
-        product = request.POST.get('returned_product')
-        item_price = request.POST.get('item_price')
-        total_price = request.POST.get('total_price')
-        returned_details = request.POST.get('returned_details')
-        item_count = request.POST.get('item_count')
+    form = RefundForm({
+        'date': request.POST.get('date'),
+        'product': request.POST.get('returned_product'),
+        'color': request.POST.get('returned_color'),
+        'item_count': request.POST.get('item_count'),
+        'item_price': request.POST.get('item_price'),
+        'returned_details': request.POST.get('returned_details'),
+    }, factory=factory)
+    if not form.is_valid() or not form.cleaned_data.get('date'):
+        errors = [e for field in form.errors.values() for e in field]
+        return JsonResponse({'msg': 0, 'error': ' - '.join(errors) or 'اكتب التاريخ'})
 
-        if factory and date and product and item_price and total_price and item_count:
-            if int(item_count) > 0:
-                obj = FactoryReturned()
-                obj.factory = factory
-                obj.date = date
-                obj.admin = request.user
-                obj.product = Product.objects.get(id=product)
-                obj.item_price = item_price
-                obj.total_price = total_price
-                obj.returned_details = returned_details
-                obj.item_count = item_count
-                obj.save()
+    obj = form.save(commit=False)
+    obj.factory = factory
+    obj.admin = request.user
+    obj.total_price = form.cleaned_data['total_price']
+    obj.save()
+    return JsonResponse({'msg': 1})
 
-                if obj:
-                    response = {
-                        'msg': 1
-                    }
-            else:
-                response = {
-                    'msg': 0
-                }
-        else:
-            response = {
-                'msg': 0
-            }
-        return JsonResponse(response)
+
+@login_required(login_url='/auth/login/')
+def factory_return_colors(request, pk):
+    factory = get_object_or_404(Factory, id=pk)
+    item = request.GET.get('item', '')
+    if not item.isdigit():
+        return JsonResponse({'options': []})
+    product = get_object_or_404(Product, id=item)
+    options = return_options(factory, product)
+    return JsonResponse({'options': [{'id': i, 'label': label} for i, label in options]})
 
 
 class FactoryReturnedUpdate(LoginRequiredMixin, UpdateView):
@@ -1524,6 +1528,10 @@ class FactoryReturnedUpdate(LoginRequiredMixin, UpdateView):
         return context
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        if not request.user.is_superuser:
+            raise PermissionDenied
         obj = self.get_object()
 
         if obj.factory.deleted:
@@ -1602,9 +1610,28 @@ class FactoryReturnedUpdate(LoginRequiredMixin, UpdateView):
 
         return super().dispatch(request, *args, **kwargs)
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        line = form.stored
+        # the model of a stored return doesn't change - delete it and add another
+        form.fields['product'].disabled = True
+        options = return_options(line.factory, line.product, keep=line.color_id, own=line)
+        if line.color_id is None and not any(i == '' for i, _ in options):
+            options.insert(0, ('', 'بدون لون'))
+        form.fields['color'].widget.choices = options
+        return form
+
+    def form_invalid(self, form):
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(self.request, error, extra_tags="danger")
+        return HttpResponseRedirect(
+            reverse('Factories:FactoryDetails', kwargs={'pk': form.stored.factory_id}) + '#Returned_factory')
+
     def form_valid(self, form):
         self.object = form.save(commit=False)
         self.object.admin = self.request.user
+        self.object.total_price = form.cleaned_data['total_price']
         self.object.save()
 
         messages.success(self.request, "تم تعديل مرتجع منتجات يوم: " + str(self.object.date) + " للمصنع: " + str(self.object.factory) + " ، بنجاح", extra_tags="success")
@@ -1617,8 +1644,11 @@ class FactoryReturnedUpdate(LoginRequiredMixin, UpdateView):
         )
 
 
+@login_required(login_url='/auth/login/')
 def ReturnedDelete(request):
-    if request.is_ajax():
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    if request.is_ajax() and request.method == 'POST':
         returned_id = request.POST.get('returned_id')
         obj = FactoryReturned.objects.get(id=returned_id)
         obj.delete()
@@ -2402,6 +2432,9 @@ def UpdateFactoryHourPrice(request, pk):
 ############################################################
 
 
+CHEQUE_PAYMENT_MESSAGE = "هذه الدفعة مسجلة من شيك، عدّلها من صفحة الشيك"
+
+
 class SupplierList(LoginRequiredMixin, ListView):
     login_url = '/auth/login/'
     model = Supplier
@@ -2518,6 +2551,9 @@ class SupplierDelete(LoginRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
+        if supplier_account(self.object)[2]:
+            messages.error(self.request, "لا يمكن حذف «%s» وله رصيد غير مسدد" % self.object, extra_tags="danger")
+            return redirect(self.get_success_url())
         if self.object.type == 1:
             messages.success(self.request, " تم حذف المورد: " + str(self.object) + ' ، بشكل مؤقت بنجاح ', extra_tags="success")
         else:
@@ -2603,13 +2639,13 @@ class SupplierSuperDelete(LoginRequiredMixin, UpdateView):
         return redirect(self.get_success_url())
 
 
+@login_required(login_url='/auth/login/')
 def SupplierQuantityDetail(request, pk):
     supplier = Supplier.objects.get(id=pk)
     quantity = SupplierQuantity.objects.filter(supplier=supplier)
     quantity_prods = quantity.values_list('product__name', flat=True).distinct()
 
-    form = SupplierQuantityForm()
-    form.fields['product'].queryset = Product.objects.filter(deleted=False)
+    form = SupplierQuantityForm(supplier=supplier)
 
     action_url = reverse_lazy('Factories:AddSupplierQuantity', kwargs={'pk': supplier.id})
 
@@ -2630,8 +2666,10 @@ def SupplierQuantityDetail(request, pk):
     else:
         system_info = None
 
+    goods, paid, remaining = supplier_account(supplier)
     context = {
         'supplier': supplier,
+        'goods': goods, 'paid': paid, 'remaining': remaining,
         'quantity': quantity,
         'quantity_prods': quantity_prods,
         'form': form,
@@ -2642,18 +2680,41 @@ def SupplierQuantityDetail(request, pk):
     return render(request, 'Supplier/supplier_qunatity.html', context)
 
 
+@login_required(login_url='/auth/login/')
 def AddSupplierQuantity(request, pk):
     supplier = Supplier.objects.get(id=pk)
-    form = SupplierQuantityForm(request.POST or None)
-    if form.is_valid():
+    form = SupplierQuantityForm(request.POST or None, supplier=supplier)
+
+    if supplier.deleted:
+        messages.error(request, "لا يمكن الإضافة: الحساب موجود في سلة المهملات", extra_tags="danger")
+    elif form.is_valid():
         obj = form.save(commit=False)
         obj.supplier = supplier
         obj.admin = request.user
         obj.save()
         messages.success(request, " تم اضافة كمية جديدة بنجاح ", extra_tags="success")
     else:
-        messages.error(request, " حدث خطأ أثناء اضافة الكمية ", extra_tags="danger")
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error, extra_tags="danger")
+
     return redirect('Factories:SupplierQuantity', pk=supplier.id)
+
+
+@login_required(login_url='/auth/login/')
+def supplier_stock(request, pk):
+    """Colours that can be chosen for one product on this supplier's page."""
+    supplier = get_object_or_404(Supplier, id=pk)
+    item = request.GET.get('item', '')
+    if not item.isdigit():
+        return JsonResponse({'options': []})
+    product = get_object_or_404(Product, id=item)
+    if supplier.type == 2:
+        options = stock.stock_options(product)
+    else:
+        options = [('', 'بدون لون')] + list(
+            Color.objects.filter(deleted=False).order_by('color_name').values_list('id', 'color_name'))
+    return JsonResponse({'options': [{'id': i, 'label': label} for i, label in options]})
 
 
 class SupplierQuantityUpdate(LoginRequiredMixin, UpdateView):
@@ -2668,6 +2729,20 @@ class SupplierQuantityUpdate(LoginRequiredMixin, UpdateView):
         context['action_url'] = reverse_lazy('Factories:SupplierQuantityUpdate', kwargs={'pk': self.object.id})
         context['update_op'] = 'SupplierQuantityUpdate'
         return context
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        line = form.stored
+        if form.supplier.type == 2 and line.product:
+            form.fields['product'].queryset = Product.objects.filter(id=line.product_id)
+            form.fields['color'].widget.choices = stock.stock_options(line.product, keep=line.color_id, own=line)
+        return form
+
+    def form_invalid(self, form):
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(self.request, error, extra_tags="danger")
+        return redirect('Factories:SupplierQuantity', pk=form.supplier.id)
 
     def dispatch(self, request, *args, **kwargs):
         obj = self.get_object()
@@ -2796,7 +2871,10 @@ class SupplierQuantityUpdate(LoginRequiredMixin, UpdateView):
         )
 
 
+@login_required(login_url='/auth/login/')
 def DelSupplierQuantity(request, pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     quant = SupplierQuantity.objects.get(id=pk)
     id = quant.supplier.id
     messages.success(request, "تم حذف كمية: " + str(quant.supplier.get_type_display()) + ': ' + str(quant.supplier) + " ، بنجاح", extra_tags="success")
@@ -2804,6 +2882,7 @@ def DelSupplierQuantity(request, pk):
     return redirect('Factories:SupplierQuantity', pk=id)
 
 
+@login_required(login_url='/auth/login/')
 def SupplierPaymentDetail(request, pk):
     supplier = Supplier.objects.get(id=pk)
     payment = SupplierPayment.objects.filter(supplier=supplier)
@@ -2829,9 +2908,15 @@ def SupplierPaymentDetail(request, pk):
     else:
         system_info = None
 
+    by_cheque = cheques_for_payments([p.pk for p in payment], SupplierPayment)
+    for row in payment:
+        row.cheque = by_cheque.get(row.pk)
+
+    goods, paid, remaining = supplier_account(supplier)
     context = {
         'supplier': supplier,
         'payment': payment,
+        'goods': goods, 'paid': paid, 'remaining': remaining,
         'form': form,
         'action_url': action_url,
         'system_info': system_info,
@@ -2840,6 +2925,7 @@ def SupplierPaymentDetail(request, pk):
     return render(request, 'Supplier/supplier_payment.html', context)
 
 
+@login_required(login_url='/auth/login/')
 def AddSupplierPayment(request, pk):
     supplier = Supplier.objects.get(id=pk)
     form = SupplierPaymentForm(request.POST or None)
@@ -2947,6 +3033,9 @@ class SupplierPaymentUpdate(LoginRequiredMixin, UpdateView):
                 </div>
                 """)
 
+        elif cheques_for_payments([obj.pk], SupplierPayment):
+            messages.error(request, CHEQUE_PAYMENT_MESSAGE, extra_tags="danger")
+            return redirect('Factories:SupplierPayment', pk=obj.supplier_id)
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
@@ -2998,9 +3087,15 @@ class SupplierPaymentUpdate(LoginRequiredMixin, UpdateView):
         )
 
 
+@login_required(login_url='/auth/login/')
 def DelSupplierPayment(request, pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     pay = SupplierPayment.objects.get(id=pk)
     id = pay.supplier.id
+    if cheques_for_payments([pay.pk], SupplierPayment):
+        messages.error(request, CHEQUE_PAYMENT_MESSAGE, extra_tags="danger")
+        return redirect('Factories:SupplierPayment', pk=id)
     try:
         messages.success(
             request, "تم حذف دفعة: " + str(pay.supplier.get_type_display()) + ': ' + str(pay.supplier) + " ، بنجاح",
@@ -3014,6 +3109,7 @@ def DelSupplierPayment(request, pk):
     return redirect('Factories:SupplierPayment', pk=id)
 
 
+@login_required(login_url='/auth/login/')
 def PrintSupplierAll(request, pk):
     supplier = Supplier.objects.get(id=pk)
     system_info = SystemInformation.objects.all()

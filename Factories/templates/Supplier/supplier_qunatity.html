@@ -65,114 +65,72 @@ table.dataTable thead .sorting_desc_disabled {
     <div class="main-content">
 
       <div class="page-content">
-          <div class="container-fluid">
-
-                <div class="row">
-                    <div class="col-12"> {% if messages %}
-                        {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show text-center" role="alert">
-                            <i class="mdi mdi-check-all mr-2"></i>
-                            {{ message|safe }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">×</span>
-                            </button>
-                        </div>
-                        {% endfor %}
-
-
-                      {% endif %}
-                    </div>
-
-                </div>
-
+<div class="container-fluid pp-scope sup-scope pp-tone-{% if supplier.type == 1 %}teal{% else %}violet{% endif %}">
+{% include "components/_people_style.html" %}
+<style>
+.sup-scope .sup-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.sup-scope .sup-kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.sup-scope .sup-kpis .main{background:var(--bg);border-color:var(--fg)}
+.sup-scope .sup-kpis small{display:block;color:var(--muted);font-size:12px}
+.sup-scope .sup-kpis b{font-size:20px;color:var(--ink)}
+.sup-scope .sup-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.sup-scope .sup-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.sup-scope .sup-add .wide{grid-column:span 2;min-width:0}
+.sup-scope .sup-add .form-group{margin:0}
+.sup-scope .sup-add .form-control{border-radius:10px;height:38px}
+.sup-scope .sup-add .pp-btn{justify-content:center;height:38px}
+.sup-scope .sup-card .thead-light th{border:0}
+@media (max-width:575px){.sup-scope .sup-add .wide{grid-column:1 / -1}}
+</style>
                 <div class="row">
                     <div class="col-12">
-                        <div class="page-title-box d-flex align-items-center justify-content-between">
-
-                            <h3 class="mb-0 ">
-                                {% if supplier.type == 1 %}
-                                كميات المورد: {{ supplier.name }}
-                                {% elif supplier.type == 2 %}
-                                كميات المستورد: {{ supplier.name }}
-                                {% endif %}
-                            </h3>
-
-                            <div class="page-title-right">
-                                <ol class="breadcrumb m-0">
-                                    <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-                                    {% if supplier.deleted == 0 %}
-                                    <li class="breadcrumb-item"><a href="{% url 'Factories:SupplierList' supplier.type %}">قائمة
-                                    {% if supplier.type == 1 %}
-                                        الموردين
-                                    {% else %}
-                                        المستوردين
-                                    {% endif %}
-                                    </a></li>
-                                    {% else %}
-                                    <li class="breadcrumb-item"><a href="{% url 'Factories:SupplierTrashList' supplier.type %}">قائمة
-                                    {% if supplier.type == 1 %}
-                                        الموردين
-                                    {% else %}
-                                        المستوردين
-                                    {% endif %}
-                                    المحذوفة
-                                    </a></li>
-                                    {% endif %}
-
-                                    <li class="breadcrumb-item active">
-                                        {% if supplier.type == 1 %}
-                                        كميات المورد: {{ supplier.name }}
-                                        {% elif supplier.type == 2 %}
-                                        كميات المستورد: {{ supplier.name }}
-                                        {% endif %}
-                                    </li>
-                                </ol>
-                            </div>
-
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show text-center" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                         </div>
+                    {% endfor %}
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-lg-12">
+                <div class="page-title-box d-flex align-items-center justify-content-between">
+                    <h4 class="mb-0">كميات {% if supplier.type == 1 %}المورد{% else %}المستورد{% endif %}: {{ supplier.name }}</h4>
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+                            <li class="breadcrumb-item"><a href="{% if supplier.deleted %}{% url 'Factories:SupplierTrashList' supplier.type %}{% else %}{% url 'Factories:SupplierList' supplier.type %}{% endif %}">{% if supplier.type == 1 %}الموردين{% else %}المستوردين{% endif %}</a></li>
+                            <li class="breadcrumb-item active">كميات</li>
+                        </ol>
+                    </div>
+                </div>
 
-                         <div class="card">
-                            <div class="card-body">
-
-                                <div class="tab-pane" id="processing" role="tabpanel">
-                                        <div class="row">
-                                            <div class="col-lg-12">
-                                                    {% if not supplier.deleted %}
-                                                    <div class="table-responsive bg-light">
-                                                        <table class="table table-nowrap mb-0">
-                                                            <thead>
-                                                                <form method="post" action="{{action_url}}">
-                                                                {% csrf_token %}
-                                                                <tr>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">
-                                                                        {{form.date|as_crispy_field}}
-                                                                    </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.product|as_crispy_field}}</th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.product_count|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.product_price|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.total_account|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">
-                                                                        <button style="width: 100%" type="submit" class="btn btn-success">
-                                                                            <i class="fas fa-plus-circle"></i>
-                                                                            اضافة
-                                                                        </button>
-                                                                    </th>
-                                                                </tr>
-                                                                </form>
-                                                            </thead>
-
-                                                        </table>
-                                                    </div>
-                                                    {% endif %}
-
-                                                    <div class="card-body">
-                                                        <br>
-                                                        <div class="row">
+                <div class="sup-kpis">
+                    <div><small>{% if supplier.type == 1 %}قيمة البضاعة المورّدة{% else %}قيمة البضاعة المسحوبة{% endif %}</small><b>{{ goods|floatformat:2 }}</b></div>
+                    <div><small>{% if supplier.type == 1 %}المدفوع له{% else %}المستلم منه{% endif %}</small><b>{{ paid|floatformat:2 }}</b></div>
+                    <div class="main"><small>الباقي</small><b dir="ltr">{{ remaining|floatformat:2 }}</b></div>
+                </div>
+<div class="pp-toolbar"><a class="pp-btn" href="{% url 'Factories:SupplierPayment' supplier.id %}"><i class="bx bx-money"></i> الدفعات</a><a class="pp-btn" href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Factories:PrintSupplierAll' supplier.id %}"><i class="bx bx-printer"></i> كشف حساب</a></div>
+{% if not supplier.deleted %}
+<div class="sup-card">
+<form method="post" action="{{ action_url }}" class="sup-add" autocomplete="off">
+    {% csrf_token %}
+    <div>{{ form.date|as_crispy_field }}</div>
+    <div class="wide">{{ form.product|as_crispy_field }}</div>
+    <div class="wide">
+        <div class="form-group">
+            <label for="color">اللون</label>
+            <select name="color" id="color" class="form-control"><option value="">اختر الموديل أولاً</option></select>
+        </div>
+    </div>
+    <div>{{ form.product_count|as_crispy_field }}</div>
+    <div>{{ form.product_price|as_crispy_field }}</div>
+    <div>{{ form.total_account|as_crispy_field }}</div>
+    <div><button type="submit" class="pp-btn primary w-100"><i class="bx bx-plus"></i> إضافة</button></div>
+</form>
+</div>
+{% endif %}
+<div class="sup-card">
+<div class="row">
                                                             <div class="col-md-4">
                                                                 <div class="form-group sel" >
                                                                     <label>فلترة بالموديل: </label>
@@ -197,8 +155,8 @@ table.dataTable thead .sorting_desc_disabled {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <br>
-                                                        <div class="table-responsive">
+                                                        
+<div class="table-responsive">
                                                             <table class="table table-centered table-nowrap text-center display" id="Quantable" style="width: 100%">
                                                                 <thead class="thead-light">
                                                                     <tr>
@@ -225,7 +183,7 @@ table.dataTable thead .sorting_desc_disabled {
                                                                             {{x.date|date:'Y-m-d'}}
                                                                         </td>
                                                                         <td>
-                                                                            {{x.product}}
+                                                                            {{x.product}}{% if x.color %} - {{ x.color.color_name }}{% endif %}
                                                                         </td>
                                                                         <td>
                                                                             {{x.product_count|floatformat:0}}
@@ -278,19 +236,9 @@ table.dataTable thead .sorting_desc_disabled {
                                                                 </tfoot>
                                                             </table>
                                                         </div>
-                                                    </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                            </div>
-                        </div>
-
-
-                    </div>
-                </div>
-
-                <div class="modal fade" id="DelModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+</div>
+</div>
+<div class="modal fade" id="DelModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
                   <div class="modal-dialog" role="document">
                     <div class="modal-content">
                       <div class="modal-header">
@@ -309,10 +257,8 @@ table.dataTable thead .sorting_desc_disabled {
                     </div>
                   </div>
                 </div>
-
-          </div>
-      </div>
-  </div>
+    </div>
+</div>
 {% endblock main %}
 
 
@@ -566,5 +512,20 @@ $(document).ready(function () {
         $('#total_account').val(product_price*product_count);
     });
 
+</script>
+<script>
+$(function () {
+    var $color = $('.sup-add select[name="color"]');
+    $('.sup-add #product').on('change', function () {
+        var item = this.value;
+        if (!item) { $color.html('<option value="">اختر الموديل أولاً</option>'); return; }
+        $.get("{% url 'Factories:SupplierStock' supplier.id %}", {item: item}, function (data) {
+            if ($('.sup-add #product').val() !== item) { return; }
+            $color.empty();
+            if (!data.options.length) { $color.append($('<option>').val('').text('لا توجد كمية متاحة')); }
+            $.each(data.options, function (i, o) { $color.append($('<option>').val(o.id).text(o.label)); });
+        });
+    }).trigger('change');
+});
 </script>
 {% endblock js %}

@@ -2,6 +2,7 @@ from django import forms
 from .models import *
 from Core.models import SystemSettings
 from Treasury.models import Treasury
+from Products import stock
 
 
 class InvoiceForm(forms.ModelForm):
@@ -391,14 +392,49 @@ class SackCountMixin:
         return value
 
 
-class InvoiceProductsForm(SackCountMixin, forms.ModelForm):
+class StockMixin:
+    """One line per product+colour, and no selling more than the stock."""
+
+    def __init__(self, *args, **kwargs):
+        self.invoice = kwargs.pop('invoice', None)
+        super().__init__(*args, **kwargs)
+        self.fields['color'].empty_label = 'بدون لون'
+
+    def clean(self):
+        data = super().clean()
+        item = data.get('item')
+        color = data.get('color')
+        quantity = data.get('quantity')
+        unit = data.get('unit')
+        if not (self.invoice and item and quantity is not None and unit):
+            return data
+        if quantity <= 0:
+            self.add_error('quantity', 'الكمية لازم تكون أكبر من صفر')
+            return data
+
+        same = InvoiceItem.all_years.filter(invoice=self.invoice, item=item, color=color)
+        if same.exclude(pk=self.instance.pk).exists():
+            self.add_error('color', 'الصنف بنفس اللون مضاف بالفعل في الفاتورة، عدّل كميته بدل إضافته مرة أخرى')
+        elif self.invoice.invoice_type in stock.SALE_TYPES:
+            wanted = quantity * unit
+            have = stock.available(item, color.id if color else None, self.invoice, self.instance.pk)
+            if wanted > have + 1e-6:
+                message = stock.shortage_message(item, color, have, wanted)
+                if not color:
+                    message += ' — اختر اللون'
+                self.add_error('quantity', message)
+        return data
+
+
+class InvoiceProductsForm(StockMixin, SackCountMixin, forms.ModelForm):
     class Meta:
         model = InvoiceItem
-        fields = ['item', 'unit_price', 'quantity', 'sack_count', 'unit', 'total_price']
+        fields = ['item', 'color', 'unit_price', 'quantity', 'sack_count', 'unit', 'total_price']
         widgets = {
             'item': forms.Select(attrs={'class': 'form-control', 'id': 'item'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'quantity'}),
             'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': 'any', 'id': 'sack_count'}),
+            'color': forms.Select(attrs={'class': 'form-control', 'id': 'color'}),
             'unit': forms.Select(attrs={'class': 'form-control', 'id': 'unit'}),
             'unit_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'unit_price'}),
             'total_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'total_price', 'readonly': 'readonly'}),
@@ -418,14 +454,15 @@ class InvoiceProductsForm(SackCountMixin, forms.ModelForm):
 #         }
 
 
-class InvoiceProductsFormUpdate(SackCountMixin, forms.ModelForm):
+class InvoiceProductsFormUpdate(StockMixin, SackCountMixin, forms.ModelForm):
     class Meta:
         model = InvoiceItem
-        fields = ['item', 'unit_price', 'quantity', 'sack_count', 'unit', 'total_price']
+        fields = ['item', 'color', 'unit_price', 'quantity', 'sack_count', 'unit', 'total_price']
         widgets = {
             'item': forms.Select(attrs={'class': 'form-control', 'id': 'item', 'readonly': 'readonly'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'quantity'}),
             'sack_count': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': 'any', 'id': 'sack_count'}),
+            'color': forms.Select(attrs={'class': 'form-control', 'id': 'color'}),
             'unit': forms.Select(attrs={'class': 'form-control', 'id': 'unit'}),
             'unit_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'unit_price'}),
             'total_price': forms.HiddenInput(attrs={'class': 'form-control', 'min': '1', 'id': 'total_price', 'readonly': 'readonly'}),

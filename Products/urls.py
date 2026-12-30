@@ -13,6 +13,7 @@ urlpatterns = [
     path('restore/<int:pk>', ProductRestore.as_view(), name="ProductRestore"),
     path('superDelete/<int:pk>', ProductSuperDelete.as_view(), name="ProductSuperDelete"),
     path('details/<int:pk>', ProductDetails.as_view(), name="ProductDetails"),
+    path('colors/<int:pk>', product_colors, name="ProductColors"),
     ######################################################################################
     path('seller_list/', SellerList.as_view(), name="SellerList"),
     path('seller_trash/', SellerTrashList.as_view(), name="SellerTrashList"),

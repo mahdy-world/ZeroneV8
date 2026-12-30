@@ -23,7 +23,7 @@ def vendor_balance(vendor):
     return round(vendor.signed_opening + _sum(purchases, 'total') - _sum(payments, 'value'), 2)
 
 
-def cheques_for_payments(payment_ids):
+def cheques_for_payments(payment_ids, model=None):
     """
     {payment_id: cheque} for payments that were created by a cheque (clearing or endorsement).
     Those payments belong to the cheque - they are changed from the cheque, not by hand.
@@ -34,7 +34,7 @@ def cheques_for_payments(payment_ids):
     ids = list(payment_ids)
     if not ids:
         return {}
-    ct = ContentType.objects.get_for_model(ExternalPayment)
+    ct = ContentType.objects.get_for_model(model or ExternalPayment)
     found = {}
     for ct_field, id_field in (('payment_content_type', 'payment_object_id'),
                                ('endorse_out_content_type', 'endorse_out_object_id'),

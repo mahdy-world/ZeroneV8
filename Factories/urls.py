@@ -29,6 +29,7 @@ urlpatterns = [
     path('returned/create/', FactoryReturnedCreate, name="FactoryReturnedCreate"),
     path('FactoryReturnedUpdate/<int:pk>/', FactoryReturnedUpdate.as_view(), name="FactoryReturnedUpdate"),
     path('returned/delete/', ReturnedDelete, name="ReturnedDelete"),
+    path('returned/colors/<int:pk>/', factory_return_colors, name="ReturnColors"),
     path('payment/create/', FactoryPaymentCreate, name="FactoryPaymentCreate"),
     path('FactoryPaymentUpdate/<int:pk>/', FactoryPaymentUpdate.as_view(), name="FactoryPaymentUpdate"),
     path('payment/delete/', FactoryPaymentDelete, name="FactoryPaymentDelete"),
@@ -54,6 +55,7 @@ urlpatterns = [
     path('SupplierRestore/<int:pk>/', SupplierRestore.as_view(), name="SupplierRestore"),
     path('SupplierSuperDelete/<int:pk>/', SupplierSuperDelete.as_view(), name="SupplierSuperDelete"),
 
+    path('supplier_stock/<int:pk>/', supplier_stock, name="SupplierStock"),
     path('SupplierQuantity/<int:pk>/', SupplierQuantityDetail, name="SupplierQuantity"),
     path('AddSupplierQuantity/<int:pk>/', AddSupplierQuantity, name="AddSupplierQuantity"),
     path('SupplierQuantityUpdate/<int:pk>/', SupplierQuantityUpdate.as_view(), name="SupplierQuantityUpdate"),

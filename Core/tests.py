@@ -539,7 +539,7 @@ class InvoiceDesignTests(TestCase):
         self.info.save()
         self.seller = ProductSellers.objects.create(name='تاجر الجملة', phone='0100', initial_balance_debit=0,
                                                     initial_balance_type=1)
-        self.prod = Product.objects.create(name='تيشيرت قطن', quantity=0)
+        self.prod = Product.objects.create(name='تيشيرت قطن', quantity=1000)
         self.today = date.today()
 
         def make(kind, **kw):
@@ -603,8 +603,10 @@ class InvoiceDesignTests(TestCase):
 
     def test_adding_an_item_by_ajax_still_works(self):
         from Invoices.models import InvoiceItem
+        from Products.models import Product
+        other = Product.objects.create(name='شورت', quantity=1000)
         r = self.client.post(reverse('Invoices:AddProductInvoice', args=[self.open.pk]),
-                             {'item': self.prod.pk, 'unit_price': '12.5', 'quantity': '4', 'sack_count': '2.5',
+                             {'item': other.pk, 'unit_price': '12.5', 'quantity': '4', 'sack_count': '2.5',
                               'unit': '12', 'total_price': '600'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertEqual(r.status_code, 200)
         data = r.json()
@@ -676,7 +678,8 @@ class SackCountTests(TestCase):
         self.admin = User.objects.create_superuser('a', 'a@a.com', 'p')
         self.info = SystemInformation.objects.create()
         self.seller = ProductSellers.objects.create(name='تاجر', phone='0100', initial_balance_debit=0, initial_balance_type=1)
-        self.prod = Product.objects.create(name='تيشيرت', quantity=0)
+        self.prod = Product.objects.create(name='تيشيرت', quantity=1000)
+        self.prod2 = Product.objects.create(name='بنطلون', quantity=1000)
         self.today = date.today()
         self.inv = Invoice.objects.create(date=self.today, invoice_type=1, seller=self.seller, customer='x', total=0)
         self.line = InvoiceItem.objects.create(invoice=self.inv, item=self.prod, quantity=10, unit=1, unit_price=45,
@@ -688,7 +691,7 @@ class SackCountTests(TestCase):
         set_year(None)
 
     def post_item(self, sacks, **kw):
-        data = {'item': self.prod.pk, 'unit_price': '10', 'quantity': '2', 'unit': '1', 'total_price': '20'}
+        data = {'item': self.prod2.pk, 'unit_price': '10', 'quantity': '2', 'unit': '1', 'total_price': '20'}
         if sacks is not None:
             data['sack_count'] = sacks
         data.update(kw)

@@ -8,6 +8,24 @@ from django.db.models import F
 register = template.Library()
 
 
+@register.simple_tag(name='supplier_balance')
+def supplier_balance(supplier):
+    from Factories.services import supplier_account
+    remaining = supplier_account(supplier)[2]
+    # state is from our side: "owes" = we owe them, "has" = they owe us
+    ours = remaining if supplier.type == 1 else -remaining
+    state = 'owes' if ours > 0 else 'has' if ours < 0 else 'even'
+    label = {'owes': 'له عندنا', 'has': 'عليه لنا', 'even': 'خالص'}[state]
+    return {'value': abs(remaining), 'state': state, 'label': label, 'open': remaining != 0}
+
+
+@register.simple_tag(name='product_colors')
+def product_colors(product):
+    # imported here: Products.stock imports modules that load this library
+    from Products.stock import color_summary
+    return color_summary(product)
+
+
 @register.simple_tag(name='sellers_debit')
 @carries_over
 def sellers_debit(seller_id):

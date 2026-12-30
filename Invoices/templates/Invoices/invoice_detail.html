@@ -27,6 +27,8 @@
     .sel .select2-selection__arrow {
         height: 37px !important;
     }
+.inv-scope .inv-color{display:inline-flex;align-items:center;gap:5px;margin-inline-start:6px;padding:1px 9px;border:1px solid #e5e9f2;border-radius:20px;font-size:12px;color:#475569;vertical-align:middle}
+.inv-scope .inv-color i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 </style>
 <style>
 #ajax-messages .alert {
@@ -59,7 +61,8 @@
 .inv-actions #unsaveTempBtn{display:flex;flex-direction:column;gap:8px}
 .inv-actions .btn,.inv-actions #unsaveTempBtn a{margin:0 !important;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;height:auto;text-align:center}
 
-.inv-addform{display:grid;grid-template-columns:minmax(180px,2.2fr) repeat(4,minmax(86px,1fr)) minmax(110px,1.2fr) auto;gap:10px;align-items:end;padding:16px 18px;background:#f6f8fc;border-bottom:1px solid var(--line)}
+.inv-addform{display:grid;grid-template-columns:repeat(5,minmax(86px,1fr)) auto;gap:10px;align-items:end;padding:16px 18px;background:#f6f8fc;border-bottom:1px solid var(--line)}
+.inv-addform .f-item,.inv-addform .f-color{grid-column:span 3;min-width:0}
 .inv-addform .form-group{margin-bottom:0}
 .inv-addform label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
 .inv-addform .form-control{border-radius:10px;border-color:#dbe2ec;height:38px}
@@ -83,7 +86,7 @@
 .inv-scope .mini-stats-wid .card-body.bg-warning{background:#fff4dc !important;border-radius:14px}
 .inv-scope .mini-stats-wid .card-body.bg-warning h4{color:#8a5a0b !important}
 .inv-scope .mini-stats-wid .card-body.bg-warning p{color:#a3731f !important}
-@media (max-width:991px){.inv-addform{grid-template-columns:1fr 1fr}.inv-addform .f-item{grid-column:1 / -1}.inv-addform .f-btn{grid-column:1 / -1}.inv-addform .btn{width:100%}}
+@media (max-width:991px){.inv-addform{grid-template-columns:1fr 1fr}.inv-addform .f-item,.inv-addform .f-color{grid-column:1 / -1}.inv-addform .f-btn{grid-column:1 / -1}.inv-addform .btn{width:100%}}
 </style>
 {% endblock css %}
 
@@ -254,6 +257,14 @@
                                                     <form id="addProductForm" method="post" action="{{action_url}}" class="inv-addform">
                                                         {% csrf_token %}
                                                         <div class="f f-item">{{form.item|as_crispy_field}}</div>
+                                                        <div class="f f-color">
+                                                            <div class="form-group">
+                                                                <label for="color">اللون</label>
+                                                                <select name="color" id="color" class="form-control">
+                                                                    <option value="">اختر الصنف أولاً</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
                                                         <div class="f">{{form.unit_price|as_crispy_field}}</div>
                                                         <div class="f">{{form.quantity|as_crispy_field}}</div>
                                                         <div class="f">{{form.sack_count|as_crispy_field}}</div>
@@ -298,7 +309,7 @@
                                                                         {% for x in product %}
                                                                         <tr style="text-align: center;">
                                                                             <td>{{forloop.counter}}</td>
-                                                                            <td>{{x.item}}</td>
+                                                                            <td>{{x.item}}{% if x.color %} <span class="inv-color"><i style="background: {{ x.color.color_hex_code }}"></i>{{ x.color.color_name }}</span>{% endif %}</td>
                                                                             <td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class='bx bx-dollar'></i> {{ x.unit_price|floatformat:2 }}</span></td>
                                                                             <td>{{x.quantity|floatformat:0}}</td>
                                                         <td>{{x.sack_count|floatformat:"-2"}}</td>
@@ -724,6 +735,41 @@ $(document).ready(function(){
     var invoice_saved = {{ invoice.saved|yesno:"true,false" }};
 
     function fmtSack(v){ v = parseFloat(v) || 0; return String(Math.round(v * 100) / 100); }
+    function esc(v){ return $('<div>').text(v).html(); }
+    function itemCell(r){
+        var cell = esc(r.item_name);
+        if(r.color_name){
+            cell += ' <span class="inv-color"><i style="background:' + esc(r.color_hex) + '"></i>' + esc(r.color_name) + '</span>';
+        }
+        return cell;
+    }
+    function errorText(errors){
+        var lines = [];
+        $.each(errors, function(field, msgs){ lines.push(msgs.join('، ')); });
+        return lines.join('\n');
+    }
+    function loadColors(){
+        var $color = $("#addProductForm select[name='color']");
+        var item = $("#item").val();
+        if(!$color.length){ return; }
+        if(!item){
+            $color.html('<option value="">اختر الصنف أولاً</option>');
+            return;
+        }
+        $.get("{% url 'Invoices:get_item_stock' invoice.id %}", {item: item}, function(data){
+            // ignore a late answer for a product that is no longer selected
+            if($("#item").val() !== item){ return; }
+            $color.empty();
+            if(!data.options.length){
+                $color.append($('<option>').val('').text('لا توجد كمية متاحة'));
+            }
+            $.each(data.options, function(i, o){
+                $color.append($('<option>').val(o.id).text(o.label));
+            });
+        });
+    }
+    $("#item").on("change", loadColors);
+
     function showTotals(response){
         $("#count_product_display").text(response.count_product + " صنف");
         $("#total_quantity_display").text((parseFloat(response.total_quantity) || 0).toFixed(0) + " قطعة");
@@ -772,7 +818,7 @@ $(document).ready(function(){
                     // بناء الصف الجديد وإضافته إلى tbody الخاص بالأصناف فقط
                     var newRow = '<tr style="text-align:center;">' +
                                  '<td>' + response.count_product + '</td>' +
-                                 '<td>' + response.item_name + '</td>' +
+                                 '<td>' + itemCell(response) + '</td>' +
                                  '<td><span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> ' + parseFloat(response.unit_price).toFixed(2) + '</span></td>' +
                                  '<td>' + parseFloat(response.quantity).toFixed(0) + '</td>' +
                                  '<td>' + fmtSack(response.sack_count) + '</td>' +
@@ -788,9 +834,8 @@ $(document).ready(function(){
                     // تحديث الإحصاءات بدقة
                     showTotals(response);
 
-                    // ازالة الصنف من select2 (القائمة)
-                    $("#item").find("option[value='" + response.item_id + "']").remove();
-                    $("#item").val(null).trigger("change"); // يحدث select2
+                    // يبقى الصنف في القائمة لإضافة لون آخر منه
+                    $("#item").val(null).trigger("change");
 
                     // اظهار زر حفظ مؤقت بعد أول اضافة
                     $("#saveTempBtn").show();
@@ -807,24 +852,17 @@ $(document).ready(function(){
                 } else {
                     // عرض أخطاء الفورم إن وُجدت
                     if(response.errors){
-                        var err = '';
-                        $.each(response.errors, function(field, msgs){
-                            err += field + ': ' + msgs.join(', ') + '\n';
-                        });
-                        alert(err);
+                        alert(errorText(response.errors));
                     } else {
                         alert("حدث خطأ أثناء إضافة الصنف.");
                     }
                 }
             },
+            complete: function(){ $("#add_prod").prop('disabled', false); },
             error: function(xhr){
                 var resp = xhr.responseJSON;
                 if(resp && resp.errors){
-                    var err = '';
-                    $.each(resp.errors, function(field, msgs){
-                        err += field + ': ' + msgs.join(', ') + '\n';
-                    });
-                    alert(err);
+                    alert(errorText(resp.errors));
                 } else {
                     alert("فشل الاتصال بالخادم.");
                 }
@@ -872,11 +910,8 @@ $(document).ready(function(){
                         });
                         row.remove();
 
-                        // ✅ إعادة الصنف إلى select2 بعد الحذف
-                        if(response.item_id && response.item_name){
-                            var option = new Option(response.item_name, response.item_id, false, false);
-                            $("#item").append(option).trigger('change');
-                        }
+                        // الكميات المتاحة تغيّرت بعد الحذف
+                        loadColors();
 
                         // ✅ إخفاء زر الحفظ المؤقت لو مفيش أصناف
                         if(response.count_product === 0){
@@ -896,7 +931,7 @@ $(document).ready(function(){
                         });
 
                         if(row.length){
-                            row.find("td:eq(1)").text(response.item_name);
+                            row.find("td:eq(1)").html(itemCell(response));
                             row.find("td:eq(2)").html('<span class="badge badge-pill badge-soft-success font-size-12 text-danger"><i class="bx bx-dollar"></i> '+ response.unit_price.toFixed(2) +'</span>');
                             row.find("td:eq(3)").text(response.quantity.toFixed(0));
                             row.find("td:eq(4)").text(fmtSack(response.sack_count));
@@ -917,11 +952,7 @@ $(document).ready(function(){
                     $("#action_modal").modal("hide");
                 } else {
                     if(response.errors){
-                        var err = '';
-                        $.each(response.errors, function(field, msgs){
-                            err += field + ': ' + msgs.join(', ') + '\n';
-                        });
-                        alert(err);
+                        alert(errorText(response.errors));
                     } else {
                         alert("خطأ في العملية");
                     }
@@ -930,11 +961,7 @@ $(document).ready(function(){
             error: function(xhr){
                 var resp = xhr.responseJSON;
                 if(resp && resp.errors){
-                    var err = '';
-                    $.each(resp.errors, function(field, msgs){
-                        err += field + ': ' + msgs.join(', ') + '\n';
-                    });
-                    alert(err);
+                    alert(errorText(resp.errors));
                 } else {
                     alert("فشل الاتصال بالخادم.");
                 }

@@ -17,6 +17,7 @@ urlpatterns = [
     path('InvoiceDetail/<int:pk>/', InvoiceDetail, name="InvoiceDetail"),
     path('AddProductInvoice/<int:pk>/', AddProductInvoice, name='AddProductInvoice'),
     path('get_item_price/', get_item_price, name='get_item_price'),
+    path('get_item_stock/<int:pk>/', get_item_stock, name='get_item_stock'),
     path('InvoiceProductsUpdate/<int:pk>/<int:id>/', InvoiceProductsUpdate.as_view(), name='InvoiceProductsUpdate'),
     path('InvoiceProductsDelete/<int:pk>/<int:id>/', InvoiceProductsDelete.as_view(), name='InvoiceProductsDelete'),
     path('PrintInvoice/<int:id>/', PrintInvoice, name='PrintInvoice'),

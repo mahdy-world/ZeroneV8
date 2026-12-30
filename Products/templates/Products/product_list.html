@@ -117,7 +117,17 @@
                             <div class="pp-stat"><small>السعر</small><b>{% if x.price %}${{x.price|floatformat:2}}{% else %}غير محدد{% endif %}</b></div>
                         </div>
 
+                        {% product_colors x as color_stock %}
+                        {% if color_stock %}
+                        <div class="pp-colorstock">
+                            {% for color, quantity in color_stock %}
+                            <span><i style="background: {{ color.color_hex_code }}"></i>{{ color.color_name }}: <b>{{ quantity }}</b></span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
                         <div class="pp-actions">
+                            <a class="pp-btn" href="{% url 'Products:ProductColors' x.id %}"><i class="bx bx-palette"></i> مخزون الألوان</a>
                             <a class="pp-btn" href="{% url 'Products:ProductDetails' x.id %}"><i class="bx bx-area"></i> تفاصيل الإنتاج</a>
                         </div>
 

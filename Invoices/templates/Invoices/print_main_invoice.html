@@ -119,7 +119,7 @@ table.totals tr.final td.val { border-radius: 8px 0 0 8px; }
     {% for item in invoice_items %}
         <tr>
             <td>{{ forloop.counter }}</td>
-            <td class="name">{{ item.item.name }}</td>
+            <td class="name">{{ item.item.name }}{% if item.color %} - {{ item.color.color_name }}{% endif %}</td>
             <td>{{ item.quantity|floatformat:0 }}</td>
             <td>{{ item.sack_count|floatformat:"-2" }}</td>
             <td>{{ item.get_unit_display }}</td>

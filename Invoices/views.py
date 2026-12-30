@@ -1,11 +1,13 @@
 import json
 from django.db.models import Sum, Case, When, F, Value, FloatField, Q
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
 from django.views.generic import *
 import weasyprint
 from .forms import *
+from Products import stock
 from django.contrib import messages
 from datetime import datetime
 from django.template.loader import render_to_string
@@ -231,6 +233,12 @@ class InvoiceUpdate(LoginRequiredMixin, UpdateView):
             form.fields['seller'].queryset = ProductSellers.objects.filter(deleted=False)
         return form
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        # Lines follow the invoice date, so they stay in the same year.
+        InvoiceItem.all_years.filter(invoice=self.object).update(date=self.object.date)
+        return response
+
     def get_success_url(self, **kwargs):
         if self.object.invoice_type == 1:
             messages.success(self.request, 'تم تعديل فاتورة مبيعات رقم: ' + str(self.object) + ' ، تابعة للتاجر: ' + str(self.object.seller) + ' ، بنجاح', extra_tags="success")
@@ -346,6 +354,12 @@ class InvoiceSave(LoginRequiredMixin, UpdateView):
         return reverse('Invoices:InvoiceDetail', kwargs={'pk': self.object.id})
 
     def form_valid(self, form):
+        shortages = stock.invoice_shortages(Invoice.objects.get(id=self.kwargs['pk']))
+        if shortages:
+            for message in shortages:
+                messages.error(self.request, message, extra_tags="danger")
+            return redirect('Invoices:InvoiceDetail', pk=self.object.id)
+
         total = form.cleaned_data.get("total")
         discount = form.cleaned_data.get("discount")
         # return_value = form.cleaned_data.get("return_value")
@@ -682,11 +696,8 @@ def InvoiceDetail(request, pk):
         invoice.save()
 
     form = InvoiceProductsForm()
-    products = []
-    for prod in product:
-        products.append(prod.item.id)
-
-    form.fields['item'].queryset = Product.objects.filter(deleted=False).exclude(id__in=products).order_by('name')
+    # A product may appear once per colour, so it stays in the list.
+    form.fields['item'].queryset = Product.objects.filter(deleted=False).order_by('name')
 
     type_page = "list"
     page = "active"
@@ -724,7 +735,7 @@ def AddProductInvoice(request, pk):
     invoice = get_object_or_404(Invoice, id=pk)
 
     if request.method == "POST":
-        form = InvoiceProductsForm(request.POST)
+        form = InvoiceProductsForm(request.POST, invoice=invoice)
         if form.is_valid():
             qty = form.cleaned_data.get("quantity") or 0
             unit = form.cleaned_data.get("unit") or 1
@@ -735,6 +746,7 @@ def AddProductInvoice(request, pk):
             total_price = float(qty) * float(unit) * float(unit_price)
             obj = form.save(commit=False)
             obj.invoice = invoice
+            obj.date = invoice.date
             obj.total_price = total_price
             obj.save()
 
@@ -757,6 +769,8 @@ def AddProductInvoice(request, pk):
                 "id": obj.id,
                 "item_id": item.id,
                 "item_name": str(item),
+                "color_name": obj.color.color_name if obj.color else "",
+                "color_hex": obj.color.color_hex_code if obj.color else "",
                 "unit_price": float(unit_price),
                 "quantity": float(qty),
                 "unit_value": unit,
@@ -910,8 +924,12 @@ class InvoiceProductsUpdate(LoginRequiredMixin, UpdateView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_form(self, form_class=None):
-        form = super().get_form(form_class=self.form_class)
+        form = self.form_class(invoice=self.object.invoice, **self.get_form_kwargs())
         form.fields['item'].queryset = Product.objects.filter(id=self.object.item.id)
+        # self.object may already carry the posted values, so read the stored line
+        saved_color = InvoiceItem.all_years.filter(pk=self.object.pk).values_list('color', flat=True).first()
+        options = stock.stock_options(self.object.item, self.object.invoice, self.object.pk, saved_color)
+        form.fields['color'].widget.choices = options
         return form
 
     def form_valid(self, form):
@@ -944,6 +962,8 @@ class InvoiceProductsUpdate(LoginRequiredMixin, UpdateView):
                 "success": True,
                 "id": obj.id,
                 "item_name": str(item),
+                "color_name": obj.color.color_name if obj.color else "",
+                "color_hex": obj.color.color_hex_code if obj.color else "",
                 "unit_price": float(unit_price),
                 "quantity": float(qty),
                 "unit_label": obj.get_unit_display(),
@@ -966,6 +986,18 @@ class InvoiceProductsUpdate(LoginRequiredMixin, UpdateView):
 
     def get_success_url(self):
         return reverse('Invoices:InvoiceDetail', kwargs={'pk': self.kwargs['id']})
+
+
+@login_required(login_url='/auth/login/')
+def get_item_stock(request, pk):
+    """Colours of one product that can go on this invoice."""
+    invoice = get_object_or_404(Invoice, id=pk)
+    item = request.GET.get('item', '')
+    if not item.isdigit():
+        return JsonResponse({'options': []})
+    product = get_object_or_404(Product, id=item)
+    options = stock.stock_options(product, invoice)
+    return JsonResponse({'options': [{'id': i, 'label': label} for i, label in options]})
 
 
 def get_item_price(request):

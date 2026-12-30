@@ -26,6 +26,14 @@
                         >
                           {{returned_form.product|as_crispy_field}}
                         </th>
+                        <th class="col-lg-2 col-xl-2 col-md-2 return-color" style="min-width: 180px; vertical-align: bottom">
+                          <div class="form-group">
+                            <label for="returned_color">اللون</label>
+                            <select class="form-control" id="returned_color">
+                              <option value="">اختر الموديل أولاً</option>
+                            </select>
+                          </div>
+                        </th>
                         <th
                           class="col-lg-2 col-xl-2 col-md-2"
                           style="width: 30%"
@@ -44,7 +52,7 @@
                         >
                           {{returned_form.total_price|as_crispy_field}}
                         </th>
-                        <th class="col-lg-3 col-xl-3 col-md-3">
+                        <th class="col-lg-3 col-xl-3 col-md-3" style="min-width: 150px">
                           {{returned_form.returned_details|as_crispy_field}}
                         </th>
 
@@ -130,7 +138,7 @@
                             {{x.date|date:'Y-m-d'}}</span
                           >
                         </td>
-                        <td>{{x.product}}</td>
+                        <td>{{x.product}}{% if x.color %} - {{x.color.color_name}}{% endif %}</td>
                         <td>{{x.item_count|floatformat:0}}</td>
                         <td>{{x.item_price|floatformat:2}}</td>
                         <td>{{x.total_price|floatformat:2}}</td>
@@ -320,7 +328,8 @@
                 $(document).ready(function() {
                   $('#returned_product').select2({
                       width: '100%'
-                  });
+                  }).on('change', loadReturnColors);
+                  loadReturnColors();
                 });
 
                   // حساب اجمالي الحساب
@@ -333,6 +342,25 @@
                   });
 
 
+                    function loadReturnColors() {
+                      var item = $('#returned_product').val();
+                      var $color = $('#returned_color').empty();
+                      if (!item) {
+                        $color.append($('<option>').val('').text('اختر الموديل أولاً'));
+                        return;
+                      }
+                      $.get("{% url 'Factories:ReturnColors' object.id %}", {item: item}, function (data) {
+                        if ($('#returned_product').val() !== item) { return; }
+                        $color.empty();
+                        if (!data.options.length) {
+                          $color.append($('<option>').val('').text('لا توجد كمية متاحة للمرتجع'));
+                        }
+                        $.each(data.options, function (i, o) {
+                          $color.append($('<option>').val(o.id).text(o.label));
+                        });
+                      });
+                    }
+
                     function ReturnedCreate() {
                       $.ajax({
                         type: "POST",
@@ -341,6 +369,7 @@
                           id: "{{object.id}}",
                           date: $("#date").val(),
                           returned_product: $("#returned_product").val(),
+                          returned_color: $("#returned_color").val(),
                           item_count: $("#item_count").val(),
                           item_price: $("#item_price").val(),
                           total_price: $("#total_price").val(),
@@ -388,7 +417,7 @@
                             //alert("حاول مرة اخري / خطأ في البيانات");
                             Swal.fire({
                               title: 'خطأ!',
-                              text: 'حاول مرة اخري / خطأ في البيانات',
+                              text: response.error || 'حاول مرة اخري / خطأ في البيانات',
                               icon: 'error',
                               confirmButtonText: 'تم'
                             });

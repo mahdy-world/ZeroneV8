@@ -1,3 +1,6 @@
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from Auth.year import cumulative
 import datetime
 from django.db.models.aggregates import Sum
@@ -963,3 +966,65 @@ def PrintSellerInvoicesDetails(request, pk):
     response['Content-Disposition'] = 'inline; filename="treasury_report.pdf"'
     response['X-Frame-Options'] = 'SAMEORIGIN'
     return response
+
+# imports used by the colour stock page
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib import messages
+from Core.models import Color
+from Products import stock
+from Products.models import ProductColorEntry
+
+
+@login_required(login_url='/auth/login/')
+def product_colors(request, pk):
+    """Stock of one product per colour, with a stocktake form for admins."""
+    product = get_object_or_404(Product, pk=pk)
+    total, colors, unassigned = stock.current_levels(product)
+    rows = [
+        {'color': color, 'quantity': colors.get(color.id, 0), 'value': ''}
+        for color in Color.objects.filter(Q(deleted=False) | Q(id__in=colors)).order_by('color_name')
+    ]
+    error = None
+
+    if request.method == 'POST':
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        changes, after = [], 0
+        for row in rows:
+            raw = request.POST.get('count_%s' % row['color'].id, '').strip()
+            row['value'] = raw
+            new = row['quantity']
+            if raw:
+                try:
+                    new = float(raw)
+                except ValueError:
+                    new = -1
+                if not 0 <= new < 1e9:
+                    error = 'اكتب كمية صحيحة (صفر أو أكثر) للون %s' % row['color'].color_name
+                    break
+                if round(new - row['quantity'], 2):
+                    changes.append((row['color'], new - row['quantity']))
+            after += new
+        if not error and changes and round(after - max(total, 0), 2) > 0:
+            error = ('مجموع الألوان %s قطعة أكبر من رصيد المنتج %s قطعة. '
+                     'سجّل الإنتاج أو عدّل كمية المنتج أولاً.') % (stock.fmt(after), stock.fmt(total))
+        if not error:
+            with transaction.atomic():
+                for color, difference in changes:
+                    ProductColorEntry.all_years.create(
+                        product=product, color=color, quantity=difference, admin=request.user)
+            messages.success(request, 'تم حفظ جرد الألوان للمنتج %s' % product.name, extra_tags='success')
+            return redirect('Products:ProductColors', pk=product.pk)
+
+    for row in rows:
+        row['shown'] = stock.fmt(row['quantity'])
+    return render(request, 'Products/product_colors.html', {
+        'product': product,
+        'rows': rows,
+        'total': stock.fmt(total),
+        'unassigned': stock.fmt(unassigned),
+        'negative': unassigned < -0.005,
+        'error': error,
+    })
+

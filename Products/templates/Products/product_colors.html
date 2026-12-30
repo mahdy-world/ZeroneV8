@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}<title>مخزون الألوان - {{ product.name }}</title>{% endblock title %}
+
+{% block main %}
+<div class="main-content">
+  <div class="page-content">
+    <div class="container-fluid pp-scope pp-tone-teal">
+      {% include "components/_people_style.html" %}
+
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} text-center">{{ message }}</div>
+      {% endfor %}
+      {% if error %}<div class="alert alert-danger text-center">{{ error }}</div>{% endif %}
+
+      <div class="page-title-box d-flex align-items-center justify-content-between">
+        <h4 class="mb-0">مخزون الألوان: {{ product.name }}</h4>
+        <a class="pp-btn" href="{% url 'Products:ProductList' %}"><i class="bx bx-list-ul"></i> قائمة المنتجات</a>
+      </div>
+
+      <div class="row">
+        <div class="col-6">
+          <div class="card"><div class="card-body text-center">
+            <p class="text-muted mb-1">إجمالي رصيد المنتج</p>
+            <h4 class="mb-0">{{ total }} قطعة</h4>
+          </div></div>
+        </div>
+        <div class="col-6">
+          <div class="card"><div class="card-body text-center">
+            <p class="text-muted mb-1">رصيد بدون لون</p>
+            <h4 class="mb-0 {% if negative %}text-danger{% endif %}" dir="ltr">{{ unassigned }}</h4>
+          </div></div>
+        </div>
+      </div>
+
+      {% if negative %}
+      <div class="alert alert-warning text-center">
+        أرصدة الألوان أكبر من رصيد المنتج، غالبًا بسبب حركات قديمة اتسجلت من غير لون. اكتب الموجود الفعلي من كل لون واحفظ.
+      </div>
+      {% endif %}
+
+      <form method="post" class="card" autocomplete="off">
+        {% csrf_token %}
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-centered text-center mb-0">
+              <thead class="thead-light">
+                <tr>
+                  <th>اللون</th>
+                  <th>الرصيد الحالي (قطعة)</th>
+                  {% if request.user.is_superuser %}<th>الموجود الفعلي (جرد)</th>{% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in rows %}
+                <tr>
+                  <td><span class="pp-swatch" style="background: {{ row.color.color_hex_code }}"></span> {{ row.color.color_name }}</td>
+                  <td><b dir="ltr">{{ row.shown }}</b></td>
+                  {% if request.user.is_superuser %}
+                  <td><input type="number" min="0" step="any" class="form-control" style="max-width: 180px; margin: auto" name="count_{{ row.color.id }}" value="{{ row.value }}" placeholder="اتركه فارغًا بدون تغيير"></td>
+                  {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">لا توجد ألوان مسجلة. أضف الألوان أولاً من إعدادات النظام.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if request.user.is_superuser and rows %}
+          <p class="text-muted mt-3 mb-2">الجرد بيوزّع رصيد المنتج على الألوان، ومبيغيّرش الإجمالي.</p>
+          <button type="submit" class="btn btn-success"><i class="bx bx-save"></i> حفظ الجرد</button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock main %}

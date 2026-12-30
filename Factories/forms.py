@@ -1,6 +1,7 @@
 from django import forms
 from Wool.models import WoolReturn, Wool
 from .models import *
+from Core.models import Color
 
 
 class FactoryForm(forms.ModelForm):
@@ -44,7 +45,7 @@ class FactoryPaymentForm(forms.ModelForm):
 # factory returned form 
 class RefundForm(forms.ModelForm):
     class Meta:
-        fields = ['date', 'product', 'item_count', 'item_price', 'total_price', 'returned_details']
+        fields = ['date', 'product', 'color', 'item_count', 'item_price', 'total_price', 'returned_details']
         model = FactoryReturned
         widgets = {
             'date' : forms.TextInput(attrs={'type':'date', 'class':'form-control',  'placeholder':'تاريخ السحب...', 'id':'date'}),
@@ -52,15 +53,56 @@ class RefundForm(forms.ModelForm):
             'admin' : forms.Select(attrs={'class':'form-control',  'placeholder':'المسئول...', 'id':'admin'}),
             'returned_details' : forms.TextInput(attrs={'class':'form-control',  'placeholder':'التفاصيل...', 'id':'returned_details'}),
             'product' : forms.Select(attrs={'class':'form-control',  'placeholder':'الموديل...', 'id':'returned_product'}),
+            'color' : forms.Select(attrs={'class':'form-control', 'id':'returned_color'}),
             'item_price' : forms.NumberInput(attrs={ 'class':'form-control', 'placeholder':'سعر القطعة...', 'min': '0', 'id':'item_price'}),
             'total_price' : forms.NumberInput(attrs={ 'class':'form-control', 'placeholder':'اجمالي السعر...', 'min': '0', 'id':'total_price', 'readonly':'readonly'}),
 
         }
 
     def __init__(self, *args, **kwargs):
+        self.factory = kwargs.pop('factory', None)
         super().__init__(*args, **kwargs)
+        if self.factory is None and self.instance.pk:
+            self.factory = self.instance.factory
+        # the stored line, read before the posted values are copied onto the instance
+        self.stored = FactoryReturned.all_years.filter(pk=self.instance.pk).first() if self.instance.pk else None
 
         self.fields['product'].queryset = Product.objects.filter(deleted=False)
+        self.fields['total_price'].required = False
+        self.fields['color'].required = False
+        self.fields['color'].empty_label = 'بدون لون'
+        self.fields['color'].queryset = Color.objects.all()
+
+    def clean(self):
+        data = super().clean()
+        product, color = data.get('product'), data.get('color')
+        count, price = data.get('item_count'), data.get('item_price')
+        if count is not None and (not count > 0 or count != int(count)):
+            self.add_error('item_count', 'عدد القطع لازم يكون رقم صحيح أكبر من صفر')
+        elif price is not None and not price >= 0:
+            self.add_error('item_price', 'سعر القطعة لا يمكن أن يكون سالبًا')
+        elif product and self.factory and count is not None and price is not None:
+            data['total_price'] = round(count * price, 2)
+            color_id = color.id if color else None
+            old = self.stored
+            # fixing the price or note of an old line never needs stock
+            if old and old.product_id == product.id and old.color_id == color_id and count <= old.item_count:
+                return data
+            from Products import stock
+            from .services import returnable
+            in_stock, from_factory = returnable(self.factory, product, color_id, own=old)
+            message = None
+            if count > from_factory + 1e-6:
+                name = 'لون %s' % color.color_name if color else 'بدون لون'
+                message = 'المصنع «%s» مورّد من «%s» (%s) %s قطعة فقط لم تُرتجع، والمطلوب %s' % (
+                    self.factory.name, product.name, name, stock.fmt(from_factory), stock.fmt(count))
+            elif count > in_stock + 1e-6:
+                message = stock.shortage_message(product, color, in_stock, count)
+            if message:
+                if not color:
+                    message += ' — اختر اللون'
+                self.add_error('item_count', message)
+        return data
 
 
 class FactoryPaymentReportForm(forms.Form):
@@ -161,16 +203,53 @@ class SupplierDeleteForm(forms.ModelForm):
 
 
 class SupplierQuantityForm(forms.ModelForm):
+    """A مورد adds pieces to stock; a مستورد takes them, so he is limited to what is there."""
+
     class Meta:
         model = SupplierQuantity
-        fields = ['date', 'product', 'product_count', 'product_price', 'total_account']
+        fields = ['date', 'product', 'color', 'product_count', 'product_price', 'total_account']
         widgets = {
             'date': forms.DateInput(attrs={'class': 'form-control', 'id': 'date', 'type':'date'}),
             'product': forms.Select(attrs={'class': 'form-control', 'id': 'product'}),
+            'color': forms.Select(attrs={'class': 'form-control', 'id': 'color'}),
             'product_count': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'id': 'product_count'}),
-            'product_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'id': 'product_price'}),
-            'total_account': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'id': 'total_account', 'readonly': 'readonly'}),
+            'product_price': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': 'any', 'id': 'product_price'}),
+            'total_account': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': 'any', 'id': 'total_account', 'readonly': 'readonly'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.supplier = kwargs.pop('supplier', None)
+        super().__init__(*args, **kwargs)
+        if self.supplier is None and self.instance.pk:
+            self.supplier = self.instance.supplier
+        # the stored line, read before the posted values are copied onto the instance
+        self.stored = SupplierQuantity.all_years.filter(pk=self.instance.pk).first() if self.instance.pk else None
+        self.fields['product'].required = True
+        self.fields['product'].queryset = Product.objects.filter(deleted=False).order_by('name')
+        self.fields['total_account'].required = False
+        self.fields['color'].required = False
+        self.fields['color'].empty_label = 'بدون لون'
+        self.fields['color'].queryset = Color.objects.all()
+
+    def clean(self):
+        data = super().clean()
+        product, color = data.get('product'), data.get('color')
+        count, price = data.get('product_count'), data.get('product_price')
+        if count is not None and not count > 0:
+            self.add_error('product_count', 'عدد القطع لازم يكون أكبر من صفر')
+        elif price is not None and not price >= 0:
+            self.add_error('product_price', 'سعر القطعة لا يمكن أن يكون سالبًا')
+        elif product and count is not None and price is not None:
+            data['total_account'] = round(count * price, 2)
+            if self.supplier and self.supplier.type == 2:
+                from Products import stock
+                have = stock.available(product, color.id if color else None, own=self.stored)
+                if count > have + 1e-6:
+                    message = stock.shortage_message(product, color, have, count)
+                    if not color:
+                        message += ' — اختر اللون'
+                    self.add_error('product_count', message)
+        return data
 
 
 class SupplierPaymentForm(forms.ModelForm):

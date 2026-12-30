@@ -1,6 +1,6 @@
 from Auth.year import YearManager, UpToYearManager
 from django.db import models
-from datetime import datetime
+from datetime import date, datetime
 from Auth.models import User
 from Core.models import Color
 from Treasury.models import TreasuryTransactionMixin
@@ -136,3 +136,21 @@ class SellerPayments(TreasuryTransactionMixin):
 
     def __str__(self):
         return self.seller
+
+
+class ProductColorEntry(models.Model):
+    """
+    Stocktake line: moves pieces from the uncoloured stock to a colour (or back
+    when negative). It never changes the product's total quantity.
+    """
+    objects = YearManager('date')
+    all_years = models.Manager()
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='color_entries', verbose_name='المنتج')
+    color = models.ForeignKey(Color, on_delete=models.PROTECT, verbose_name='اللون')
+    quantity = models.FloatField(verbose_name='الفرق بالقطعة')
+    date = models.DateField(default=date.today, verbose_name='التاريخ')
+    admin = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='المسئول')
+
+    def __str__(self):
+        return '%s - %s' % (self.product, self.color)
