@@ -8,19 +8,22 @@ class SystemInfoForm(forms.ModelForm):
         fields = '__all__'
 
 
+class ColorInput(forms.TextInput):
+    input_type = 'color'
+
+
 class ColorForm(forms.ModelForm):
     class Meta:
         model = Color
         exclude = ['deleted']
         widgets = {
             'color_name': forms.TextInput(attrs={'class': 'form-control', 'id': 'color_name'}),
-            'color_hex_code': forms.TextInput(attrs={'class': 'form-control', 'type':'color', 'id':'color_hex_code'}),
+            'color_hex_code': ColorInput(attrs={'class': 'form-control', 'id': 'color_hex_code', 'style': 'height:48px;padding:4px;cursor:pointer'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['color_hex_code'].initial = '#000000'
-        self.fields['color_hex_code'].widget = forms.HiddenInput()
 
 
 class ColorDeleteForm(forms.ModelForm):

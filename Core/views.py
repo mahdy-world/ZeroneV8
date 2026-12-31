@@ -87,10 +87,14 @@ class ColorList(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         qureyset = self.model.objects.filter(deleted=False).order_by('-id')
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            qureyset = qureyset.filter(color_name__icontains=q)
         return qureyset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['q'] = self.request.GET.get('q', '').strip()
         context['message'] = 'active'
         context['count'] = self.model.objects.filter(deleted=False).count()
         return context
@@ -104,10 +108,14 @@ class ColorTrashList(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = self.model.objects.filter(deleted=True).order_by('-id')
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            queryset = queryset.filter(color_name__icontains=q)
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['q'] = self.request.GET.get('q', '').strip()
         context['message'] = 'trash'
         context['count'] = self.model.objects.filter(deleted=True).count()
         return context

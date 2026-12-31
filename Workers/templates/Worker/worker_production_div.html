@@ -122,7 +122,7 @@
 <div style="margin-top: 10px">
   <div class="row">
    
-    <div class="col-lg-6 flex-center">
+    {% if request.GET.product_id or request.GET.date_val %}<div class="col-lg">
       <div class="card mini-stats-wid mb-0">
         <div class="card-body bg-danger">
           <div class="d-flex flex-wrap">
@@ -151,11 +151,11 @@
           </div>
         </div>
       </div>
-    </div>
+    </div>{% endif %}
 
     
 
-    <div class="col-lg-6 flex-center">
+    {% if request.GET.product_id or request.GET.date_val %}<div class="col-lg">
       <div class="card mini-stats-wid mb-0">
         <div class="card-body bg-danger">
           <div class="d-flex flex-wrap">
@@ -184,7 +184,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div>{% endif %}
 
   </div>
 </div>

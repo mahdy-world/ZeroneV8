@@ -93,8 +93,6 @@
                     </li>
                     {% endif %}
 
-                    
-
                     {% if modules.pay_active %}
                     {% if user_permissions.pay_user %}
                     <li class="menu-title " key="t-menu"><hr></li>
@@ -138,51 +136,8 @@
 
                         </ul>
                     </li>
-                {% if modules.supplier_active %}
-                {% if user_permissions.supplier_user %}
-                <!-- المشتريات الخارجية  -->
-                <li>
-                    <a href="javascript: void(0);"  class="has-arrow waves-effect">
-                        <i class='bx bx-store-alt bx-sm'></i>
-                        <span key="t-ecommerce"> المشتريات الخارجية</span>
-                    </a>
-                    <ul class="sub-menu bg-light" aria-expanded="false">
-                        <li><a href="{% url 'ExternalPurchases:VendorList' %}"><i class='bx bx-list-ul'></i> الموردون الخارجيون</a></li>
-                        <li><a href="{% url 'ExternalPurchases:VendorCreate' %}"><i class='bx bxs-add-to-queue'></i> إضافة مورد خارجي</a></li>
-                        <li><a href="{% url 'ExternalPurchases:PurchaseList' %}"><i class='bx bx-receipt'></i> فواتير الشراء</a></li>
-                        <li><a href="{% url 'ExternalPurchases:PurchaseCreate' %}"><i class='bx bx-cart-add'></i> فاتورة شراء جديدة</a></li>
-                        <li><a href="{% url 'ExternalPurchases:PaymentList' %}"><i class='bx bx-money'></i> الدفعات</a></li>
-                        <li><a href="{% url 'ExternalPurchases:ItemList' %}"><i class='bx bx-package'></i> الأصناف (اكسسوارات)</a></li>
-                        <li><a href="{% url 'ExternalPurchases:ReportPurchases' %}"><i class='bx bx-bar-chart-alt-2'></i> تقرير المشتريات</a></li>
-                        <li><a href="{% url 'ExternalPurchases:ReportItems' %}"><i class='bx bx-line-chart'></i> تقرير الأصناف</a></li>
-                    </ul>
-                </li>
-
-                                {% if modules.treasury_active %}
-                {% if user_permissions.treasury_user %}
-                <!-- الشيكات  -->
-                <li>
-                    <a href="javascript: void(0);"  class="has-arrow waves-effect">
-                        <i class='bx bx-receipt'></i>
-                        <span key="t-ecommerce"> الشيكات</span>
-                        {% if cheques_overdue_count %}<span class="badge badge-pill badge-danger float-right">{{ cheques_overdue_count }}</span>{% endif %}
-                    </a>
-                    <ul class="sub-menu bg-light" aria-expanded="false">
-                        <li><a href="{% url 'Cheques:ChequeList' %}"><i class='bx bx-list-ul'></i> قائمة الشيكات</a></li>
-                        <li><a href="{% url 'Cheques:ChequeCreate' %}"><i class='bx bxs-add-to-queue'></i> إضافة شيك جديد</a></li>
-                        <li><a href="{% url 'Cheques:ChequeForecast' %}"><i class='bx bx-line-chart'></i> السيولة المتوقعة</a></li>
-                        <li><a href="{% url 'Cheques:ChequeList' %}?status=overdue"><i class='bx bx-error'></i> شيكات متأخرة
-                            {% if cheques_overdue_count %}<span class="badge badge-danger">{{ cheques_overdue_count }}</span>{% endif %}</a></li>
-                    </ul>
-                </li>
-                {% endif %}
-                {% endif %}
-                {% endif %}
-                {% endif %}
                     {% endif %}
                     {% endif %}
-
-
 
                 <li class="menu-title " key="t-menu"><hr></li>
 
@@ -454,6 +409,9 @@
                                 <li><a href="{% url 'Wool:WoolCreate' %}" data-target="#sub_modal" data-toggle="modal"  key="t-product-detail"> <i class='bx bxs-add-to-queue'></i>
                                 اضافة خامة جديدة</a></li>
 
+                                <li><a href="{% url 'Wool:UnitList' %}" key="t-product-detail"> <i class='bx bx-package'></i>
+                                    وحدات الخامات</a></li>
+
                                 <li><a href="{% url 'Wool:WoolTrashList' %}" key="t-product-detail"> <i class='bx bx-trash'></i>
                                     سلة المهملات</a></li>
 
@@ -482,7 +440,27 @@
                {% endif %}
                {% endif %}
 
-
+                {% if modules.supplier_active %}
+                {% if user_permissions.supplier_user %}
+                <!-- المشتريات الخارجية  -->
+                <li>
+                    <a href="javascript: void(0);"  class="has-arrow waves-effect">
+                        <i class='bx bx-store-alt bx-sm'></i>
+                        <span key="t-ecommerce"> المشتريات الخارجية</span>
+                    </a>
+                    <ul class="sub-menu bg-light" aria-expanded="false">
+                        <li><a href="{% url 'ExternalPurchases:VendorList' %}"><i class='bx bx-list-ul'></i> الموردون الخارجيون</a></li>
+                        <li><a href="{% url 'ExternalPurchases:VendorCreate' %}"><i class='bx bxs-add-to-queue'></i> إضافة مورد خارجي</a></li>
+                        <li><a href="{% url 'ExternalPurchases:PurchaseList' %}"><i class='bx bx-receipt'></i> فواتير الشراء</a></li>
+                        <li><a href="{% url 'ExternalPurchases:PurchaseCreate' %}"><i class='bx bx-cart-add'></i> فاتورة شراء جديدة</a></li>
+                        <li><a href="{% url 'ExternalPurchases:PaymentList' %}"><i class='bx bx-money'></i> الدفعات</a></li>
+                        <li><a href="{% url 'ExternalPurchases:ItemList' %}"><i class='bx bx-package'></i> الأصناف (اكسسوارات)</a></li>
+                        <li><a href="{% url 'ExternalPurchases:ReportPurchases' %}"><i class='bx bx-bar-chart-alt-2'></i> تقرير المشتريات</a></li>
+                        <li><a href="{% url 'ExternalPurchases:ReportItems' %}"><i class='bx bx-line-chart'></i> تقرير الأصناف</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                {% endif %}
 
                 {% if modules.treasury_active %}
                 {% if user_permissions.treasury_user %}
@@ -506,7 +484,25 @@
                {% endif %}
                {% endif %}
 
-
+                {% if modules.treasury_active %}
+                {% if user_permissions.treasury_user %}
+                <!-- الشيكات  -->
+                <li>
+                    <a href="javascript: void(0);"  class="has-arrow waves-effect">
+                        <i class='bx bx-receipt'></i>
+                        <span key="t-ecommerce"> الشيكات</span>
+                        {% if cheques_overdue_count %}<span class="badge badge-pill badge-danger float-right">{{ cheques_overdue_count }}</span>{% endif %}
+                    </a>
+                    <ul class="sub-menu bg-light" aria-expanded="false">
+                        <li><a href="{% url 'Cheques:ChequeList' %}"><i class='bx bx-list-ul'></i> قائمة الشيكات</a></li>
+                        <li><a href="{% url 'Cheques:ChequeCreate' %}"><i class='bx bxs-add-to-queue'></i> إضافة شيك جديد</a></li>
+                        <li><a href="{% url 'Cheques:ChequeForecast' %}"><i class='bx bx-line-chart'></i> السيولة المتوقعة</a></li>
+                        <li><a href="{% url 'Cheques:ChequeList' %}?status=overdue"><i class='bx bx-error'></i> شيكات متأخرة
+                            {% if cheques_overdue_count %}<span class="badge badge-danger">{{ cheques_overdue_count }}</span>{% endif %}</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                {% endif %}
 
                 {% if request.user.is_superuser %}
                     <li class="menu-title" key="t-menu"><hr></li>

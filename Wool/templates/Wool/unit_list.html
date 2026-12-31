@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}<title>وحدات الخامات</title>{% endblock title %}
+
+{% block main %}
+<div class="main-content">
+  <div class="page-content">
+    <div class="container-fluid pp-scope pp-tone-blue">
+      {% include "components/_people_style.html" %}
+      <style>
+        .unit-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+        .unit-grid .pp-admin{margin-top:auto}
+      </style>
+
+      {% for m in messages %}
+      <div class="alert alert-{{ m.tags }} alert-dismissible fade show text-center" role="alert">
+        {{ m }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
+      </div>
+      {% endfor %}
+
+      <div class="page-title-box d-flex align-items-center justify-content-between">
+        <h4 class="mb-0">وحدات الخامات</h4>
+        <ol class="breadcrumb m-0">
+          <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+          <li class="breadcrumb-item active">الوحدات</li>
+        </ol>
+      </div>
+
+      <div class="pp-toolbar">
+        <a class="pp-btn primary" href="{% url 'Wool:UnitCreate' %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-plus"></i> إضافة وحدة</a>
+        <span class="pp-count">البكرة هي أصغر وحدة، والوحدات دي <b>عبوات</b> جواها بكر</span>
+      </div>
+
+      <div class="pp-grid unit-grid">
+        {% for x in object_list %}
+        <div class="pp-card">
+          <div class="pp-top">
+            <span class="pp-avatar"><i class="bx bx-package"></i></span>
+            <div class="pp-id">
+              <span class="pp-name">{{ x.name }}</span>
+              {% if x.deleted %}<span class="pp-chip off">محذوفة</span>{% endif %}
+            </div>
+          </div>
+          {% if request.user.is_superuser %}
+          <div class="pp-admin">
+            {% if x.deleted %}
+            <a class="pp-mini restore" href="{% url 'Wool:UnitRestore' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-redo"></i> استرجاع</a>
+            {% else %}
+            <a class="pp-mini edit" href="{% url 'Wool:UnitUpdate' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-edit"></i> تعديل</a>
+            <a class="pp-mini del" href="{% url 'Wool:UnitDelete' x.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف</a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="pp-empty"><i class="bx bx-package"></i><h5>لا توجد وحدات</h5></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock main %}

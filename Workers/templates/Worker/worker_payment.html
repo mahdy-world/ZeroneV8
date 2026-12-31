@@ -176,92 +176,9 @@
                   <div style="margin-top: 10px">
                     <div class="row">
                      
-                      <div class="col-lg-4">
-                          <div class="card mini-stats-wid mb-0">
-                            <div class="card-body bg-danger">
-                              <div class="d-flex flex-wrap">
-                                <div class="">
-                                  <h5 class="mb-2 text-light">
-                                    اجمالي الحساب المستحق
-                                  </h5>
-                                  <h3 class="mb-0 text-dark">
-                                      {% if payment_all_cost.sum_price %}
-                                        {{payment_all_cost.sum_price|floatformat:2}} جنية
-                                        {% else %}
-                                        0.00
-                                        {% endif %}
-                                  </h3>
-                                </div>
-
-                                <div class="avatar-sm ml-auto">
-                                  <div
-                                    class="avatar-title bg-light rounded-circle text-dark font-size-20"
-                                  >
-                                    <i class="fas fa-hand-holding-usd"></i>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-lg-4">
-                          <div class="card mini-stats-wid mb-0">
-                            <div class="card-body bg-danger">
-                              <div class="d-flex flex-wrap">
-                                <div class="">
-                                  <h5 class="mb-2 text-light">
-                                    اجمالي المسحوبات
-                                  </h5>
-                                  <h3 class="mb-0 text-dark">
-                                      {% if payment_sum %}
-                                      {{payment_sum|floatformat:2}}
-                                        {% else %}
-                                        0.00
-                                        {% endif %}
-                                        جنيه
-                                  </h3>
-                                </div>
-
-                                <div class="avatar-sm ml-auto">
-                                  <div
-                                    class="avatar-title bg-light rounded-circle text-dark font-size-20"
-                                  >
-                                    <i class="fas fa-hand-holding-usd"></i>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-lg-4">
-                          <div class="card mini-stats-wid mb-0">
-                            <div class="card-body bg-danger">
-                              <div class="d-flex flex-wrap">
-                                <div class="">
-                                  <h5 class="mb-2 text-light">
-                                      الباقي للعامل
-                                  </h5>
-                                  <h3 class="mb-0 text-dark">
-                                      {% if payment_all_cost.sum_price or payment_sum %}
-                                      {{payment_all_cost.sum_price|sub:payment_sum|floatformat:2}}
-                                        {% else %}
-                                        0.00
-                                        {% endif %}
-                                        جنيه
-                                  </h3>
-                                </div>
-
-                                <div class="avatar-sm ml-auto">
-                                  <div
-                                    class="avatar-title bg-light rounded-circle text-dark font-size-20"
-                                  >
-                                    <i class="fas fa-hand-holding-usd"></i>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                      
+                        
+                        
                   
                     </div>
                   </div>

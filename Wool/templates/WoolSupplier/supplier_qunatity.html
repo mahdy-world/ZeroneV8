@@ -60,7 +60,10 @@ table.dataTable thead .sorting_desc_disabled {
     <div class="main-content">
 
       <div class="page-content">
-          <div class="container-fluid">
+          <div class="container-fluid pp-scope pp-tone-rose fx">
+                {% include "components/_people_style.html" %}
+                {% include "Factory/_factory_style.html" %}
+                {% include "Wool/_wool_style.html" %}
                 <div class="row">
                     <div class="col-12"> {% if messages %}
                         {% for message in messages %}
@@ -79,82 +82,48 @@ table.dataTable thead .sorting_desc_disabled {
 
                 </div>
 
-                <div class="row">
-                    <div class="col-12">
-                        <div class="page-title-box d-flex align-items-center justify-content-between">
-
-                            <h2 class="mb-0 font-weight-bold">
-                                كميات تاجر الخامات: {{ supplier.name }}
-                            </h2>
-
-                            <div class="page-title-right">
-                                <ol class="breadcrumb m-0">
-                                    <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-                                    {% if supplier.deleted == 0 %}
-                                    <li class="breadcrumb-item"><a href="{% url 'Wool:WoolSupplierList' %}">قائمة تجار الخامات
-                                    </a></li>
-                                    {% else %}
-                                    <li class="breadcrumb-item"><a href="{% url 'Wool:WoolSupplierTrashList' %}">قائمة تجار الخامات المحذوفة
-                                    </a></li>
-                                    {% endif %}
-
-                                    <li class="breadcrumb-item active">
-                                        كميات: {{ supplier.name }}
-                                    </li>
-                                </ol>
-                            </div>
-
-                        </div>
+                <div class="fx-top">
+                    <div class="fx-buttons">
+                        <a class="pp-btn" href="{% if supplier.deleted %}{% url 'Wool:WoolSupplierTrashList' %}{% else %}{% url 'Wool:WoolSupplierList' %}{% endif %}"><i class="bx bx-arrow-back"></i> قائمة تجار الخامات</a>
+                        <a class="pp-btn" href="{% url 'Wool:WoolSupplierPayment' supplier.id %}"><i class="bx bx-money"></i> الدفعات</a>
                     </div>
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+                        <li class="breadcrumb-item active">كميات: {{ supplier.name }}</li>
+                    </ol>
                 </div>
 
-                <div class="row">
-                    <div class="col-lg-12">
+                <div class="fx-hero">
+                    <span class="pp-avatar">{{ supplier.name|slice:":1" }}</span>
+                    <span class="pp-name">{{ supplier.name }}</span>
+                    <span class="pp-chip">تاجر خامات</span>
+                    {% if supplier.deleted %}<span class="pp-chip off">محذوف</span>{% endif %}
+                </div>
 
-                         <div class="card">
-                            <div class="card-body">
+                <div class="fx-kpis">
+                    <div class="fx-kpi"><i class="bx bx-package"></i><div><small>عدد الشكاير</small><b>{{ totals.count|default:0|floatformat:1 }}</b></div></div>
+                    <div class="fx-kpi paid"><i class="bx bx-dumbbell"></i><div><small>إجمالي الوزن</small><b>{{ totals.weight|default:0|floatformat:3 }} <span>كجم</span></b></div></div>
+                    <div class="fx-kpi due"><i class="bx bx-wallet"></i><div><small>إجمالي الحساب</small><b>{{ totals.account|default:0|floatformat:2 }}</b></div></div>
+                </div>
 
-                                <div class="tab-pane" id="processing" role="tabpanel">
-                                        <div class="row">
-                                            <div class="col-lg-12">
-                                                    {% if not supplier.deleted %}
-                                                    <div class="table-responsive bg-light">
-                                                        <table class="table table-nowrap mb-0">
-                                                            <thead>
-                                                                <form method="post" action="{{action_url}}">
-                                                                {% csrf_token %}
-                                                                <tr>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">
-                                                                        {{form.date|as_crispy_field}}
-                                                                    </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.wool_invoice_number|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2 sel">{{form.wool|as_crispy_field}}</th>
-                                                                </tr>
-                                                                <tr>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2 sel">{{form.wool_color|as_crispy_field}}</th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.wool_item_count|as_crispy_field}}</th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.wool_weight|as_crispy_field}} </th>
-                                                                </tr>
-                                                                <tr>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.wool_price|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">{{form.total_account|as_crispy_field}} </th>
-                                                                    <th class="col-lg-2 col-xl-2 col-md-2">
-                                                                        <button style="width: 50%" type="submit" class="btn btn-success">
-                                                                            <i class="fas fa-plus-circle"></i>
-                                                                            اضافة
-                                                                        </button>
-                                                                        <button style="width: 50%" type="button" id="clear_wool_supplier_form" class="btn btn-secondary">
-                                                                            <i class="fas fa-sync-alt"></i>
-                                                                            إعادة تعيين
-                                                                        </button>
-                                                                    </th>
-                                                                </tr>
-                                                                </form>
-                                                            </thead>
-
-                                                        </table>
-                                                    </div>
-                                                    {% endif %}
+                <div class="fx-body">
+                    {% if not supplier.deleted %}
+                    <form method="post" action="{{ action_url }}" class="wool-add">
+                        {% csrf_token %}
+                        <div>{{ form.date|as_crispy_field }}</div>
+                        <div>{{ form.wool_invoice_number|as_crispy_field }}</div>
+                        <div class="sel">{{ form.wool|as_crispy_field }}</div>
+                        <div class="sel">{{ form.wool_color|as_crispy_field }}</div>
+                        <div>{{ form.wool_item_count|as_crispy_field }}</div>
+                        <div>{{ form.wool_weight|as_crispy_field }}</div>
+                        <div>{{ form.wool_price|as_crispy_field }}</div>
+                        <div>{{ form.total_account|as_crispy_field }}</div>
+                        <div class="wool-btns">
+                            <button type="submit" class="btn btn-success"><i class="fas fa-plus-circle"></i> اضافة</button>
+                            <button type="button" id="clear_wool_supplier_form" class="btn btn-light border" title="إعادة تعيين"><i class="fas fa-sync-alt"></i></button>
+                        </div>
+                    </form>
+                    {% endif %}
 
                                                     <div class="card-body">
                                                         <br>
@@ -366,15 +335,6 @@ table.dataTable thead .sorting_desc_disabled {
                                                             </table>
                                                         </div>
                                                     </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                            </div>
-                        </div>
-
-
-                    </div>
                 </div>
 
                 <div class="modal fade" id="DelModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">

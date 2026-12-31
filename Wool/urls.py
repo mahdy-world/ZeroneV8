@@ -2,6 +2,8 @@ from django.urls import path
 from .views import *
 
 app_name ="Wool"
+from .unit_views import UnitCreate, UnitList, UnitToggle, UnitUpdate
+
 urlpatterns = [
     path('WoolList/', WoolList.as_view(), name="WoolList"),
     path('WoolTrashList/', WoolTrashList.as_view(), name="WoolTrashList"),
@@ -45,4 +47,9 @@ urlpatterns = [
     path('DelWoolSupplierPayment/<int:pk>/', DelWoolSupplierPayment, name="DelWoolSupplierPayment"),
     path('wool_supplier/all/print/<int:pk>/', PrintWoolSupplierAll, name="PrintWoolSupplierAll"),
     path('wool/all/print/<int:pk>/', PrintWoolAllDetails, name="PrintWoolAllDetails"),
+    path('UnitList/', UnitList.as_view(), name="UnitList"),
+    path('UnitCreate/', UnitCreate.as_view(), name="UnitCreate"),
+    path('UnitUpdate/<int:pk>/', UnitUpdate.as_view(), name="UnitUpdate"),
+    path('UnitDelete/<int:pk>/', UnitToggle.as_view(deleted=True), name="UnitDelete"),
+    path('UnitRestore/<int:pk>/', UnitToggle.as_view(deleted=False), name="UnitRestore"),
 ]

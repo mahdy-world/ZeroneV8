@@ -7,9 +7,12 @@
 
 {% block main %}
     {% load crispy_forms_tags %}
+    {% load mathfilters %}
+    {% include 'components/_people_style.html' %}
+    {% include 'Factory/_factory_style.html' %}
     <div class="main-content">
       <div class="page-content">
-          <div class="container-fluid">
+          <div class="container-fluid pp-scope pp-tone-teal fx">
 
                 <div class="row">
                     <div class="col-12"> {% if messages %}
@@ -29,31 +32,13 @@
 
                 </div>
 
-                <div class="row">
-                    <div class="col-12">
-                        <div class="page-title-box d-flex align-items-center justify-content-between">
-
-
-                                <h4 class="mb-0">
-                                     العامل: {{object.name}}
-                                     <a class="badge badge-success" style="font-size:small;" href="{% url 'Workers:WorkerCreate' %}" data-toggle="modal" data-target="#action_modal">
-                                            <i class="fas fa-plus-square fx-2"></i>
-                                    </a>
-
-                                    <a class="badge badge-info" style="font-size:small;" href="{% url 'Workers:WorkerList' %}">
-                                       <i class="fas fa-list-ul"></i>
-                                    </a>
-
-                                    <a  class="badge badge-danger" style="font-size:small;" href="{% url 'Workers:WorkerTrachList' %}">
-                                            <i class="fas fa-trash"></i>
-                                    </a>
-                                 </h4>
-
-
-
-
-                            <div class="page-title-right">
-                                <ol class="breadcrumb m-0">
+                <div class="fx-top">
+                    <div class="fx-buttons">
+                        <a class="pp-btn" href="{% url 'Workers:WorkerList' %}"><i class="bx bx-list-ul"></i> قائمة العمال</a>
+                        <a class="pp-btn" href="{% url 'Workers:WorkerTrachList' %}"><i class="bx bx-trash"></i> سلة المهملات</a>
+                        <a class="pp-btn" href="javascript:void(0)" data-toggle="modal" data-target="#pdfModal" data-url="{% url 'Workers:PrintWorkerAll' object.id %}"><i class="bx bx-printer"></i> كشف حساب</a>
+                    </div>
+                    <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
 
                                     <li class="breadcrumb-item">
@@ -66,107 +51,90 @@
 
                                     <li class="breadcrumb-item active"> العامل: {{object.name}}</li>
                                 </ol>
-                            </div>
-
-                        </div>
-                    </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                        <div class="card-body">
-
-                            <!-- بيانات العامل -->
-                            <div class="row alert alert-primary">
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold  font-size-14" >
-                                        <i class="fas fa-paragraph"></i>
-                                        أسم العامل:
-                                    </span>
-                                    {{object.name}}
-                                </div>
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold font-size-14" >
-                                        <i class="fas fa-mobile"></i>
-                                        رقم الهاتف:
-                                    </span>
-                                    {{object.phone}}
-                                </div>
-                                <div class="col-lg-4">
+                <!-- بيانات العامل -->
+                <div class="fx-hero">
+                    <div class="pp-avatar">{% if object.image %}<img src="{{object.image.url}}" alt="{{object.name}}">{% else %}<i class="bx bxs-user"></i>{% endif %}</div>
+                    <span class="pp-name">{{object.name}}</span>
+                    <span class="pp-chip">{{object.get_worker_type_display}}</span>
+                    <div class="fx-info">
+                        <span><i class="bx bx-phone"></i> <b>{{object.phone|default_if_none:'-'}}</b></span>
+                        <span><i class="bx bx-money"></i> {% if object.worker_type == 5 %}اليومية{% else %}سعر القطعة{% endif %}: <b>{{object.day_cost|floatformat:2}} جنية</b></span>
+                    </div>
                                     {% if request.user.is_superuser %}
-                                    <div>
+                                    <div class="pp-admin">
                                     {% if object.deleted %}
-                                    <a href="{% url 'Workers:WorkerRestore' object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                        <span class="badge badge-dark"><i class='bx bx-redo '></i> استرجاع</span>
+                                    <a class="pp-mini restore" href="{% url 'Workers:WorkerRestore' object.id %}" data-toggle="modal" data-target="#action_modal">
+                                        <i class='bx bx-redo '></i> استرجاع
                                     </a>
-                                    <a href="{% url 'Workers:WorkerSuperDelete' object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                        <span class="badge badge-danger"><i class='bx bxs-trash '   ></i> حذف نهائي </span>
+                                    <a class="pp-mini del" href="{% url 'Workers:WorkerSuperDelete' object.id %}" data-toggle="modal" data-target="#action_modal">
+                                        <i class='bx bxs-trash '   ></i> حذف نهائي 
                                     </a>
                                     {% else %}
-                                    <a href="{% url 'Workers:WorkerUpdate' object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                        <span class="badge  badge-info"><i class='bx bx-edit' ></i>تعديل</span>
+                                    <a class="pp-mini edit" href="{% url 'Workers:WorkerUpdate' object.id %}" data-toggle="modal" data-target="#action_modal">
+                                        <i class='bx bx-edit' ></i>تعديل
                                     </a>
-                                    <a href="{% url 'Workers:WorkerDelete' object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                        <span class="badge  badge-danger"><i class='bx bxs-trash'  ></i>حذف مؤقت</span>
+                                    <a class="pp-mini del" href="{% url 'Workers:WorkerDelete' object.id %}" data-toggle="modal" data-target="#action_modal">
+                                        <i class='bx bxs-trash'  ></i>حذف مؤقت
                                     </a>
                                     {% endif %}
                                     </div>
                                     {% endif %}
-                                </div>
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold font-size-14" >
-                                        <i class="fas fa-user"></i>
-                                        نوع العامل:
-                                    </span>
-                                    {{object.get_worker_type_display}}
-                                </div>
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold font-size-14" >
-                                        <i class="fas fa-dollar-sign"></i>
-                                        التكلفة:
-                                    </span>
-                                    {{object.day_cost|floatformat:2}}
-                                </div>
-                                
-                            </div>
-                            <!-- نهاية بيانات العامل -->
+                </div>
 
+                <!-- ملخص الحساب -->
+                <div class="fx-kpis" id="fx-kpis">
+                    {% if object.worker_type == 5 %}
+                    <div class="fx-kpi">
+                        <i class="bx bx-calendar-check"></i>
+                        <div><small>الحضور الفعلي</small><b>{{attendance_real_summary.real_days}} <span>يوم و {{attendance_real_summary.rest_hours}} ساعة</span></b></div>
+                    </div>
+                    <div class="fx-kpi">
+                        <i class="bx bx-calendar-x"></i>
+                        <div><small>الغياب</small><b>{{absence_summary.count_days}} <span>يوم</span></b></div>
+                    </div>
+                    {% else %}
+                    <div class="fx-kpi">
+                        <i class="bx bx-package"></i>
+                        <div><small>إجمالي الإنتاج</small><b>{{production_total|default:0|floatformat:0}} <span>قطعة</span></b></div>
+                    </div>
+                    {% endif %}
+                    <div class="fx-kpi due">
+                        <i class="bx bx-receipt"></i>
+                        <div><small>الحساب المستحق</small><b>{{payment_all_cost.sum_price|default:0|floatformat:2}} <span>جنية</span></b></div>
+                    </div>
+                    <div class="fx-kpi paid">
+                        <i class="bx bx-money"></i>
+                        <div><small>إجمالي المسحوبات</small><b>{{payment_sum|default:0|floatformat:2}} <span>جنية</span></b></div>
+                    </div>
+                    <div class="fx-kpi">
+                        <i class="bx bx-wallet"></i>
+                        <div><small>الباقي للعامل</small><b>{{payment_all_cost.sum_price|default:0|sub:payment_sum|floatformat:2}} <span>جنية</span></b></div>
+                    </div>
+                </div>
 
-                                <!-- Nav tabs -->
-                                <ul class="nav nav-tabs nav-tabs-custom nav-justified" role="tablist">
-                                    <li class="nav-item">
-                                        <a class="nav-link active" data-toggle="tab" href="#WorkerPayment" role="tab" aria-selected="true">
-                                            <span class="d-block d-sm-none"><i class="fas fa-home"></i></span>
-                                            <span class="d-none d-sm-block"> <i class="fas fa-hand-holding-usd"></i>المسحوبات </span>
-                                        </a>
-                                    </li>
-                                    {% if object.worker_type == 5  %}
-                                    <li class="nav-item">
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs fx-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#WorkerPayment" role="tab"><i class="bx bx-money"></i><span>المسحوبات<small>دفعات العامل</small></span></a>
+                    </li>
+                    {% if object.worker_type == 5 %}
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#WorkerAttendance" role="tab"><i class="bx bx-calendar-check"></i><span>الحضور<small>أيام وساعات</small></span></a>
+                    </li>
+                    {% endif %}
+                    {% if object.worker_type == 6 %}
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#WorkerProduction" role="tab"><i class="bx bx-cube"></i><span>الإنتاج<small>القطع والمراحل</small></span></a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#WorkerReport" role="tab"><i class="bx bx-printer"></i><span>تقارير<small>طباعة بالفترة</small></span></a>
+                    </li>
+                </ul>
 
-                                        <a class="nav-link" data-toggle="tab" href="#WorkerAttendance" role="tab" aria-selected="true">
-                                            <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
-                                            <span class="d-none d-sm-block"><i class="fas fa-angle-double-right"></i> الحضور</span>
-                                        </a>
-
-                                    </li>
-                                    {% endif %}
-                                    {% if object.worker_type == 6 %}
-                                    <li class="nav-item">
-                                        <a class="nav-link" data-toggle="tab" href="#WorkerProduction" role="tab" aria-selected="true">
-                                            <span class="d-block d-sm-none"><i class="far fa-envelope"></i></span>
-                                            <span class="d-none d-sm-block"><i class="fas fa-dolly"></i> الإنتاج</span>
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    <li class="nav-item">
-                                        <a class="nav-link" data-toggle="tab" href="#WorkerReport" role="tab" aria-selected="true">
-                                            <span class="d-block d-sm-none"><i class="far fa-envelope"></i></span>
-                                            <span class="d-none d-sm-block"><i class="fas fa-print"></i> تقارير</span>
-                                        </a>
-                                    </li>
-                                </ul>
-
+                <div class="fx-body">
                                 <!-- Tab panes -->
                                 <div class="tab-content text-muted">
                                     <!--المسحوبات-->
@@ -187,85 +155,24 @@
                                     {% endif %}
                                     <!--تقارير-->
                                     <div class="tab-pane" id="WorkerReport" role="tabpanel">
-                                        <div class="row">
-                                            <div class="col-lg-12">
-                                                <div class="card" >
-                                                    <div class="card-body">
-                                                        <form method="get" action="#" id="my_form">
-                                                        <input name="type" type="hidden" value="{{ request.GET.type }}">
-                                                        <div class="row">
-                                                            <div class="col-md-6">
-                                                                <div class="form-group">
-                                                                {{form.from_date|as_crispy_field}}
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6">
-                                                                <div class="form-group">
-                                                                {{form.to_date|as_crispy_field}}
-                                                                </div>
-                                                            </div>
-{#                                                            <div class="col-md-6">#}
-{#                                                                <button type="submit" name="submit" value="1" class="btn btn-block btn-success"#}
-{#                                                                    onclick="document.getElementById('my_form').action = '{% url 'Workers:PrintWorkerPayment' object.id  %}'; document.getElementById('my_form').target = '_blank' "#}
-{#                                                                    >#}
-{#                                                                    <i class="fas fa-print"></i>#}
-{#                                                                      تقرير مسحوبات#}
-{#                                                                  </button>#}
-{#                                                            </div>#}
-                                                            <div class="col-md-6">
-                                                                <button type="button" class="btn btn-block btn-success"
-                                                                    onclick="openReportModal('{% url 'Workers:PrintWorkerPayment' object.id %}')">
-                                                                    <i class="fas fa-print"></i>
-                                                                    تقرير مسحوبات
-                                                                </button>
-                                                            </div>
-                                                            {% if object.worker_type == 5  %}
-{#                                                            <div class="col-md-6">#}
-{#                                                                <button type="submit" name="submit"  value="1" class="btn btn-block btn-success"#}
-{#                                                                    onclick="document.getElementById('my_form').action = '{% url 'Workers:PrintWorkerAttendance' object.id  %}'; document.getElementById('my_form').target = '_blank' "#}
-{#                                                                    >#}
-{#                                                                    <i class="fas fa-print"></i>#}
-{#                                                                      تقرير الحضور#}
-{#                                                                  </button>#}
-{#                                                            </div>#}
-                                                            <div class="col-md-6">
-                                                                <button type="button" class="btn btn-block btn-success"
-                                                                    onclick="openReportModal('{% url 'Workers:PrintWorkerAttendance' object.id %}')">
-                                                                    <i class="fas fa-print"></i>
-                                                                    تقرير الحضور
-                                                                </button>
-                                                            </div>
-                                                            {% endif %}
-                                                            {% if object.worker_type == 6  %}
-{#                                                            <div class="col-md-6">#}
-{#                                                                <button type="submit" name="submit"  value="1" class="btn btn-block btn-success"#}
-{#                                                                    onclick="document.getElementById('my_form').action = '{% url 'Workers:PrintWorkerproductions' object.id  %}'; document.getElementById('my_form').target = '_blank' "#}
-{#                                                                    >#}
-{#                                                                    <i class="fas fa-print"></i>#}
-{#                                                                      تقرير الإنتاج#}
-{#                                                                  </button>#}
-{#                                                            </div>#}
-                                                            <div class="col-md-6">
-                                                                <button type="button" class="btn btn-block btn-success"
-                                                                    onclick="openReportModal('{% url 'Workers:PrintWorkerproductions' object.id %}')">
-                                                                    <i class="fas fa-print"></i>
-                                                                    تقرير الإنتاج
-                                                                </button>
-                                                            </div>
-                                                            {% endif %}
-                                                        </div>
-                                                        </form>
-                                                    </div>
-                                                </div>
+                                        <form method="get" action="#" id="my_form">
+                                            <input name="type" type="hidden" value="{{ request.GET.type }}">
+                                            <div class="row">
+                                                <div class="col-md-6">{{form.from_date|as_crispy_field}}</div>
+                                                <div class="col-md-6">{{form.to_date|as_crispy_field}}</div>
                                             </div>
-                                        </div>
+                                            <div class="fx-reports">
+                                                <button type="button" class="pp-btn" onclick="openReportModal('{% url 'Workers:PrintWorkerPayment' object.id %}')"><i class="bx bx-printer"></i> تقرير المسحوبات</button>
+                                                {% if object.worker_type == 5 %}
+                                                <button type="button" class="pp-btn" onclick="openReportModal('{% url 'Workers:PrintWorkerAttendance' object.id %}')"><i class="bx bx-printer"></i> تقرير الحضور</button>
+                                                {% endif %}
+                                                {% if object.worker_type == 6 %}
+                                                <button type="button" class="pp-btn" onclick="openReportModal('{% url 'Workers:PrintWorkerproductions' object.id %}')"><i class="bx bx-printer"></i> تقرير الإنتاج</button>
+                                                {% endif %}
+                                            </div>
+                                        </form>
                                     </div>
                                 </div>
-
-                            </div>
-                    </div>
-                    </div>
-
                 </div>
 
           </div>
@@ -333,6 +240,52 @@
         })
         });
     </script>
+    <script>
+        // the entry forms stay closed until asked for; each tab remembers what you chose
+        (function () {
+            var labels = {
+                WorkerPayment: 'إضافة دفعة', WorkerAttendance: 'تسجيل حضور', WorkerProduction: 'إضافة إنتاج'
+            };
+            Object.keys(labels).forEach(function (id) {
+                var pane = document.getElementById(id);
+                var table = pane && pane.querySelector('.table-borderless');
+                if (!table) { return; }  // a trashed worker has no entry forms
+                var box = table.parentNode, key = 'worker_form_' + id, open = false;
+                try { open = localStorage.getItem(key) === '1'; } catch (e) {}
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'fx-add';
+                function show() {
+                    box.style.display = open ? '' : 'none';
+                    button.classList.toggle('open', open);
+                    button.setAttribute('aria-expanded', open);
+                    button.innerHTML = open ? '<i class="bx bx-x"></i> إغلاق الإضافة'
+                                            : '<i class="bx bx-plus"></i> ' + labels[id];
+                }
+                button.addEventListener('click', function () {
+                    open = !open;
+                    try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
+                    show();
+                });
+                box.parentNode.insertBefore(button, box);
+                show();
+            });
+        })();
+    </script>
+
+    <script>
+        // runs once jQuery is ready: the tabs post by AJAX and reload only their own table
+        window.addEventListener('load', function () {
+            $(document).ajaxSuccess(function (event, xhr, settings) {
+                if ((settings.type || '').toUpperCase() !== 'POST') { return; }
+                $.get(window.location.pathname, function (html) {
+                    var fresh = $('<div>').append($.parseHTML(html)).find('#fx-kpis');
+                    if (fresh.length) { $('#fx-kpis').html(fresh.html()); }
+                });
+            });
+        });
+    </script>
+
     <script>
         function openReportModal(baseUrl) {
             // نجمع بيانات الفورم كـ query string

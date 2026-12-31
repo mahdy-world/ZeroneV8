@@ -58,7 +58,10 @@ table.dataTable thead .sorting_desc_disabled {
 {% block main %}
 <div class="main-content">
       <div class="page-content">
-          <div class="container-fuild">
+          <div class="container-fluid pp-scope pp-tone-blue fx">
+                {% include "components/_people_style.html" %}
+                {% include "Factory/_factory_style.html" %}
+                {% include "Wool/_wool_style.html" %}
 
                 <div class="row">
                     <div class="col-12"> {% if messages %}
@@ -78,154 +81,57 @@ table.dataTable thead .sorting_desc_disabled {
 
                 </div>
 
-                <div class="row">
-                    <div class="col-12">
-                        <div class="page-title-box d-flex align-items-center justify-content-between">
-
-                            <h3 class="mb-0 font-weight-bold">
-                             الخامة:  {{wool_object.wool_name}}
-                            </h3>
-
-                            <div class="page-title-right">
-                                <ol class="breadcrumb m-0">
-                                    <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
-
-                                    {% if wool_object.deleted == 0 %}
-                                    <li class="breadcrumb-item"><a href="{% url 'Wool:WoolList' %}">قائمة الخامات
-                                    </a></li>
-                                    {% else %}
-                                    <li class="breadcrumb-item"><a href="{% url 'Wool:WoolTrashList' %}">قائمة الخامات المحذوفة
-                                    </a></li>
-                                    {% endif %}
-
-                                    <li class="breadcrumb-item active"> الخامة: {{wool_object.wool_name}}</li>
-                                </ol>
-                            </div>
-
-                        </div>
+                <div class="fx-top">
+                    <div class="fx-buttons">
+                        <a class="pp-btn" href="{% if wool_object.deleted %}{% url 'Wool:WoolTrashList' %}{% else %}{% url 'Wool:WoolList' %}{% endif %}"><i class="bx bx-arrow-back"></i> قائمة الخامات</a>
                     </div>
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+                        <li class="breadcrumb-item active">الخامة: {{ wool_object.wool_name }}</li>
+                    </ol>
                 </div>
 
+                <div class="fx-hero">
+                    <span class="pp-avatar"><i class="bx bx-package"></i></span>
+                    <span class="pp-name">{{ wool_object.wool_name }}</span>
+                    <span class="pp-chip">{{ wool_object.get_wool_type_display }}</span>
+                    {% if wool_object.deleted %}<span class="pp-chip off">محذوفة</span>{% endif %}
+                    <div class="fx-info">
+                        <span><i class="bx bx-buildings"></i> الشركة: <b>{{ wool_object.wool_company|default:"-" }}</b></span>
+                        <span><i class="bx bx-hash"></i> رقم الخامة: <b>{{ wool_object.wool_number|default:"-" }}</b></span>
+                        <span><i class="bx bx-calendar"></i> الإنشاء: <b>{{ wool_object.wool_date|date:'Y-m-d' }}</b></span>
+                    </div>
+                    {% if request.user.is_superuser %}
+                    <div class="pp-admin">
+                        {% if wool_object.deleted %}
+                        <a class="pp-mini restore" href="{% url 'Wool:WoolRestore' wool_object.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-redo"></i> استرجاع</a>
+                        <a class="pp-mini del" href="{% url 'Wool:WoolSuperDelete' wool_object.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف نهائي</a>
+                        {% else %}
+                        <a class="pp-mini edit" href="{% url 'Wool:WoolUpdate' wool_object.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bx-edit"></i> تعديل</a>
+                        <a class="pp-mini del" href="{% url 'Wool:WoolDelete' wool_object.id %}" data-toggle="modal" data-target="#action_modal"><i class="bx bxs-trash"></i> حذف مؤقت</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="fx-kpis">
+                    <div class="fx-kpi paid"><i class="bx bx-box"></i><div><small>المتاح بالمخزن</small><b>{{ totals.stock_weight|floatformat:3 }} <span>كجم · {{ totals.stock_count|floatformat:1 }} شيكارة</span></b></div></div>
+                    <div class="fx-kpi"><i class="bx bx-log-in"></i><div><small>الداخل</small><b>{{ totals.in_weight|floatformat:3 }} <span>كجم</span></b></div></div>
+                    <div class="fx-kpi due"><i class="bx bx-log-out"></i><div><small>الخارج للمصانع</small><b>{{ totals.out_weight|floatformat:3 }} <span>كجم</span></b></div></div>
+                    <div class="fx-kpi"><i class="bx bx-undo"></i><div><small>المرتجع من المصانع</small><b>{{ totals.return_weight|floatformat:3 }} <span>كجم</span></b></div></div>
+                </div>
+
+                <ul class="nav fx-tabs" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#inside_wool" role="tab"><i class="bx bx-log-in"></i><span>الداخل</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#outside_wool" role="tab"><i class="bx bx-log-out"></i><span>الخارج للمصانع</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#return_wool" role="tab"><i class="bx bx-undo"></i><span>المرتجع من المصانع</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Wool_color_nav" role="tab"><i class="bx bx-palette"></i><span>الألوان المتاحة</span></a></li>
+                </ul>
+
                 <div class="row">
                     <div class="col-12">
-                        <div class="card">
-                        <div class="card-body">
-
-                            <!-- بيانات الخامة -->
-                            <div class="row alert alert-primary">
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold  font-size-14" >
-                                        <i class="fas fa-calendar-alt"></i>
-                                        تاريخ الانشاء:
-                                    </span>
-                                    {{wool_object.wool_date | date:'Y-m-d'}}
-                                </div>
-
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold  font-size-14" >
-                                        <i class="fas fa-paragraph"></i>
-                                        أسم الخامة:
-                                    </span>
-                                    {{wool_object.wool_name}}
-                                </div>
-
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold font-size-14" >
-                                        <i class="fas fa-tape"></i>
-                                        نوع الخامة:
-                                    </span>
-                                    {{wool_object.get_wool_type_display}}
-                                </div>
-
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold font-size-14" >
-                                        <i class="fas fa-building"></i>
-                                        الشركة:
-                                    </span>
-                                    {{wool_object.wool_company}} 
-                                </div>
-
-                                <div class="col-lg-4">
-                                    <span class="font-weight-bold  font-size-14" >
-                                        <i class="far fa-flag"></i>
-                                        رقم الخامة:
-                                    </span>
-                                    {{wool_object.wool_number}} 
-                                </div>
-
-
-                                <div class="col-lg-4">
-                                    {% if request.user.is_superuser %}
-                                    {% if wool_object.deleted %}
-                                        <div>
-
-                                        <a href="{% url 'Wool:WoolRestore' wool_object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                            <span class="badge badge-dark" style="font-size: 14px"><i class='bx bx-redo'></i>استرجاع</span>
-                                        </a>
-                                        <a href="{% url 'Wool:WoolSuperDelete' wool_object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                            <span class="badge badge-danger" style="font-size: 14px"><i class='bx bxs-trash'></i>حذف نهائي</span>
-                                        </a>
-
-                                        </div>
-                                    {% else %}
-                                        <div>
-
-                                        <a href="{% url 'Wool:WoolUpdate' wool_object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Message">
-                                            <span class="badge badge-info" style="font-size: 14px"><i class='bx bx-edit'></i>تعديل</span>
-                                        </a>
-                                        <a href="{% url 'Wool:WoolDelete' wool_object.id %}" data-toggle="modal" data-target="#action_modal" data-placement="top" title="" data-original-title="Profile">
-                                            <span class="badge badge-danger" style="font-size: 14px"><i class='bx bxs-trash'></i>حذف مؤقت</span>
-                                        </a>
-
-                                        </div>
-                                    {% endif %}
-                                    {% endif %}
-                                </div>
-
-                            </div>
-                            <!-- نهاية بيانات الخام -->
-
-                            <!-- Nav tabs -->
-                            <ul class="nav nav-tabs nav-tabs-custom nav-justified" role="tablist">
-
-                                <li class="nav-item">
-                                    <a class="nav-link active" data-toggle="tab" href="#inside_wool" role="tab" aria-selected="true">
-                                        <span class="d-block d-sm-none"><i class="far fa-envelope"></i></span>
-                                        <span class="d-none d-sm-block"><i class="fas fa-dolly"></i>الداخل</span>
-                                    </a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#outside_wool" role="tab" aria-selected="true">
-                                        <span class="d-block d-sm-none"><i class="far fa-envelope"></i></span>
-                                        <span class="d-none d-sm-block"><i class="fas fa-dolly"></i>الخارج للمصانع</span>
-                                    </a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#return_wool" role="tab" aria-selected="true">
-                                        <span class="d-block d-sm-none"><i class="far fa-envelope"></i></span>
-                                        <span class="d-none d-sm-block"><i class="fas fa-dolly"></i>المرتجع من المصانع</span>
-                                    </a>
-                                </li>
-
-                                {% comment %}
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#Wool_color_nav0" role="tab" aria-selected="true">
-                                        <span class="d-block d-sm-none"><i class="far fa-envelope"></i></span>
-                                        <span class="d-none d-sm-block"><i class="fas fa-dolly"></i>الالوان المتاحة</span>
-                                    </a>
-                                </li>
-                                {% endcomment %}
-
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#Wool_color_nav" role="tab" aria-selected="true">
-                                        <span class="d-block d-sm-none"><i class="far fa-envelope"></i></span>
-                                        <span class="d-none d-sm-block"><i class="fas fa-dolly"></i>الالوان المتاحة</span>
-                                    </a>
-                                </li>
-
-                            </ul>
+                        <div class="fx-body">
+                        <div>
 
                             <!-- Tab panes -->
                             <div class="tab-content text-muted">

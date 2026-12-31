@@ -69,11 +69,9 @@
                                         <option value=" ">كل الأوقات</option>
                                         <option value="1">6 ساعات</option>
                                         <option value="2">8 ساعات</option>
-                                        <option value="3">10 ساعات</option>
-                                        <option value="4">12 ساعات</option>
-                                        <option value="5">14 ساعات</option>
-                                        <option value="6">16 ساعات</option>
-                                        <option value="7">غياب</option>
+                                        <option value="3">12 ساعة</option>
+                                        <option value="4">18 ساعة</option>
+                                        <option value="5">غياب</option>
                                     </select>
                                 </td>
                                 <td style="width: 40%">
@@ -187,7 +185,7 @@
 
                   <div style="margin-top: 10px">
                     <div class="row">
-                      <div class="col-lg-3 flex-center">
+                      <div class="col-lg">
                         <div class="card mini-stats-wid mb-0">
                           <div class="card-body bg-danger">
                             <div class="d-flex flex-wrap">
@@ -212,82 +210,11 @@
                         </div>
                       </div>
 
-                      <div class="col-lg-3 flex-center">
-                        <div class="card mini-stats-wid mb-0">
-                          <div class="card-body bg-danger">
-                            <div class="d-flex flex-wrap">
-                              <div class="">
-                                <h5 class="mb-2 text-light">
-                                  الغياب
-                                </h5>
-                                <h4 class="mb-0 text-dark">
-                                  {{absence_summary.count_days}} يوم
-                                </h4>
-                              </div>
+                      
 
-                              <div class="avatar-sm ml-auto">
-                                <div
-                                  class="avatar-title bg-light rounded-circle text-dark font-size-20"
-                                >
-                                <i class="fas fa-clock"></i>
-                                 </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                      
 
-                      <div class="col-lg-3 flex-center">
-                        <div class="card mini-stats-wid mb-0">
-                          <div class="card-body bg-danger">
-                            <div class="d-flex flex-wrap">
-                              <div class="">
-                                <h5 class="mb-2 text-light">
-                                  الحضور الفعلي
-                                </h5>
-                                <h4 class="mb-0 text-dark">
-                                  {{attendance_real_summary.real_days}} يوم
-                                    و
-                                  {{attendance_real_summary.rest_hours}} ساعة
-                                </h4>
-                              </div>
-
-                              <div class="avatar-sm ml-auto">
-                                <div
-                                  class="avatar-title bg-light rounded-circle text-dark font-size-20"
-                                >
-                                <i class="fas fa-clock"></i>
-                                 </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="col-lg-3 flex-center">
-                        <div class="card mini-stats-wid mb-0">
-                          <div class="card-body bg-danger">
-                            <div class="d-flex flex-wrap">
-                              <div class="">
-                                <h5 class="mb-2 text-light">
-                                  اجمالي الحساب
-                                </h5>
-                                <h4 class="mb-0 text-dark">
-                                  {{attendance_all_cost.sum_price|floatformat:2}} جنية
-                                </h4>
-                              </div>
-
-                              <div class="avatar-sm ml-auto">
-                                <div
-                                  class="avatar-title bg-light rounded-circle text-dark font-size-20"
-                                >
-                                <i class="fas fa-dollar-sign"></i>                
-                                 </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                      
                     </div>
                   </div>
                 </div>

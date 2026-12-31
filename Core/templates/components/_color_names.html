@@ -1,0 +1,25 @@
+<script>
+/* guess a shade from an Arabic colour name; returns "#rrggbb" or null */
+window.zzGuessColor = function (text) {
+  var names = [['اوف وايت','#f4f1e6'],['ابيض','#ffffff'],['اسود','#111111'],['رمادي','#8a8f98'],['رصاصي','#6b7079'],['فضي','#c5c9d0'],
+          ['نبيتي','#6d1830'],['عنابي','#6d1830'],['خمري','#6d1830'],['احمر','#d62839'],['بمبي','#f48fb1'],['وردي','#f48fb1'],['روز','#f48fb1'],['فوشيا','#d81b7a'],
+          ['برتقالي','#f57c00'],['اورنج','#f57c00'],['مشمشي','#fbb27a'],['اصفر','#fdd835'],['مستردة','#c99a06'],['مسطردة','#c99a06'],['ذهبي','#c9a227'],
+          ['زيتي','#6b6f2a'],['زيتوني','#6b6f2a'],['فستقي','#a5c957'],['منت','#98d8c0'],['اخضر','#2e8b47'],['تركواز','#1fb5ac'],['بترولي','#0f5e6e'],
+          ['كحلي','#14224a'],['لبني','#90caf9'],['سماوي','#63b3ed'],['ازرق','#1e5fbf'],['موف','#9b6fb8'],['بنفسجي','#6f3fa0'],['ليلا','#c3a6d8'],
+          ['بني','#6d4327'],['كافيه','#8a6248'],['هافان','#a9743f'],['جملي','#c19a6b'],['بيج','#d9c7a3'],['سكري','#f3ead2'],['كريمي','#f3ead2']];
+  function clean(s) { return (s || '').replace(/[أإآ]/g, 'ا').replace(/[\u064B-\u0652]/g, ''); }
+  var name = clean(text), color = null;
+  for (var i = 0; i < names.length; i++) {
+    if (name.indexOf(clean(names[i][0])) !== -1) { color = names[i][1]; break; }
+  }
+  if (!color) { return null; }
+  var mix = name.indexOf('غامق') !== -1 ? [0, .3] : name.indexOf('فاتح') !== -1 ? [255, .4] : null;
+  if (mix) {
+    color = '#' + [1, 3, 5].map(function (p) {
+      var v = parseInt(color.substr(p, 2), 16);
+      return ('0' + Math.round(v + (mix[0] - v) * mix[1]).toString(16)).slice(-2);
+    }).join('');
+  }
+  return color;
+};
+</script>

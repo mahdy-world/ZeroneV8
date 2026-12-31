@@ -264,6 +264,7 @@
 <script>
     $( document ).ready(function() {
         const formElement = document.getElementById('inv_old_value');
+        if (!formElement) { return; }
         const Elementlabel = document.querySelector(`label[for="${formElement.id}"]`);
         const valType = document.createElement('span');
         if (formElement.value > 0) {
@@ -279,6 +280,31 @@
     });
 </script>
 
+{% if color_form %}
+{% include "components/_color_names.html" %}
+<script>
+(function () {
+    var picker = document.querySelector('input[name="color_hex_code"]:not([data-ready])');
+    if (!picker) { return; }
+    picker.setAttribute('data-ready', '1');
+    var form = picker.closest('form');
+    var name = form.querySelector('[name="color_name"]');
+    var chosen = picker.value !== '#000000';      // a saved shade is never replaced by a guess
+
+    function suggest() {
+        if (!chosen) { picker.value = window.zzGuessColor(name.value) || '#000000'; }
+    }
+    name.addEventListener('input', suggest);
+    picker.addEventListener('input', function () { chosen = true; });
+    picker.addEventListener('change', function () { chosen = true; });
+    form.addEventListener('submit', function () {
+        // pure black means "no shade saved", so a hand-picked black is stored one step lighter
+        if (chosen && picker.value === '#000000') { picker.value = '#010101'; }
+    });
+    suggest();
+})();
+</script>
+{% endif %}
 {% comment %}
 <script>
     $( document ).ready(function() {
@@ -292,117 +318,6 @@
     });
 </script>
 
-{% if color_form %}
-<script>
-const arabicColors = {
-    // 🔴 الأحمر
-    "أحمر": "#ff0000",
-    "أحمر غامق": "#8b0000",
-    "أحمر فاتح": "#ff6666",
-    "أحمر كرزي": "#dc143c",
-    "أحمر نبيتي": "#800020",
-    "أحمر طوبي": "#b22222",
-
-    // 🔵 الأزرق
-    "أزرق": "#0000ff",
-    "أزرق غامق": "#00008b",
-    "أزرق فاتح": "#87cefa",
-    "أزرق سماوي": "#00bfff",
-    "أزرق تركواز": "#40e0d0",
-    "أزرق بحري": "#001f3f",
-    "أزرق جينز": "#1560bd",
-
-    // 🟢 الأخضر
-    "أخضر": "#008000",
-    "أخضر غامق": "#006400",
-    "أخضر فاتح": "#90ee90",
-    "أخضر زيتوني": "#808000",
-    "أخضر ليموني": "#32cd32",
-    "أخضر فسفوري": "#00ff00",
-    "أخضر زمردي": "#50c878",
-
-    // 🟡 الأصفر
-    "أصفر": "#ffff00",
-    "أصفر فاتح": "#fffacd",
-    "أصفر غامق": "#ffd700",
-    "أصفر خردلي": "#ffdb58",
-
-    // 🟠 البرتقالي
-    "برتقالي": "#ffa500",
-    "برتقالي غامق": "#ff8c00",
-    "برتقالي فاتح": "#ffb347",
-
-    // 🟣 البنفسجي
-    "بنفسجي": "#800080",
-    "بنفسجي غامق": "#4b0082",
-    "بنفسجي فاتح": "#dda0dd",
-    "موف": "#e0b0ff",
-
-    // 🌸 الوردي
-    "وردي": "#ffc0cb",
-    "وردي غامق": "#ff69b4",
-    "وردي فاتح": "#ffe4e1",
-    "فوشيا": "#ff00ff",
-
-    // 🤎 البني
-    "بني": "#8b4513",
-    "بني غامق": "#5c4033",
-    "بني فاتح": "#cd853f",
-    "بني شوكولاتة": "#d2691e",
-    "بني جملي": "#c19a6b",
-
-    // ⚪⚫ الرمادي والأساسي
-    "أسود": "#000000",
-    "أبيض": "#ffffff",
-    "رمادي": "#808080",
-    "رمادي فاتح": "#d3d3d3",
-    "رمادي غامق": "#404040",
-    "فضي": "#c0c0c0",
-
-    // 🟤 ألوان شائعة في الملابس
-    "كحلي": "#000080",
-    "بيج": "#f5f5dc",
-    "عاجي": "#fffff0",
-    "كريمي": "#fffdd0",
-    "زيتي": "#556b2f",
-    "نبيتي": "#722f37",
-    "تركواز": "#30d5c8",
-    "كاكي": "#c3b091",
-    "رملي": "#c2b280",
-
-    // 🔥 ألوان خاصة
-    "ذهبي": "#ffd700",
-    "نحاسي": "#b87333"
-};
-
-
-const nameInput = document.getElementById("color_name");
-const hexInput  = document.getElementById("color_hex_code");
-
-nameInput.addEventListener("input", function () {
-    var value = this.value;
-
-    if (value) {
-        value = value.trim();
-    }
-    else {
-        value = 'أبيض'
-    }
-
-    if (arabicColors[value]) {
-        hexInput.value = arabicColors[value];
-    } else {
-        // محاولة إيجاد أقرب تطابق
-        for (let key in arabicColors) {
-            if (value.includes(key)) {
-                hexInput.value = arabicColors[key];
-                break;
-            }
-        }
-    }
-});
-</script>
-{% endif %}
 {% endcomment %}
 
 {#<script>#}

@@ -135,3 +135,12 @@ class WoolReturn(models.Model):
 
     def __str__(self):
         return self.factory_name
+
+
+class WoolUnit(models.Model):
+    """A package that wool arrives or leaves in (sack, carton...). The spool is the smallest unit."""
+    name = models.CharField(max_length=30, verbose_name="اسم الوحدة")
+    deleted = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.name

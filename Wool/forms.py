@@ -114,3 +114,26 @@ class WoolSupplierPaymentForm(forms.ModelForm):
             'treasury': forms.Select(attrs={'class': 'form-control', 'placeholder': 'الخزنة...', 'id': 'treasury'}),
             'reason': forms.TextInput(attrs={'class': 'form-control', 'id': 'reason'}),
         }
+
+
+class WoolUnitForm(forms.ModelForm):
+    class Meta:
+        model = WoolUnit
+        fields = ['name']
+        widgets = {'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'مثال: شوال'})}
+
+    def clean_name(self):
+        name = ' '.join(self.cleaned_data['name'].split())
+        if name == 'بكرة':
+            raise forms.ValidationError('البكرة هي أصغر وحدة وموجودة بالفعل.')
+        other = WoolUnit.objects.filter(name=name).exclude(pk=self.instance.pk).first()
+        if other:
+            raise forms.ValidationError('الوحدة دي محذوفة، استرجعها من القائمة.' if other.deleted else 'الوحدة دي موجودة بالفعل.')
+        return name
+
+
+class WoolUnitDeleteForm(forms.ModelForm):
+    class Meta:
+        model = WoolUnit
+        fields = ['deleted']
+        widgets = {'deleted': forms.HiddenInput()}

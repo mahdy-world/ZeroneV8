@@ -226,7 +226,16 @@ def WoolDetails(request, pk):
     # action_url = reverse_lazy('Wool:AddWoolSupplierQuantity', kwargs={'pk': supplier.id})
     action_url = reverse_lazy('Wool:AddWoolQuantity', kwargs={'pk': wool_object.id})
 
+    totals = {
+        'stock_weight': sum(c['qcount'] or 0 for c in wool_color_objects),
+        'stock_count': sum(c['wcount'] or 0 for c in wool_color_objects),
+        'in_weight': quantity.aggregate(s=Sum('wool_weight'))['s'] or 0,
+        'out_weight': wool_outside.aggregate(s=Sum('weight'))['s'] or 0,
+        'return_weight': wool_returned.aggregate(s=Sum('wool_return_weight'))['s'] or 0,
+    }
+
     context = {
+        'totals': totals,
         'wool_color_objects':wool_color_objects, 
         'has_deleted_color':has_deleted_color,
         'system_info': system_info,
@@ -1074,7 +1083,10 @@ def WoolSupplierQuantityDetail(request, pk):
     else:
         system_info = None
 
+    totals = quantity.aggregate(count=Sum('wool_item_count'), weight=Sum('wool_weight'), account=Sum('total_account'))
+
     context = {
+        'totals': totals,
         'supplier': supplier,
         'quantity': quantity,
         'form': form,
